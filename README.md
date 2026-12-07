@@ -1,61 +1,48 @@
-# How many ways can you pair up the corners of a triangulated polygon?
+**English** | [Français](README.fr.md)
 
-Paper and verification scripts for
+# Pairing up corners
 
-> **Maximal matchings in strip triangulations of a convex polygon**
-> Yanis Bardes, 2026. [PDF](paper/main.pdf)
+**Cut a polygon into triangles, then pair up corners along the lines until no pair fits anymore. How many ways
+can you do it?** For chains of triangles, the best shape gains a factor of about 1.626 with each new corner, and
+never more.
 
-**Interactive visual explanation (no math background needed):**
-https://sinaayyy.github.io/maximal-matchings-triangulations/
+**[See the interactive explanation](https://sinaayyy.github.io/maximal-matchings-triangulations/)**
+&nbsp;·&nbsp; [Read the paper (PDF)](paper/main.pdf)
 
-## The idea in plain words
+## The question
 
-Cut a convex polygon into triangles by drawing diagonals that do not cross. Then pair up some corners, using
-only drawn segments, so that no corner is used twice. Such a pairing is **maximal** if no pair can be added:
-every segment that is left has at least one end already used.
+![A chain of triangles on 10 corners, with one of its 76 complete pairings](docs/img/pairing.png)
 
-![A strip of triangles on 10 corners, with one of its 76 maximal pairings](docs/img/pairing.png)
+*Pairs are formed along the drawn lines, each corner used at most once (orange). The pairing is complete when
+every line left over touches a corner that is already paired: here the two white corners are not joined by a
+line. This chain of 8 triangles has 76 complete pairings, the most possible with 10 corners.*
 
-*A polygon with 10 corners cut into a strip of triangles. The orange segments form one maximal pairing; the two
-white corners are unpaired and not joined by a segment. This strip has 76 maximal pairings, the most possible
-for a strip with 10 corners.*
+## The answer: the best chains grow like the zigzag
 
-> **Which way of cutting the polygon gives the most maximal pairings, and how fast does that number grow?**
+![Complete pairings by number of corners: best chain, zigzag and fan](docs/img/growth.png)
 
-## The answer for strips
-
-We look at **strips**: chains of triangles in which every triangle touches at most two others. Always adding
-the next triangle on the same side gives a **fan**; alternating gives a **zigzag**.
-
-1. **The best strips grow like the zigzag.** At each new corner, the number of maximal pairings is multiplied
-   by about **1.626**, and never more: for every strip with n corners there are at most 1.01 × 1.626ⁿ maximal
-   pairings.
-2. **But the zigzag is not the champion.** From 8 corners on it is usually beaten by a zigzag with slightly
-   changed ends, by a few percent.
-3. **The fan is the worst**, and grows much more slowly.
-
-![Maximal pairings by number of corners: best strip, zigzag and fan](docs/img/growth.png)
+*Gluing every new triangle on the same side gives a fan; alternating gives a zigzag. The best chains grow
+exactly like the zigzag, about ×1.626 per corner. The fan grows much more slowly.*
 
 | corners | 6 | 8 | 10 | 12 | 14 |
 |---|---|---|---|---|---|
 | zigzag | 10 | 28 | 73 | 188 | 493 |
-| best strip | 10 | 29 | 76 | 195 | 507 |
-| best cutting (any) | 11 | 29 | 76 | 196 | 519 |
+| best chain | 10 | 29 | 76 | 195 | 507 |
+| best shape (any) | 11 | 29 | 76 | 196 | 519 |
 | fan (fewest) | 9 | 22 | 48 | 101 | 208 |
 
-## What is new
+## What we proved
 
-* **The growth rate over all strips**, with a proof. Došlić and Zubac (2016) had counted the maximal pairings
-  of the zigzag; we prove that no strip grows faster, and that the bound holds for every number of corners.
-* **A small certificate checked by computer.** The proof reduces to 36 vectors and 324 inequalities, checked in
-  exact arithmetic in about a second.
-* **Observations for future work.** When the triangles may branch (each touching three others), the best cutting
-  does better than any strip from 6 corners on. Computations suggest that the growth rate is still about 1.626
-  and that the fan always has the fewest pairings, but this is not proved.
+* **×1.626**: the best chains of triangles grow by a factor of about 1.626 per corner, like the zigzag.
+* **Never more**: every chain with n corners has at most 1.01 × 1.626ⁿ complete pairings.
+* **Checked**: the proof reduces to 36 vectors and 324 inequalities, checked by computer in exact arithmetic.
 
-It is a modest, precise result: a sharp answer for strips and two open questions for general triangulations.
+The count for the zigzag itself was found by Došlić and Zubac (2016); what is new is that no chain does better.
+Two questions remain open: when triangles may branch (each touching three others), computations suggest the same
+growth rate, and that the fan always has the fewest pairings. Neither is proved yet.
 
-## For mathematicians
+<details>
+<summary><b>For mathematicians</b></summary>
 
 A triangulation of a convex n-gon is a maximal outerplanar graph; mm(T) is its number of maximal matchings.
 For strip triangulations (weak dual a path), mm(T) = cᵀ W e for a word W in two 9 × 9 transfer matrices L and
@@ -64,15 +51,10 @@ x⁸ − x⁶ − 2x⁵ − x⁴ − x³ + x² + 1, so the joint spectral radius
 reduce to a single map, and a J-symmetric invariant set with 36 vertices. The zigzag counts and their growth
 rate are due to Došlić and Zubac, *Ars Math. Contemp.* 11 (2016), Prop. 5.1.
 
-## Contents
+**Files.** `paper/` (LaTeX and PDF), `scripts/verify_certificate.py` (exact check of the certificate, about a
+second), `scripts/verify_data.py` (recomputes the table by brute force; `--full` goes up to 14 corners),
+`docs/` (the interactive page).
 
-| Path | What it is |
-|---|---|
-| `paper/main.tex`, `paper/main.pdf` | the paper |
-| `scripts/verify_certificate.py` | exact check of the certificate (Python fractions, about a second) |
-| `scripts/verify_data.py` | recomputes the table by brute force (`--full` goes up to 14 corners) |
-| `docs/` | the interactive explanation (GitHub Pages) and the figures of this page |
+</details>
 
-## License
-
-Code (`scripts/`, `docs/`): MIT, see `LICENSE`. Paper: © Yanis Bardes.
+Code: MIT (see `LICENSE`). Paper: © Yanis Bardes, 2026.

@@ -3,135 +3,183 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Maximal matchings in triangulated polygons</title>
-<meta name="description" content="A visual explanation of a result on maximal matchings in strip triangulations of a convex polygon.">
+<title>Pairing up corners | Apparier les coins</title>
+<meta name="description" content="A visual explanation of a result by Yanis Bardes on maximal matchings in strip triangulations of a polygon. Explication visuelle en anglais et en français.">
 <style>
   .viz-root {
     color-scheme: light;
-    --surface-1: #ffffff; --page: #f9f9f9;
-    --text-primary: #191919; --text-secondary: #666666;
-    --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+    --surface-1: #ffffff; --page: #f6f7f9;
+    --text-primary: #191919; --text-secondary: #5f6368;
+    --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.08); --edge: #b9b9b9;
     --series-1: #257de0; --series-2: #f47230; --series-3: #00b894;
-    --edge: #b9b9b9;
   }
+  html[lang="fr"] .en, html[lang="en"] .fr { display: none !important; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--page); color: var(--text-primary);
-    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 820px; margin: 0 auto; padding: 40px 20px 80px; }
-  h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; }
-  h2 { font-size: 21px; margin: 48px 0 8px; }
-  p { margin: 8px 0; }
-  .lead { color: var(--text-secondary); font-size: 17px; }
-  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin: 16px 0; }
-  .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 12px; }
-  .controls label { color: var(--text-secondary); font-size: 14px; }
-  button { font: inherit; font-size: 14px; padding: 6px 12px; border: 1px solid var(--axis);
-    border-radius: 8px; background: var(--surface-1); cursor: pointer; color: var(--text-primary); }
-  button.on { background: var(--text-primary); color: #fff; border-color: var(--text-primary); }
-  .word { font: 600 18px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 2px; }
-  .num { font-variant-numeric: tabular-nums; font-weight: 600; }
-  canvas { display: block; width: 100%; height: auto; border-radius: 6px; }
-  .row { display: flex; gap: 16px; flex-wrap: wrap; }
-  .row > div { flex: 1 1 240px; }
-  .note { color: var(--text-secondary); font-size: 14px; }
+    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 48px 20px 80px; }
+  h1 { font-size: 40px; line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.01em; }
+  h2 { font-size: 24px; margin: 0 0 6px; }
+  p { margin: 6px 0; }
+  .lead { font-size: 20px; color: var(--text-secondary); max-width: 660px; }
+  .lead b { color: var(--text-primary); }
+  section { margin-top: 56px; }
+  .step { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--series-1); margin-bottom: 4px; }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-top: 16px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.03); }
+  .caption { font-size: 14px; color: var(--text-secondary); margin-top: 8px; }
+  .row { display: flex; gap: 20px; flex-wrap: wrap; align-items: center; }
+  .row > .grow { flex: 1 1 280px; }
+  button { font: inherit; font-size: 14px; padding: 6px 12px; border: 1px solid var(--axis); border-radius: 8px;
+    background: var(--surface-1); cursor: pointer; color: var(--text-primary); margin: 0 6px 6px 0; }
+  .seg { display: inline-flex; border: 1px solid var(--axis); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; margin: 0; padding: 5px 11px; }
+  .seg button + button { border-left: 1px solid var(--axis); }
+  .seg button[aria-pressed="true"] { background: var(--text-primary); color: #fff; }
+  .lang { position: fixed; top: 14px; right: 14px; z-index: 20; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .count { font-size: 44px; font-weight: 700; line-height: 1; color: var(--series-2); font-variant-numeric: tabular-nums; }
+  canvas { display: block; width: 100%; height: auto; border-radius: 8px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .pair figure { margin: 0; text-align: center; }
+  .pair figcaption { font-size: 15px; color: var(--text-secondary); }
+  .pair figcaption b { font-size: 26px; color: var(--text-primary); display: block; }
   .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; color: var(--text-secondary); margin-top: 8px; }
-  .legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px;
+  .legend > span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px;
     margin-right: 6px; vertical-align: -1px; background: var(--c); }
-  table { border-collapse: collapse; font-size: 14px; width: 100%; }
-  th, td { padding: 4px 8px; text-align: right; font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--grid); }
-  th:first-child, td:first-child { text-align: left; }
-  th { color: var(--text-secondary); font-weight: 500; }
+  .findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 16px; }
+  .finding { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+  .finding .big { font-size: 30px; font-weight: 700; line-height: 1.1; margin-bottom: 6px; color: var(--series-1); }
+  .finding p { font-size: 15px; color: var(--text-secondary); }
   .tooltip { position: fixed; pointer-events: none; background: var(--text-primary); color: #fff; font-size: 13px;
     padding: 6px 9px; border-radius: 6px; opacity: 0; transition: opacity .12s; white-space: nowrap; z-index: 10; }
-  footer { margin-top: 56px; font-size: 14px; color: var(--text-secondary); }
+  footer { margin-top: 64px; font-size: 14px; color: var(--text-secondary); border-top: 1px solid var(--border); padding-top: 18px; }
   a { color: #1757ac; }
 </style>
 </head>
 <body class="viz-root">
+<div class="seg lang" role="group" aria-label="Language / Langue">
+  <button data-lang="en" aria-pressed="true">EN</button><button data-lang="fr" aria-pressed="false">FR</button>
+</div>
 <main>
-<h1>How many ways can you pair up the corners of a triangulated polygon?</h1>
-<p class="lead">A visual tour of a result by Yanis Bardes on maximal matchings in triangulated polygons.</p>
 
-<h2>1. Pairing up neighbours</h2>
-<p>Cut a convex polygon into triangles by drawing diagonals that do not cross. Now pair up some corners,
-using only drawn segments, so that no corner is used twice. Such a pairing is <b>maximal</b> if you cannot add
-one more pair: every segment that is left has at least one end already used.</p>
-<p>The question: <b>which way of cutting the polygon gives the most maximal pairings, and how fast does that
-number grow with the number of corners?</b></p>
+<h1><span class="en">Pairing up corners</span><span class="fr">Apparier les coins</span></h1>
+<p class="lead en">Cut a polygon into triangles, then pair up corners along the lines until no pair fits anymore.
+How many ways can you do it? For <b>chains of triangles</b>, the best shape gains a factor of about
+<b>1.626</b> with each new corner, and never more.</p>
+<p class="lead fr">Découpez un polygone en triangles, puis formez des paires de coins le long des traits, jusqu'à ce
+qu'aucune paire ne puisse plus être ajoutée. De combien de façons ? Pour les <b>chaînes de triangles</b>, la meilleure
+forme gagne un facteur d'environ <b>1,626</b> à chaque nouveau coin, et jamais plus.</p>
+<p class="caption"><span class="en">A result by Yanis Bardes. Everything on this page is computed live in your browser.</span>
+<span class="fr">Un résultat de Yanis Bardes. Tout ce qui est sur cette page est calculé en direct dans votre navigateur.</span></p>
 
-<h2>2. Build a strip of triangles</h2>
-<p>We start from one triangle and glue the next triangle either on the left (L) or on the right (R) of the
-last one. This produces a <b>strip</b>: a chain of triangles where each one touches at most two others.
-Always gluing on the same side gives a <b>fan</b>; alternating gives a <b>zigzag</b>.</p>
-<div class="card">
-  <div class="controls">
-    <button id="addL">Add L</button><button id="addR">Add R</button><button id="undo">Undo</button>
-    <span style="width:12px"></span>
-    <label>Presets</label>
-    <button id="pFan">Fan</button><button id="pZig">Zigzag</button><button id="pBest">Best strip</button>
-  </div>
-  <p>Word: <span class="word" id="wordOut"></span> &nbsp; <span class="note" id="nOut"></span></p>
-  <div class="row">
-    <div><canvas id="poly" width="420" height="420" aria-label="The triangulated polygon with one maximal pairing"></canvas></div>
-    <div>
-      <p style="font-size:34px;margin:0" class="num" id="mmOut"></p>
-      <p class="note">maximal pairings for this strip</p>
-      <p><button id="next">Show another pairing</button></p>
-      <p class="note" id="pairNote"></p>
+<section>
+  <div class="step"><span class="en">The question</span><span class="fr">La question</span></div>
+  <h2><span class="en">A pairing you cannot extend</span><span class="fr">Un appariement qu'on ne peut plus compléter</span></h2>
+  <p class="en">Pair corners along the drawn lines, each corner used at most once. The pairing is <b>complete</b> when every
+    line left over touches a corner that is already paired. Build a chain of triangles, gluing each new one on the
+    left or on the right, and count the complete pairings.</p>
+  <p class="fr">On forme des paires de coins le long des traits, chaque coin servant au plus une fois. L'appariement est
+    <b>complet</b> quand chaque trait restant touche un coin déjà pris. Construisez une chaîne de triangles, en collant
+    chaque nouveau triangle à gauche ou à droite, et comptez les appariements complets.</p>
+  <div class="card">
+    <div class="row">
+      <div class="grow" style="flex-basis:300px">
+        <div>
+          <button id="addL"><span class="en">Add left</span><span class="fr">Ajouter à gauche</span></button>
+          <button id="addR"><span class="en">Add right</span><span class="fr">Ajouter à droite</span></button>
+          <button id="undo"><span class="en">Undo</span><span class="fr">Annuler</span></button>
+        </div>
+        <div>
+          <button id="pFan"><span class="en">Fan</span><span class="fr">Éventail</span></button>
+          <button id="pZig">Zigzag</button>
+          <button id="pBest"><span class="en">Best chain</span><span class="fr">Meilleure chaîne</span></button>
+        </div>
+        <p class="count" id="mmOut"></p>
+        <p class="caption" id="mmLabel"></p>
+        <p><button id="next"><span class="en">Show another pairing</span><span class="fr">Voir un autre appariement</span></button></p>
+        <p class="caption"><span class="en">Orange: the pairs. White corners are unpaired, and no line joins two of them.</span>
+          <span class="fr">En orange : les paires. Les coins blancs sont libres, et aucun trait n'en relie deux.</span></p>
+      </div>
+      <div class="grow" style="flex-basis:340px"><canvas id="poly" width="420" height="420" aria-label="A chain of triangles with one complete pairing"></canvas></div>
     </div>
   </div>
-</div>
+</section>
 
-<h2>3. Which strip wins?</h2>
-<p>For each number of corners, the table compares the fan, the zigzag, and the best strip (found by trying
-all of them). The zigzag is close to the best, but from 8 corners on it is often beaten by a zigzag with
-slightly changed ends.</p>
-<div class="card">
-  <table id="tbl"></table>
-</div>
-
-<h2>4. The growth rate</h2>
-<p>The main theorem says that the best strip grows exactly like the zigzag: at each new corner, the number
-of maximal pairings is multiplied by about <b>1.626</b> (the largest root of
-x<sup>8</sup> &minus; x<sup>6</sup> &minus; 2x<sup>5</sup> &minus; x<sup>4</sup> &minus; x<sup>3</sup> + x<sup>2</sup> + 1).
-The fan grows much more slowly.</p>
-<div class="card">
-  <canvas id="growth" width="760" height="320" aria-label="Maximal pairings by number of corners"></canvas>
-  <div class="legend">
-    <span style="--c: var(--series-1)">best strip</span>
-    <span style="--c: var(--series-2)">zigzag</span>
-    <span style="--c: var(--series-3)">fan</span>
+<section>
+  <div class="step"><span class="en">The answer</span><span class="fr">La réponse</span></div>
+  <h2><span class="en">The best chains grow like the zigzag</span><span class="fr">Les meilleures chaînes grandissent comme le zigzag</span></h2>
+  <p class="en">Always gluing on the same side gives a fan; alternating gives a zigzag. The zigzag is close to the best,
+    and the best chains grow exactly at its rate.</p>
+  <p class="fr">Coller toujours du même côté donne un éventail ; alterner donne un zigzag. Le zigzag est proche du meilleur,
+    et les meilleures chaînes grandissent exactement à son rythme.</p>
+  <div class="card">
+    <canvas id="growth" width="800" height="320" aria-label="Complete pairings by number of corners"></canvas>
+    <div class="legend">
+      <span style="--c: var(--series-1)"><span class="en">best chain</span><span class="fr">meilleure chaîne</span></span>
+      <span style="--c: var(--series-2)">zigzag</span>
+      <span style="--c: var(--series-3)"><span class="en">fan</span><span class="fr">éventail</span></span>
+    </div>
   </div>
-</div>
+</section>
 
-<h2>5. What is new</h2>
-<div class="card">
-  <ul style="margin:0;padding-left:20px">
-    <li style="margin:6px 0"><b>The growth rate over all strips, with a proof.</b> The maximal pairings of the zigzag had been
-      counted by Do&scaron;li&cacute; and Zubac (2016). We prove that no strip grows faster, with an explicit bound for every
-      number of corners.</li>
-    <li style="margin:6px 0"><b>A small certificate checked by computer:</b> the proof reduces to 36 vectors and 324 inequalities,
-      checked in exact arithmetic in about a second.</li>
-    <li style="margin:6px 0"><b>Two open questions,</b> backed by exhaustive computations (below).</li>
-  </ul>
-  <p class="note">A modest, precise result: a sharp answer for strips and open questions for general triangulations.</p>
-</div>
+<section>
+  <div class="step"><span class="en">A surprise</span><span class="fr">Une surprise</span></div>
+  <h2><span class="en">The zigzag is not the champion</span><span class="fr">Le zigzag n'est pas le champion</span></h2>
+  <p class="en">From 8 corners on, a zigzag with slightly changed ends usually does a little better. The growth rate is the same.</p>
+  <p class="fr">À partir de 8 coins, un zigzag aux extrémités légèrement modifiées fait en général un peu mieux. Le rythme de croissance reste le même.</p>
+  <div class="card pair">
+    <figure><canvas id="zig10" width="300" height="300" aria-label="Zigzag, 10 corners"></canvas><figcaption><b id="zig10n"></b><span class="en">zigzag, 10 corners</span><span class="fr">zigzag, 10 coins</span></figcaption></figure>
+    <figure><canvas id="best10" width="300" height="300" aria-label="Best chain, 10 corners"></canvas><figcaption><b id="best10n"></b><span class="en">best chain, 10 corners</span><span class="fr">meilleure chaîne, 10 coins</span></figcaption></figure>
+  </div>
+</section>
 
-<h2>6. What is still open</h2>
-<p>If triangles may touch three others (the cuts form a tree, not a chain), the best polygon can do better than
-every strip: already with 6 corners, a triangle surrounded by three others gives 11 maximal pairings, against 10
-for the zigzag. Computations up to 14 corners suggest that the growth rate is still about 1.626, but this is not
-proved. They also suggest that the fan always has the fewest maximal pairings.</p>
+<section>
+  <div class="step"><span class="en">Still open</span><span class="fr">Encore ouvert</span></div>
+  <h2><span class="en">When triangles branch out</span><span class="fr">Quand les triangles se ramifient</span></h2>
+  <p class="en">If a triangle may touch three others, chains can be beaten: with 6 corners, a triangle surrounded by three
+    others gives 11 complete pairings, against 10 for the zigzag. Computations up to 14 corners suggest that the
+    growth rate is still 1.626, and that the fan always has the fewest pairings. Neither is proved yet.</p>
+  <p class="fr">Si un triangle peut en toucher trois autres, on peut battre les chaînes : avec 6 coins, un triangle entouré de
+    trois autres donne 11 appariements complets, contre 10 pour le zigzag. Les calculs jusqu'à 14 coins suggèrent que le
+    rythme reste 1,626, et que l'éventail a toujours le moins d'appariements. Rien de cela n'est encore démontré.</p>
+  <div class="card pair">
+    <figure><canvas id="zig6" width="300" height="300" aria-label="Zigzag, 6 corners"></canvas><figcaption><b id="zig6n"></b><span class="en">zigzag, 6 corners</span><span class="fr">zigzag, 6 coins</span></figcaption></figure>
+    <figure><canvas id="branch6" width="300" height="300" aria-label="Branching, 6 corners"></canvas><figcaption><b id="branch6n"></b><span class="en">branching, 6 corners</span><span class="fr">ramifié, 6 coins</span></figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <div class="step"><span class="en">What we proved</span><span class="fr">Ce que nous avons démontré</span></div>
+  <h2><span class="en">In three sentences</span><span class="fr">En trois phrases</span></h2>
+  <div class="findings">
+    <div class="finding"><div class="big"><span class="en">&times;1.626</span><span class="fr">&times;1,626</span></div>
+      <p class="en">The best chains of triangles grow by a factor of about 1.626 per corner, like the zigzag.</p>
+      <p class="fr">Les meilleures chaînes de triangles gagnent un facteur d'environ 1,626 par coin, comme le zigzag.</p></div>
+    <div class="finding"><div class="big"><span class="en">never more</span><span class="fr">jamais plus</span></div>
+      <p class="en">For every chain with n corners there are at most 1.01 &times; 1.626<sup>n</sup> complete pairings.</p>
+      <p class="fr">Une chaîne à n coins a au plus 1,01 &times; 1,626<sup>n</sup> appariements complets.</p></div>
+    <div class="finding"><div class="big"><span class="en">checked</span><span class="fr">vérifié</span></div>
+      <p class="en">The proof reduces to 36 vectors and 324 inequalities, checked by computer in exact arithmetic in a second.</p>
+      <p class="fr">La preuve se ramène à 36 vecteurs et 324 inégalités, vérifiés par ordinateur en arithmétique exacte en une seconde.</p></div>
+  </div>
+  <p class="caption en" style="margin-top:14px">The count for the zigzag itself was found by Do&scaron;li&cacute; and Zubac (2016);
+    what is new is that no chain does better. A modest result, with two open questions for branching triangulations.</p>
+  <p class="caption fr" style="margin-top:14px">Le compte pour le zigzag lui-même est dû à Do&scaron;li&cacute; et Zubac (2016) ;
+    ce qui est nouveau, c'est qu'aucune chaîne ne fait mieux. Un résultat modeste, avec deux questions ouvertes pour les triangulations ramifiées.</p>
+</section>
 
 <footer>
-  <p>Paper and code: <a href="https://github.com/sinaayyy/maximal-matchings-triangulations">github.com/sinaayyy/maximal-matchings-triangulations</a>.
-  The proof of the growth rate uses 9&times;9 transfer matrices and a finite certificate checked in exact arithmetic.</p>
-  <p>All counts on this page are computed live in your browser.</p>
+  <p><a href="https://github.com/sinaayyy/maximal-matchings-triangulations/blob/main/paper/main.pdf"><span class="en">Read the paper (PDF, in English)</span><span class="fr">Lire l'article (PDF, en anglais)</span></a>
+  &middot; <a href="https://github.com/sinaayyy/maximal-matchings-triangulations"><span class="en">Code and checks on GitHub</span><span class="fr">Code et vérifications sur GitHub</span></a></p>
+  <p><span class="en">Paper:</span><span class="fr">Article :</span> Yanis Bardes, <i>Maximal matchings in strip triangulations of a convex polygon</i>, 2026.</p>
 </footer>
 </main>
 <div class="tooltip" id="tip"></div>
 <script>
 "use strict";
+let LANG = "en";
+const t = (en, fr) => LANG === "fr" ? fr : en;
+const nf = x => x.toLocaleString(LANG === "fr" ? "fr-FR" : "en");
 const css = getComputedStyle(document.body), C = n => css.getPropertyValue(n).trim();
 const tip = document.getElementById("tip");
 function showTip(e, h) { tip.innerHTML = h; tip.style.left = (e.clientX + 14) + "px"; tip.style.top = (e.clientY + 14) + "px"; tip.style.opacity = 1; }
@@ -141,143 +189,149 @@ function setupCanvas(cv) { const r = window.devicePixelRatio || 1;
   const W = +cv.dataset.w, H = +cv.dataset.h; cv.width = W * r; cv.height = H * r;
   const ctx = cv.getContext("2d"); ctx.setTransform(r, 0, 0, r, 0, 0); return { ctx, W, H }; }
 
-/* strip from a word: edge (a,b) = (0,1); L adds vertex a-1, R adds vertex b+1 (indices mod n) */
+/* a chain (strip) from a word: start with edge (0,1); L adds vertex a-1, R adds vertex b+1 (mod n) */
 function strip(word) {
   const n = word.length + 3, tri = [];
   let a = 0, b = 1; const mod = x => ((x % n) + n) % n;
-  // first triangle uses the vertex n-1 (L) or 2 (R) depending on the first letter; we start from edge (0,1)
-  for (const ch of word + "L") {   // n-2 triangles in total: the last letter closes the polygon
+  for (const ch of word + "L") {
     if (ch === "L") { const c = mod(a - 1); tri.push([c, a, b]); a = c; }
     else { const c = mod(b + 1); tri.push([a, b, c]); b = c; }
   }
-  const E = new Set();
-  const add = (x, y) => E.add(Math.min(x, y) + "-" + Math.max(x, y));
-  for (const [x, y, z] of tri) { add(x, y); add(y, z); add(x, z); }
-  const edges = [...E].map(s => s.split("-").map(Number));
-  return { n, tri, edges };
+  return fromTriangles(n, tri);
 }
-/* all maximal matchings (backtracking over vertices) */
-function maximalMatchings(n, edges, limit = 1e6) {
+function fromTriangles(n, tri) {
+  const E = new Set(), add = (x, y) => E.add(Math.min(x, y) + "-" + Math.max(x, y));
+  for (const [x, y, z] of tri) { add(x, y); add(y, z); add(x, z); }
+  return { n, tri, edges: [...E].map(s => s.split("-").map(Number)) };
+}
+/* all complete (maximal) pairings */
+function maximalMatchings(n, edges) {
   const adj = Array.from({ length: n }, () => []);
   for (const [x, y] of edges) { adj[x].push(y); adj[y].push(x); }
   const mate = new Array(n).fill(-1), out = [];
   function rec(v) {
-    if (out.length >= limit) return;
-    if (v === n) {
-      for (const [x, y] of edges) if (mate[x] < 0 && mate[y] < 0) return;   // not maximal
-      out.push(mate.slice()); return;
-    }
+    if (v === n) { for (const [x, y] of edges) if (mate[x] < 0 && mate[y] < 0) return; out.push(mate.slice()); return; }
     if (mate[v] >= 0) { rec(v + 1); return; }
     for (const u of adj[v]) if (u > v && mate[u] < 0) { mate[v] = u; mate[u] = v; rec(v + 1); mate[v] = mate[u] = -1; }
-    // leave v unmatched: all earlier neighbours must be matched
     for (const u of adj[v]) if (u < v && mate[u] < 0) return;
     rec(v + 1);
   }
   rec(0); return out;
 }
-let word = "LRLRLR", sel = 0, cur = null;
-const BEST = { 8: "RRLLRL", 10: "LLRRLLRR" };
 function zig(k) { let s = ""; for (let i = 0; i < k; i++) s += i % 2 ? "R" : "L"; return s; }
-function bestWord(n) {   // exhaustive search over words of length n-3 (plus the closing letter)
-  let best = -1, bw = "";
-  const k = n - 3;
+function bestWord(n) {
+  let best = -1, bw = ""; const k = n - 3;
   for (let m = 0; m < (1 << k); m++) {
     let w = ""; for (let i = 0; i < k; i++) w += (m >> i) & 1 ? "R" : "L";
-    const s = strip(w), c = countMM(s);
+    const s = strip(w), c = maximalMatchings(s.n, s.edges).length;
     if (c > best) { best = c; bw = w; }
   }
-  return [bw, best];
+  return bw;
 }
-/* fast exact count with the 9-state transfer matrices of the paper (used for tables and growth) */
+/* exact counts with the 9-state transfer matrices of the paper (for the growth chart) */
 const ST = []; for (const a of "MUF") for (const b of "MUF") ST.push(a + b);
 const IX = Object.fromEntries(ST.map((s, i) => [s, i]));
-function stepL(v) {   // new vertex u (state U) attached to (w,x): edges (u,w),(w,x); w becomes internal
-  const out = new Array(9).fill(0);
+function stepL(v) { const out = new Array(9).fill(0);
   ST.forEach((s, i) => { const c = v[i]; if (!c) return; const w = s[0], x = s[1];
-    if (w !== "M") out[IX["M" + x]] += c;                       // match (u,w)
-    if (w !== "M" && x !== "M") out[IX["UM"]] += c;             // match (w,x)
-    if (w === "M") out[IX["U" + x]] += c;                       // match neither
-    else if (w === "U") out[IX[x === "M" ? "FM" : "FF"]] += c;
+    if (w !== "M") out[IX["M" + x]] += c;
+    if (w !== "M" && x !== "M") out[IX["UM"]] += c;
+    if (w === "M") out[IX["U" + x]] += c; else if (w === "U") out[IX[x === "M" ? "FM" : "FF"]] += c;
   }); return out; }
 const swap = v => ST.map(s => v[IX[s[1] + s[0]]]);
 const CL = ST.map(s => ((s[0] !== "M" && s[1] !== "M") || (s[0] !== "F" && s[1] !== "F" && s !== "UU")) ? 1 : 0);
-function countWord(w) {  // w over {L,R} of length n-2
-  let v = new Array(9).fill(0); v[IX["UU"]] = 1;
+function countWord(w) { let v = new Array(9).fill(0); v[IX["UU"]] = 1;
   for (const ch of w) v = ch === "L" ? stepL(v) : swap(stepL(swap(v)));
-  return v.reduce((s, c, i) => s + c * CL[i], 0);
-}
-function countMM(s) { return maximalMatchings(s.n, s.edges).length; }
+  return v.reduce((s, c, i) => s + c * CL[i], 0); }
 
-const polyCv = document.getElementById("poly");
-function drawPoly() {
-  const s = strip(word);
-  if (!cur || cur.word !== word) { cur = { word, mms: maximalMatchings(s.n, s.edges) }; sel = 0; }
-  const { ctx, W, H } = setupCanvas(polyCv), R = Math.min(W, H) / 2 - 24, cx = W / 2, cy = H / 2;
-  const P = i => [cx + R * Math.cos(-Math.PI / 2 + 2 * Math.PI * i / s.n), cy + R * Math.sin(-Math.PI / 2 + 2 * Math.PI * i / s.n)];
+/* drawing a triangulated polygon, optionally with one pairing */
+function drawPolygon(cv, T, mate) {
+  const { ctx, W, H } = setupCanvas(cv), R = Math.min(W, H) / 2 - 22, cx = W / 2, cy = H / 2;
+  const P = i => [cx + R * Math.cos(-Math.PI / 2 + 2 * Math.PI * i / T.n), cy + R * Math.sin(-Math.PI / 2 + 2 * Math.PI * i / T.n)];
   ctx.fillStyle = C("--surface-1"); ctx.fillRect(0, 0, W, H);
-  for (const t of s.tri) { ctx.beginPath(); t.forEach((v, j) => { const [x, y] = P(v); j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
-    ctx.closePath(); ctx.fillStyle = "rgba(37,125,224,0.05)"; ctx.fill(); }
+  for (const tr of T.tri) { ctx.beginPath(); tr.forEach((v, j) => { const [x, y] = P(v); j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    ctx.closePath(); ctx.fillStyle = "rgba(37,125,224,0.06)"; ctx.fill(); }
   ctx.lineWidth = 1.5; ctx.strokeStyle = C("--edge");
-  for (const [x, y] of s.edges) { const [a, b] = [P(x), P(y)]; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); }
-  const mate = cur.mms[sel % cur.mms.length];
-  ctx.lineWidth = 5; ctx.strokeStyle = C("--series-2"); ctx.lineCap = "round";
-  mate.forEach((u, v) => { if (u > v) { const [a, b] = [P(v), P(u)]; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); } });
-  for (let i = 0; i < s.n; i++) { const [x, y] = P(i); ctx.beginPath(); ctx.arc(x, y, 6, 0, 7);
-    ctx.fillStyle = mate[i] >= 0 ? C("--series-2") : C("--surface-1"); ctx.fill();
-    ctx.lineWidth = 2; ctx.strokeStyle = mate[i] >= 0 ? C("--series-2") : C("--text-secondary"); ctx.stroke(); }
-  document.getElementById("wordOut").textContent = word || "(single triangle)";
-  document.getElementById("nOut").textContent = `${s.n} corners`;
-  document.getElementById("mmOut").textContent = cur.mms.length.toLocaleString("en");
-  document.getElementById("pairNote").textContent =
-    `Pairing ${sel % cur.mms.length + 1} of ${cur.mms.length}. Orange segments are pairs; white corners are unpaired, and no two of them are joined by a segment.`;
+  for (const [x, y] of T.edges) { ctx.beginPath(); ctx.moveTo(...P(x)); ctx.lineTo(...P(y)); ctx.stroke(); }
+  if (mate) { ctx.lineWidth = 6; ctx.strokeStyle = C("--series-2"); ctx.lineCap = "round";
+    mate.forEach((u, v) => { if (u > v) { ctx.beginPath(); ctx.moveTo(...P(v)); ctx.lineTo(...P(u)); ctx.stroke(); } }); }
+  for (let i = 0; i < T.n; i++) { const [x, y] = P(i); ctx.beginPath(); ctx.arc(x, y, 6, 0, 7);
+    const on = mate && mate[i] >= 0; ctx.fillStyle = on ? C("--series-2") : C("--surface-1"); ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = on ? C("--series-2") : C("--text-secondary"); ctx.stroke(); }
 }
-document.getElementById("addL").onclick = () => { if (word.length < 13) { word += "L"; drawPoly(); } };
-document.getElementById("addR").onclick = () => { if (word.length < 13) { word += "R"; drawPoly(); } };
-document.getElementById("undo").onclick = () => { word = word.slice(0, -1); drawPoly(); };
-document.getElementById("next").onclick = () => { sel++; drawPoly(); };
-document.getElementById("pFan").onclick = () => { word = "LLLLLLL"; drawPoly(); };
-document.getElementById("pZig").onclick = () => { word = zig(7); drawPoly(); };
-document.getElementById("pBest").onclick = () => { word = bestWord(10)[0]; drawPoly(); };
-drawPoly();
 
-/* table and growth: strips with n corners = words of length n-2 in the transfer-matrix model */
+/* the question: chain builder */
+let word = "LRLRLRL", sel = 0, cur = null;
+const polyCv = document.getElementById("poly");
+function drawBuilder() {
+  const T = strip(word);
+  if (!cur || cur.word !== word) { cur = { word, mms: maximalMatchings(T.n, T.edges) }; sel = 0; }
+  drawPolygon(polyCv, T, cur.mms[sel % cur.mms.length]);
+  document.getElementById("mmOut").textContent = nf(cur.mms.length);
+  document.getElementById("mmLabel").textContent = t(
+    `complete pairings for this chain of ${T.n - 2} triangles (${T.n} corners)`,
+    `appariements complets pour cette chaîne de ${T.n - 2} triangles (${T.n} coins)`);
+}
+document.getElementById("addL").onclick = () => { if (word.length < 12) { word += "L"; drawBuilder(); } };
+document.getElementById("addR").onclick = () => { if (word.length < 12) { word += "R"; drawBuilder(); } };
+document.getElementById("undo").onclick = () => { if (word.length) { word = word.slice(0, -1); drawBuilder(); } };
+document.getElementById("next").onclick = () => { sel++; drawBuilder(); };
+document.getElementById("pFan").onclick = () => { word = "LLLLLLL"; drawBuilder(); };
+document.getElementById("pZig").onclick = () => { word = zig(7); drawBuilder(); };
+const BEST10 = bestWord(10);
+document.getElementById("pBest").onclick = () => { word = BEST10; drawBuilder(); };
+
+/* a surprise and still open: side-by-side pictures */
+function show(id, T) { const mm = maximalMatchings(T.n, T.edges); drawPolygon(document.getElementById(id), T, mm[0]);
+  document.getElementById(id + "n").textContent = mm.length; }
+show("zig10", strip(zig(7)));
+show("best10", strip(BEST10));
+show("zig6", strip(zig(3)));
+show("branch6", fromTriangles(6, [[0, 1, 2], [2, 3, 4], [4, 5, 0], [0, 2, 4]]));
+
+/* the answer: growth chart */
 function allWordsMax(n) { const k = n - 2; let best = 0;
-  for (let m = 0; m < (1 << k); m++) { let w = ""; for (let i = 0; i < k; i++) w += (m >> i) & 1 ? "R" : "L";
-    best = Math.max(best, countWord(w)); } return best; }
+  for (let m = 0; m < (1 << k); m++) { let w = ""; for (let i = 0; i < k; i++) w += (m >> i) & 1 ? "R" : "L"; best = Math.max(best, countWord(w)); }
+  return best; }
 const NS = [], BESTV = [], ZIG = [], FAN = [];
 for (let n = 4; n <= 20; n++) { NS.push(n); BESTV.push(allWordsMax(n)); ZIG.push(countWord(zig(n - 2))); FAN.push(countWord("L".repeat(n - 2))); }
-const tbl = document.getElementById("tbl");
-tbl.innerHTML = "<tr><th>corners</th>" + NS.filter(n => n <= 16).map(n => `<th>${n}</th>`).join("") + "</tr>" +
-  [["best strip", BESTV], ["zigzag", ZIG], ["fan", FAN]].map(([name, a]) =>
-    `<tr><td>${name}</td>` + a.slice(0, 13).map((v, i) => {
-      const beat = name === "zigzag" && v < BESTV[i]; return `<td>${v}${beat ? "*" : ""}</td>`; }).join("") + "</tr>").join("") +
-  `<tr><td colspan="14" class="note" style="text-align:left;border:0;padding-top:8px">* the zigzag is not the best strip for this number of corners.</td></tr>`;
-
 const gcv = document.getElementById("growth"); let gg = null;
 function drawGrowth(h) {
-  const { ctx, W, H } = setupCanvas(gcv), L = 56, R = 110, T = 16, B = 36, ymax = Math.ceil(BESTV[BESTV.length - 1] / 2000) * 2000;
-  const X = i => L + (W - L - R) * i / (NS.length - 1), Y = v => H - B - (H - T - B) * v / ymax; gg = { X, L, R, W };
+  const { ctx, W, H } = setupCanvas(gcv), L = 56, R = 150, T = 16, B = 38, ymax = 10000;
+  const X = i => L + (W - L - R) * i / (NS.length - 1), Y = v => H - B - (H - T - B) * v / ymax; gg = { L, R, W };
   ctx.fillStyle = C("--surface-1"); ctx.fillRect(0, 0, W, H);
   ctx.font = "12px system-ui, sans-serif"; ctx.fillStyle = C("--text-secondary"); ctx.textAlign = "right";
-  for (let v = 0; v <= ymax; v += ymax / 4) { ctx.strokeStyle = v ? C("--grid") : C("--axis"); ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(W - R, Y(v)); ctx.stroke(); ctx.fillText(v.toLocaleString("en"), L - 8, Y(v) + 4); }
+  for (let v = 0; v <= ymax; v += 2500) { ctx.strokeStyle = v ? C("--grid") : C("--axis"); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(W - R, Y(v)); ctx.stroke(); ctx.fillText(nf(v), L - 8, Y(v) + 4); }
   ctx.textAlign = "center"; NS.forEach((n, i) => { if (n % 4 === 0) ctx.fillText(n, X(i), H - B + 18); });
-  ctx.fillText("number of corners", (L + W - R) / 2, H - 4);
-  const S = [[BESTV, "--series-1", "best strip"], [ZIG, "--series-2", "zigzag"], [FAN, "--series-3", "fan"]];
-  S.forEach(([a, col, name], j) => { ctx.strokeStyle = C(col); ctx.lineWidth = 2; ctx.beginPath();
+  ctx.fillText(t("number of corners", "nombre de coins"), (L + W - R) / 2, H - 4);
+  const S = [[BESTV, "--series-1", t("best chain", "meilleure chaîne")], [ZIG, "--series-2", "zigzag"], [FAN, "--series-3", t("fan", "éventail")]];
+  S.forEach(([a, col, name], j) => { ctx.strokeStyle = C(col); ctx.lineWidth = 2.5; ctx.beginPath();
     a.forEach((v, i) => i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v))); ctx.stroke();
-    ctx.fillStyle = C("--text-primary"); ctx.textAlign = "left"; ctx.font = "13px system-ui, sans-serif";
-    ctx.fillText(name, X(NS.length - 1) + 10, Y(a[a.length - 1]) + (j === 1 ? 14 : 4)); });
-  if (h != null) { ctx.strokeStyle = C("--axis"); ctx.beginPath(); ctx.moveTo(X(h), T); ctx.lineTo(X(h), H - B); ctx.stroke();
+    ctx.fillStyle = C("--text-primary"); ctx.textAlign = "left"; ctx.font = "14px system-ui, sans-serif";
+    ctx.fillText(name, X(NS.length - 1) + 10, Y(a[a.length - 1]) + (j === 1 ? 16 : 4)); });
+  if (h != null) { ctx.strokeStyle = C("--axis"); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(h), T); ctx.lineTo(X(h), H - B); ctx.stroke();
     S.forEach(([a, col]) => { ctx.beginPath(); ctx.arc(X(h), Y(a[h]), 5, 0, 7); ctx.fillStyle = C(col); ctx.fill();
       ctx.lineWidth = 2; ctx.strokeStyle = C("--surface-1"); ctx.stroke(); }); }
 }
 gcv.addEventListener("mousemove", e => { const r = gcv.getBoundingClientRect(), px = (e.clientX - r.left) * (+gcv.dataset.w / r.width);
   const { L, R, W } = gg, i = Math.round((px - L) / (W - L - R) * (NS.length - 1));
   if (i < 0 || i >= NS.length) { hideTip(); drawGrowth(); return; } drawGrowth(i);
-  showTip(e, `${NS[i]} corners<br>best strip: <b>${BESTV[i]}</b><br>zigzag: <b>${ZIG[i]}</b><br>fan: <b>${FAN[i]}</b>`); });
+  showTip(e, t(`${NS[i]} corners<br>best chain: <b>${BESTV[i]}</b><br>zigzag: <b>${ZIG[i]}</b><br>fan: <b>${FAN[i]}</b>`,
+               `${NS[i]} coins<br>meilleure chaîne : <b>${BESTV[i]}</b><br>zigzag : <b>${ZIG[i]}</b><br>éventail : <b>${FAN[i]}</b>`)); });
 gcv.addEventListener("mouseleave", () => { hideTip(); drawGrowth(); });
-drawGrowth();
+
+/* language switch */
+function setLang(l) {
+  LANG = l; document.documentElement.lang = l;
+  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l));
+  try { localStorage.setItem("lang", l); } catch (e) {}
+  drawBuilder(); drawGrowth();
+}
+document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+let start = "en";
+try { start = localStorage.getItem("lang") || ((navigator.language || "").toLowerCase().startsWith("fr") ? "fr" : "en"); } catch (e) {}
+const q = new URLSearchParams(location.search).get("lang"); if (q === "fr" || q === "en") start = q;
+setLang(start);
 </script>
 </body>
 </html>
