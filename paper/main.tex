@@ -1,0 +1,322 @@
+\documentclass[11pt,a4paper]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black}
+\providecommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\mm}{mm}
+\newcommand{\sM}{\mathsf{M}}
+\newcommand{\sU}{\mathsf{U}}
+\newcommand{\sF}{\mathsf{F}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\title[Maximal matchings in strip triangulations]{Maximal matchings in strip triangulations\\ of a convex polygon}
+\author{Yanis Bardes}
+\date{\today}
+\subjclass[2020]{Primary 05C70; Secondary 05A16, 05C30, 15A18.}
+\keywords{Maximal matchings, triangulations of polygons, maximal outerplanar graphs, transfer matrices,
+  joint spectral radius.}
+
+\begin{document}
+
+\begin{abstract}
+A triangulation of a convex $n$-gon is a maximal outerplanar graph. We ask how many maximal matchings such a
+graph can have. For \emph{strip} triangulations, in which every triangle touches at most two others, we prove
+that the maximum grows like $\rho^n$, where $\rho \approx 1.62596$ is the largest real root of
+$x^8 - x^6 - 2x^5 - x^4 - x^3 + x^2 + 1$; more precisely $\mm(T) \le 1.01\,\rho^n$ for every strip
+triangulation $T$. This is the growth rate of the zigzag triangulation, the square of a path, whose maximal
+matchings were counted by Do\v{s}li\'c and Zubac; the zigzag itself is not the best strip for most $n \ge 8$. The
+proof uses $9 \times 9$ transfer matrices and a finite invariant set of $36$ vectors, checked in exact
+arithmetic. Exhaustive computations for all triangulations up to $n = 14$ suggest that the same growth rate holds
+in general and that the fan has the fewest maximal matchings.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{The question}
+A matching of a graph is \emph{maximal} if no edge can be added to it; equivalently, the unmatched vertices form
+an independent set. Counting maximal matchings, like counting maximal independent sets or minimal dominating sets,
+leads to extremal questions: which graphs of a given class have the most of them? For trees the answer grows like
+$\alpha^n$ with $\alpha = \bigl(\tfrac{11 + \sqrt{85}}{2}\bigr)^{1/7} \approx 1.3917$: the lower bound comes from
+Heuberger and Wagner~\cite{HeubergerWagner2011}, who counted maximum matchings, and the matching upper bound is due
+to Rosenfeld~\cite{Rosenfeld2021}, after earlier bounds of G\'orska and Skupie\'n~\cite{GorskaSkupien2007}. For
+paths the growth rate is the plastic number $\approx 1.3247$~\cite[Prop.~3.4]{DoslicZubac2016}.
+
+We consider triangulations of a convex $n$-gon, i.e.\ maximal outerplanar graphs on $n$ vertices, and write
+$\mm(T)$ for the number of maximal matchings of $T$. For the total number of matchings (the Hosoya index), Xu and
+Wei~\cite{XuWei2026} showed that the zigzag triangulation is the unique maximizer and the fan the unique minimizer
+for $n \ge 9$. For maximal matchings the picture is different.
+
+\subsection{Strip triangulations}
+The triangles of a triangulation form a tree (two triangles are adjacent when they share a diagonal). We call $T$ a
+\emph{strip} when this tree is a path, i.e.\ every triangle touches at most two others. Starting from one end of
+the path, each new triangle is glued on the left or on the right of the previous one, so a strip on $n$ vertices
+is described by a word in $\{L, R\}^{n-2}$ (Section~\ref{sec:matrices}). The \emph{fan} $F_n$ corresponds to
+$L^{n-2}$, and the \emph{zigzag} $Z_n$, which is the square $P_n^2$ of a path, to the alternating word.
+
+\subsection{Results}
+Let $\rho = 1.6259573554\ldots$ be the largest real root of
+\[
+  P(x) = x^8 - x^6 - 2x^5 - x^4 - x^3 + x^2 + 1 .
+\]
+
+\begin{theorem}\label{thm:main}
+For every strip triangulation $T$ of a convex $n$-gon, $\mm(T) \le 1.01\,\rho^n$. Consequently,
+\[
+  \lim_{n \to \infty} \Bigl( \max_{T \text{ strip on } n \text{ vertices}} \mm(T) \Bigr)^{1/n} = \rho .
+\]
+\end{theorem}
+
+The lower bound comes from the zigzag. Do\v{s}li\'c and Zubac~\cite[Prop.~5.1]{DoslicZubac2016} computed the
+generating function of $\mm(Z_n)$ and its growth rate $\rho$; we recall the statement, with a short proof in our
+setting (Section~\ref{sec:zigzag}).
+
+\begin{proposition}[Do\v{s}li\'c--Zubac]\label{prop:zigzag}
+The numbers $z_n = \mm(Z_n)$ satisfy
+$z_n = z_{n-2} + 2z_{n-3} + z_{n-4} + z_{n-5} - z_{n-6} - z_{n-8}$ for $n \ge 10$, and
+$z_n \sim c_0\,\rho^n$ with $c_0 \approx 0.550$.
+\end{proposition}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrrrrrrrr@{}}
+\toprule
+$n$ & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13 & 14 \\
+\midrule
+zigzag $z_n$ & 3 & 3 & 7 & 10 & 16 & 28 & 42 & 73 & 114 & 188 & 307 & 493 \\
+best strip & 3 & 3 & 7 & 10 & 16 & 29 & 42 & 76 & 117 & 195 & 315 & 507 \\
+best triangulation & 3 & 3 & 7 & 11 & 16 & 29 & 44 & 76 & 123 & 196 & 325 & 519 \\
+fan $F_n$ (minimum) & 3 & 3 & 7 & 9 & 15 & 22 & 33 & 48 & 71 & 101 & 147 & 208 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The table, obtained by exhaustive enumeration, shows three things. The zigzag is not the best strip for
+$n = 8$ and $n \ge 10$ (we checked up to $n = 22$; the best strips are zigzags with modified ends), although it
+has the same growth rate. Triangulations that are not strips do better from $n = 6$ on. And the fan has the fewest
+maximal matchings among all triangulations for $n \le 14$. Section~\ref{sec:general} discusses these observations.
+
+\subsection{Method and related work}
+A strip is built by repeating two operations, so $\mm(T)$ is a product of two $9 \times 9$ transfer matrices
+$L, R$ applied to a fixed vector. The maximal growth rate over all words is the joint spectral radius of
+$\{L, R\}$, and Theorem~\ref{thm:main} amounts to showing that it equals the rate of the alternating word. We
+prove this with a finite set of vectors that is invariant under both matrices after rescaling by $\rho$, in the
+spirit of the invariant polytope method of Guglielmi and Protasov~\cite{GuglielmiProtasov2013}. The question of the
+extremal chains among chains of a given type is raised by Do\v{s}li\'c and Zubac for cactus
+chains~\cite[Sections~4 and~8]{DoslicZubac2016}; Theorem~\ref{thm:main} answers the analogous question for strips of
+triangles, at the level of growth rates.
+
+\section{Transfer matrices}\label{sec:matrices}
+
+\subsection{Building a strip}
+Start with two vertices $u, v$ and no edge. A \emph{left step} adds a new vertex $u'$, the edges $u'u$ and $uv$,
+and replaces $u$ by $u'$; a \emph{right step} does the same on the side of $v$. After $n - 2$ steps we add the last
+edge $uv$. Every strip triangulation on $n$ vertices arises in this way from a word in $\{L, R\}^{n-2}$, and every
+edge is added exactly once.
+
+\subsection{States}
+During the construction we count partial matchings that can still become maximal: no two internal vertices may
+both be unmatched. Each of the two active vertices $u, v$ is in one of three states: $\sM$ (matched), $\sU$
+(unmatched, with no unmatched internal neighbour) or $\sF$ (unmatched, with an unmatched internal neighbour, so it
+\emph{must} be matched later). This gives $9$ states, ordered
+$\sM\sM, \sM\sU, \sM\sF, \sU\sM, \sU\sU, \sU\sF, \sF\sM, \sF\sU, \sF\sF$, and a vector $v \in \mathbb{Z}_{\ge 0}^9$
+of counts, starting from $e_{\sU\sU}$.
+
+In a left step with old state $(w, v)$ (where $w$ becomes internal and the new vertex starts in state $\sU$) we may
+match the new edge $u'w$ (if $w \ne \sM$), giving state $(\sM, v)$; match $wv$ (if $w, v \ne \sM$), giving
+$(\sU, \sM)$; or match neither, giving $(\sU, v)$ if $w = \sM$, and $(\sF, \sM)$ or $(\sF, \sF)$ if $w = \sU$
+(according as $v = \sM$ or not), while $w = \sF$ is not allowed. This gives the matrix
+\[
+  L = \begin{pmatrix}
+    0&0&0&1&0&0&1&0&0\\ 0&0&0&0&1&0&0&1&0\\ 0&0&0&0&0&1&0&0&1\\ 1&0&0&0&1&1&0&1&1\\ 0&1&0&0&0&0&0&0&0\\
+    0&0&1&0&0&0&0&0&0\\ 0&0&0&1&0&0&0&0&0\\ 0&0&0&0&0&0&0&0&0\\ 0&0&0&0&1&1&0&0&0
+  \end{pmatrix},
+\]
+and $R = JLJ$, where $J$ is the permutation exchanging $(a, b)$ and $(b, a)$. Adding the last edge $uv$ gives the
+closing vector $c = (1, 1, 0, 1, 1, 1, 0, 1, 1)$, so that
+\[
+  \mm(T) = c^{\mathsf T}\, W\, e_{\sU\sU} \qquad \text{for the word } W \in \{L, R\}^{n-2} \text{ of } T.
+\]
+The verification script checks this formula against a direct count for all strips with $n \le 9$.
+
+Put $A = JL$. Then $L = JA$, $R = AJ$ and $RL = A^2$, so the alternating word gives a power of $A$. The
+characteristic polynomial of $A$ is $x\,P(x)$. Its sixth row (state $\sU\sF$) is zero, and removing it leaves an
+$8 \times 8$ matrix $A_8$ whose eighth power has all entries positive; so $A_8$ is primitive.
+
+\section{The zigzag}\label{sec:zigzag}
+
+\begin{proof}[Proof of Proposition~\ref{prop:zigzag}]
+We have $z_n = c^{\mathsf T} A^{n-2} e_{\sU\sU}$. The orbit of $e_{\sU\sU}$ stays in the coordinate subspace
+$\{v_{\sU\sF} = 0\}$, on which $A$ acts as $A_8$, so $P(A)\,e_{\sU\sU} = 0$ by the Cayley--Hamilton theorem; this
+is the recurrence. Since $A_8$ is primitive, its spectral radius is a simple eigenvalue that strictly dominates the
+others in modulus. It exceeds $1$, because $A_8^8$ is a positive integer matrix of size $8$, so its spectral radius
+is at least its smallest row sum, which is at least $8$. The polynomial $P$ has exactly one root in $(1, \infty)$
+(two sign changes by Descartes' rule, $P(0) > 0$, $P(1) = -2$, $P(2) = 109$), so the spectral radius is $\rho$.
+The Perron eigenvectors of $A_8$ are positive and $c, e_{\sU\sU}$ are nonzero nonnegative vectors, so the
+coefficient of $\rho^n$ in $z_n$ is positive; numerically $c_0 \approx 0.550$, matching the constant
+$1.454145\,\rho^{-2}$ of~\cite[Prop.~5.1]{DoslicZubac2016}, whose graph $R_n$ is our $Z_{n+2}$.
+\end{proof}
+
+\section{All strips: proof of Theorem~\ref{thm:main}}\label{sec:proof}
+
+\subsection{A left eigenvector}
+Solving $A^{\mathsf T} w = \rho\, w$ with $w_{\sU\sU} = 1$ gives a vector $w_L$ with entries in $\Q(\rho)$:
+\begin{gather*}
+  (w_L)_{\sU\sU} = 1,\quad (w_L)_{\sM\sU} = \rho^{-1},\quad (w_L)_{\sM\sM} = \rho^{-2},\quad
+  (w_L)_{\sF\sM} = \rho^{-3},\\
+  (w_L)_{\sF\sF} = \rho^{-2} + \rho^{-4},\quad
+  (w_L)_{\sU\sM} = \rho - \rho^{-1} - \rho^{-2} - \rho^{-4},\\
+  (w_L)_{\sF\sU} = \rho^{-1}\bigl((w_L)_{\sM\sU} + (w_L)_{\sU\sM}\bigr),\quad
+  (w_L)_{\sM\sF} = \rho^{-1}(w_L)_{\sF\sU},\\
+  (w_L)_{\sU\sF} = \rho^{-1}\bigl((w_L)_{\sM\sU} + (w_L)_{\sF\sM} + (w_L)_{\sF\sF}\bigr).
+\end{gather*}
+All entries are positive and $c \le \rho^2 w_L$ componentwise.
+
+\subsection{An invariant set}
+For $u \in \mathbb{R}^9$ let $T_A(u) = \rho^{-1} A^{\mathsf T} u$. Since $L = JA$ and $R = AJ$,
+\[
+  \rho^{-1} L^{\mathsf T} u = T_A(Ju), \qquad \rho^{-1} R^{\mathsf T} u = J\, T_A(u).
+\]
+So if a set $D$ satisfies $JD = D$ and $T_A(D) \subseteq D$, it is invariant under both rescaled matrices.
+
+\begin{proposition}\label{prop:invariant}
+There are $36$ vectors $f_1, \dots, f_{36}$ with entries in $\Q(\rho)$, forming $18$ pairs $\{f, Jf\}$ and
+including $w_L$, such that the set
+\[
+  D = \Bigl\{ x \in \mathbb{R}^9 : 0 \le x \le \textstyle\sum_j \lambda_j f_j \text{ for some }
+  \lambda_j \ge 0,\ \sum_j \lambda_j \le 1 \Bigr\}
+\]
+satisfies $T_A(f_i) \in D$ for every $i$, and $\max_i (f_i)_{\sU\sU} < 1.0095$.
+\end{proposition}
+
+Each $f_i$ is obtained from $w_L$ by applying a short word in $T_A$ and $J$ (or is the componentwise maximum of a
+few such vectors); the list is in the verification script. For $28$ of the $36$ vertices, $T_A(f_i)$ is
+dominated by a single vertex; for the other $8$, the script gives explicit rational weights $\lambda_j$. All
+$324$ componentwise inequalities are checked in exact arithmetic in $\Q(\rho)$, with $\rho$ enclosed in a rational
+interval of width below $10^{-30}$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Since $A \ge 0$, $T_A$ preserves the order and maps sums with total weight at most $1$ to sums of the same kind, so
+$T_A(D) \subseteq D$; with $JD = D$ this gives invariance under $\rho^{-1}L^{\mathsf T}$ and $\rho^{-1}R^{\mathsf T}$.
+As $w_L \in D$, for every word $W$ of length $k$ the vector $\rho^{-k} W^{\mathsf T} w_L$ lies in $D$, hence its
+$\sU\sU$ coordinate is less than $1.0095$. For a strip $T$ with word $W$ of length $n - 2$,
+\[
+  \mm(T) = c^{\mathsf T} W e_{\sU\sU} \le \rho^2\, (W^{\mathsf T} w_L)_{\sU\sU} < 1.0095\, \rho^n .
+\]
+The limit follows with Proposition~\ref{prop:zigzag}.
+\end{proof}
+
+Since $w_L$ is positive, the same argument bounds every entry of every product $W$ by a constant times
+$\rho^{|W|}$, so the joint spectral radius of $\{L, R\}$ equals $\rho$.
+
+\begin{remark}
+A single vector cannot replace the set $D$: if $w > 0$ satisfied $\rho^{-k} W^{\mathsf T} w \le w$ for all words of
+some length $k$, it would do so for $(RL)^k = A^{2k}$ and for $(LR)^k = J A^{2k} J$, and would therefore be
+proportional both to $w_L$ and to $J w_L$, which are not proportional.
+\end{remark}
+
+\section{All triangulations}\label{sec:general}
+
+A general triangulation is obtained by gluing two smaller ones along a diagonal, so $\mm$ satisfies a bilinear
+recursion along the tree of triangles rather than a product of matrices. Exhaustive enumeration of all
+triangulations up to $n = 14$ gives the third line of the table. Already for $n = 6$, the triangulation with an
+inner triangle has $11$ maximal matchings, against $10$ for the zigzag. Normalising as in
+Section~\ref{sec:proof}, the largest value of $\max(w_L^{\mathsf T} v, (Jw_L)^{\mathsf T} v)/\rho^{n-2}$ over all
+triangulations is the same constant $1.0262$ for every $5 \le n \le 11$ (exact enumeration).
+
+\begin{conjecture}
+For every triangulation $T$ of a convex $n$-gon, $\mm(T) \le C\rho^n$ for an absolute constant $C$; in particular the
+growth rate over all triangulations is also $\rho$.
+\end{conjecture}
+
+Bilinear recursions of this kind were handled by Rote~\cite{Rote2019} for minimal dominating sets in trees, and
+Rosenfeld~\cite{Rosenfeld2021} developed a general method with finite certificates checked by computer. Here a
+certificate would have to be invariant under the gluing operation, and our strip set $D$ is far from it: in our
+numerical experiments, gluing two of its vectors can increase the potential by a factor of about $2.5$. We have not
+found such a certificate.
+
+The last line of the table suggests a lower bound.
+
+\begin{conjecture}
+For every $n \ge 3$, the fan $F_n$ has the fewest maximal matchings among all triangulations of a convex $n$-gon.
+\end{conjecture}
+
+We checked this exhaustively for all triangulations with $n \le 14$, and for all strips with $n \le 22$, where the
+fan words are the only minimizers. This is the analogue for maximal matchings of the lower bound of Xu and
+Wei~\cite{XuWei2026} for the Hosoya index, whereas for the upper bound the two problems behave differently.
+
+\paragraph{Verification.}
+The script \texttt{verify\_certificate.py} checks the transfer matrices against a direct count, the eigenvector
+$w_L$, the inequality $c \le \rho^2 w_L$ and the $324$ inequalities of Proposition~\ref{prop:invariant}, in exact
+arithmetic, in about a second. The script \texttt{verify\_data.py} recomputes the table by brute force. Both are
+available at\\ \url{https://github.com/sinaayyy/maximal-matchings-triangulations}.
+
+\paragraph{Use of AI tools.}
+AI assistants (Claude, Antigravity, ChatGPT) were used for literature search, computer experiments, the search for
+the certificate of Proposition~\ref{prop:invariant}, and drafting. All statements were checked by the author; the
+computer-assisted parts are verified in exact arithmetic by the companion scripts, and every reference was checked
+against the original source. The author takes full responsibility for the content.
+
+\begin{thebibliography}{99}
+
+\bibitem{DoslicZubac2016}
+T.~Do\v{s}li\'c and I.~Zubac,
+\emph{Counting maximal matchings in linear polymers},
+Ars Math. Contemp. \textbf{11} (2016), no.~2, 255--276.
+\doi{10.26493/1855-3974.851.167}
+
+\bibitem{GorskaSkupien2007}
+J.~G\'orska and Z.~Skupie\'n,
+\emph{Trees with maximum number of maximal matchings},
+Discrete Math. \textbf{307} (2007), no.~11--12, 1367--1377.
+\doi{10.1016/j.disc.2005.11.074}
+
+\bibitem{GuglielmiProtasov2013}
+N.~Guglielmi and V.~Yu.~Protasov,
+\emph{Exact computation of joint spectral characteristics of linear operators},
+Found. Comput. Math. \textbf{13} (2013), no.~1, 37--97.
+\doi{10.1007/s10208-012-9121-0}
+
+\bibitem{HeubergerWagner2011}
+C.~Heuberger and S.~Wagner,
+\emph{The number of maximum matchings in a tree},
+Discrete Math. \textbf{311} (2011), no.~21, 2512--2542.
+\doi{10.1016/j.disc.2011.07.028}
+
+\bibitem{Rosenfeld2021}
+M.~Rosenfeld,
+\emph{The growth rate over trees of any family of sets defined by a monadic second order formula is
+semi-computable},
+in \emph{Proceedings of the 2021 ACM-SIAM Symposium on Discrete Algorithms (SODA)}, SIAM, 2021, pp.~776--795.
+\doi{10.1137/1.9781611976465.49}
+
+\bibitem{Rote2019}
+G.~Rote,
+\emph{The maximum number of minimal dominating sets in a tree},
+in \emph{Proceedings of the Thirtieth Annual ACM-SIAM Symposium on Discrete Algorithms (SODA)}, SIAM, 2019,
+pp.~1201--1214.
+\doi{10.1137/1.9781611975482.73}
+
+\bibitem{XuWei2026}
+K.~Xu and L.~Wei,
+\emph{On the number of matchings in maximal outerplanar graphs},
+Comput. Appl. Math. \textbf{45} (2026), no.~7, Paper No.~274.
+\doi{10.1007/s40314-026-03687-4}
+
+\end{thebibliography}
+
+\end{document}
