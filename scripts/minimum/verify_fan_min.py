@@ -1,7 +1,9 @@
 """Exact verification for research_fan/fan_min.tex.  Integer arithmetic only.
 
-  python verify_fan_min.py           sections A-F, exhaustive search up to n = 15 (about 1 minute)
-  python verify_fan_min.py --full    exhaustive search up to n = 16 (a few minutes more)
+  python verify_fan_min.py           sections A-H; section D: exhaustive search for 3 <= n <= 9 (625 triangulations),
+                                     the base case of the induction (Proposition 9.1 of main.tex)
+  python verify_fan_min.py --full    section D up to n = 16 (3,707,851 triangulations, about 1 minute more): an
+                                     optional cross-check, not part of the proof
 """
 import sys, time, itertools
 from mmcore import *
@@ -48,7 +50,7 @@ print("    fan values n=3..20:", [fan_formula(n) for n in range(3, 21)])
 ok("C: p_k recurrence (k <= 15) and f_n = sum p_{i-1} p_{n-1-i} + [n odd] (transfer n <= 80, brute force n <= 11)")
 
 # D. exhaustive: min over all triangulations and number of minimizers
-NMAX = 16 if "--full" in sys.argv else 15
+NMAX = 16 if "--full" in sys.argv else 9     # n <= 9 is the base case of the proof; n <= 16 is a cross-check
 V = {0: {E: 1}}
 for m in range(1, NMAX - 1):
     d = {}
@@ -67,6 +69,7 @@ for m in range(1, NMAX - 1):
     nfans = {3: 1, 4: 2}.get(n, n)          # number of distinct fans of the labelled n-gon
     assert vals[mn] == nfans, (n, vals[mn])
     print(f"    n={n:2d}: {sum(d.values())} triangulations, min mm = {mn} = f_n, attained by exactly {vals[mn]} (= number of fans)", flush=True)
+print(f"    total: {sum(sum(V[m].values()) for m in range(1, NMAX - 1))} triangulations for 3 <= n <= {NMAX}")
 ok(f"D: for 3 <= n <= {NMAX} the minimum of mm over all triangulations is f_n and the fans are the only minimizers")
 
 # E. the fan-only version of the pocket lemma is FALSE: explicit counterexample (n = 13)

@@ -63,13 +63,15 @@ transfer matrices, computer-assisted proof, Padovan numbers.}
 Let $\mm(T)$ denote the number of maximal matchings of a graph $T$. We study $\mm$ on the triangulations of a convex
 $n$-gon, that is, on maximal outerplanar graphs. First, the fan has the fewest maximal matchings: $\mm(T) \ge f_n
 = \sum_{i=1}^{n-1} p_{i-1}p_{n-1-i} + [n \text{ odd}]$, where $p_k$ are the Padovan numbers, and for $n \ge 6$
-equality holds only for the fans. Second, $\mm(T) \le 3\rho^{\,n-3}$ for every triangulation, where $\rho \approx
-1.6259574$ is the largest real root of $x^8 - x^6 - 2x^5 - x^4 - x^3 + x^2 + 1$. Since the zigzag triangulation has
-$(c_0 + o(1))\rho^n$ maximal matchings for a constant $c_0 > 0$, by a result of Do\v{s}li\'c and Zubac, the largest number of maximal matchings of
-a triangulation of the $n$-gon is $\rho^{\,n + O(1)}$. Both proofs are computer-assisted, with every finite step
-isolated and checked in exact arithmetic. The lower bound is proved by induction on $n$, using an exact
-decomposition of $\mm(T) - f_n$ at a vertex, a cone that is invariant under $3 \times 3$ transfer matrices, and a
-finite certificate for triangulations of maximum degree at most $8$. The upper bound rests on a set of $760$
+equality holds only for the fans. Second, $\mm(T) \le 3\rho^{\,n-3}$ for every triangulation, and $\mm(T) <
+0.599852\,\rho^n$ for $n \ge 6$, where $\rho \approx 1.6259574$ is the largest real root of $x^8 - x^6 - 2x^5 - x^4 -
+x^3 + x^2 + 1$. A zigzag triangulation with two ears added at each end has $(c_* + o(1))\rho^n$ maximal matchings, with an explicit
+constant $c_* \approx 0.579220$ in $\Q(\rho)$; so the largest number $\mm_{\max}(n)$ of maximal matchings of a
+triangulation of the $n$-gon satisfies $0.579219 < \liminf \mm_{\max}(n)/\rho^n \le \limsup \mm_{\max}(n)/\rho^n <
+0.599852$. Both proofs are computer-assisted, with every finite step isolated and checked in exact arithmetic. The
+lower bound is proved by induction on $n$ from an exhaustive check of the triangulations with $n \le 9$, using an
+exact decomposition of $\mm(T) - f_n$ at a vertex, a cone that is invariant under $3 \times 3$ transfer matrices,
+and a finite certificate for triangulations of maximum degree at most $8$. The upper bound rests on a set of $760$
 vectors in $\Q(\rho)^9$ whose down-closed convex hull is invariant, after rescaling by $\rho$, under the bilinear
 map that glues two triangulations along an edge.
 \end{abstract}
@@ -117,21 +119,30 @@ and let $\rho = 1.6259573554\ldots$ be its largest real root.
 
 \begin{theorem}\label{thm:max}
 For every $n \ge 3$ and every triangulation $T$ of a convex $n$-gon, $\mm(T) \le 3\rho^{\,n-3}$, with equality for
-$n = 3$.
+$n = 3$. Moreover, $\mm(T) \le 7\rho^{\,n-5}$ for $n \ge 4$, with equality for $n = 5$, and $\mm(T) < 0.599852\,
+\rho^n$ for $n \ge 6$.
 \end{theorem}
 
-Do\v{s}li\'c and Zubac~\cite[Prop.~5.1]{DoslicZubac2016} showed, for the strip of triangles $R_{n-2} = Z_n$, that
-$\mm(Z_n) \sim c_0\,\rho^n$ with $c_0 > 0$ (Proposition~\ref{prop:zigzag} below). Together with Theorem~\ref{thm:max} this gives:
+Here $3\rho^{-3} \approx 0.6979$ and $7\rho^{-5} \approx 0.6160$. Do\v{s}li\'c and
+Zubac~\cite[Prop.~5.1]{DoslicZubac2016} showed, for the strip of triangles $R_{n-2} = Z_n$, that $\mm(Z_n) \sim
+c_0\,\rho^n$ with $c_0 \approx 0.5500$ (Proposition~\ref{prop:zigzag} below). The zigzag is not a maximizer: already
+for $n = 6$, the triangulation with an inner triangle has $11$ maximal matchings, against $\mm(Z_6) = 10$. Adding
+two ears at each end of a zigzag gives the \emph{doubly capped zigzag} $Z_n^{**}$ (Section~\ref{sec:zstar},
+Figure~\ref{fig:zstar}), which has more maximal matchings. Together with Theorem~\ref{thm:max} this gives:
 
 \begin{corollary}\label{cor:rate}
 Let $\mm_{\max}(n)$ be the largest value of $\mm(T)$ over the triangulations $T$ of a convex $n$-gon. Then
-$c_0\,\rho^n (1 + o(1)) \le \mm_{\max}(n) \le 3\rho^{-3}\,\rho^n$; in particular $\lim_{n\to\infty}
-\mm_{\max}(n)^{1/n} = \rho$.
+\begin{gather*}
+  \lim_{n\to\infty} \frac{\mm(Z_n^{**})}{\rho^n} = c_*, \\
+  0.579219 < c_* \le \liminf_{n\to\infty} \frac{\mm_{\max}(n)}{\rho^n} \le \limsup_{n\to\infty}
+  \frac{\mm_{\max}(n)}{\rho^n} < 0.599852,
+\end{gather*}
+where $c_* = 0.5792198975\ldots$ is an explicit element of $\Q(\rho)$ (Theorem~\ref{thm:zstar}). In particular
+$\lim_{n\to\infty} \mm_{\max}(n)^{1/n} = \rho$.
 \end{corollary}
 
-Note that $3\rho^{-3} \approx 0.698$, while $c_0 \approx 0.550$. The zigzag is not itself a maximizer: already
-for $n = 6$, the triangulation with an inner triangle has $11$ maximal matchings, against $\mm(Z_6) = 10$.
-Table~\ref{tab:data} gives the exact extreme values for $n \le 15$.
+Table~\ref{tab:data} gives the exact extreme values for $n \le 15$. The doubly capped zigzag is a maximizer for
+$11 \le n \le 17$ (we also computed $\mm_{\max}(16) = 1385$ and $\mm_{\max}(17) = 2243$), but not for $n = 10$.
 
 \begin{table}[ht]
 \centering\small
@@ -141,12 +152,13 @@ $n$ & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13 & 14 & 15\\
 \midrule
 fan, $f_n$ (minimum) & 3 & 3 & 7 & 9 & 15 & 22 & 33 & 48 & 71 & 101 & 147 & 208 & 297\\
 zigzag, $\mm(Z_n)$ & 3 & 3 & 7 & 10 & 16 & 28 & 42 & 73 & 114 & 188 & 307 & 493 & 812\\
+doubly capped zigzag, $\mm(Z_n^{**})$ & & & & & & & & 75 & 123 & 196 & 325 & 519 & 851\\
 maximum, $\mm_{\max}(n)$ & 3 & 3 & 7 & 11 & 16 & 29 & 44 & 76 & 123 & 196 & 325 & 519 & 851\\
 \bottomrule
 \end{tabular}
 \smallskip
 \caption{Extreme values of $\mm$ over the triangulations of a convex $n$-gon (script \texttt{data\_table.py},
-step~B5; the minima for $n \le 16$ are also step~A1).}\label{tab:data}
+step~B5; the minima for $n \le 9$ are also step~A1, the maxima and $\mm(Z_n^{**})$ also step~B7).}\label{tab:data}
 \end{table}
 
 \subsection{Methods}
@@ -161,8 +173,8 @@ nonnegative by a cone argument for $3 \times 3$ transfer matrices (Section~\ref{
 \emph{surpluses} of the pockets. If $v$ has degree at least $9$, every pocket has a positive surplus, provided the
 theorem holds for smaller polygons (Section~\ref{sec:high}). Triangulations of maximum degree at most $8$ have
 exponentially many maximal matchings, at least a constant times $(7/5)^n$, which we prove with a finite invariant set
-(Section~\ref{sec:bdeg}). The two cases and the base $n \le 16$ give Theorem~\ref{thm:min}
-(Section~\ref{sec:proofmin}).
+(Section~\ref{sec:bdeg}); for $n \ge 10$ this already exceeds $f_n$. The two cases and an exhaustive check of the
+$625$ triangulations with $n \le 9$ give Theorem~\ref{thm:min} (Section~\ref{sec:proofmin}).
 
 For Theorem~\ref{thm:max} we record, for a triangulation rooted at a side, a vector of $9$ counts; gluing two
 rooted triangulations along a triangle is a bilinear map $\cG$ with nonnegative integer coefficients
@@ -170,18 +182,22 @@ rooted triangulations along a triangle is a bilinear map $\cG$ with nonnegative 
 exhibit a finite set of $760$ vectors with entries in $\Q(\rho)$ whose down-closed convex hull is mapped into itself
 by $\cG$ after rescaling by $\rho$ (Section~\ref{sec:growth}). For triangulations whose dual tree is a path
 (\emph{strips}), $\cG$ reduces to two $9 \times 9$ matrices and $\rho$ is their joint spectral radius; the point of
-the theorem is that the branching of the dual tree does not increase the growth rate.
+the theorem is that the branching of the dual tree does not increase the growth rate. Cutting off an ear and
+evaluating the certificate on the pairs of its vectors gives the sharper constant $0.599852$
+(Section~\ref{sec:sharp}), and the doubly capped zigzag, whose vectors are obtained from a single power of a
+$9 \times 9$ matrix, gives the lower bound $c_*$ (Section~\ref{sec:zstar}).
 
 \subsection{What is computed}
 All finite computations are exact: Python integers and rationals, \texttt{numpy} 64-bit integers with an asserted
 overflow bound, and exact arithmetic in $\Q(\rho) = \Q[x]/(\Prho)$ with rigorous rational enclosures of $\rho$.
 They are collected in the folder \texttt{scripts}, and the script \texttt{verify\_all.py} runs them all (about
-$13$ minutes on a laptop) and ends with \texttt{ALL OK}. In the text, a statement checked by computer is marked
+$17$ minutes on a laptop) and ends with \texttt{ALL OK}. In the text, a statement checked by computer is marked
 with the step that checks it, as in \comp{A1}; Appendix~\ref{app:ver} lists the steps. We distinguish \emph{proof
 steps}, which are part of the argument, from \emph{cross-checks}, which re-verify by brute force a statement that
 is proved by hand. Section~\ref{sec:proofmin} and Remark~\ref{rem:computed} summarise exactly which parts of
-Theorem~\ref{thm:min} rely on computation; for Theorem~\ref{thm:max}, the only computational step is the
-certificate of Theorem~\ref{thm:cert}.
+Theorem~\ref{thm:min} rely on computation; for Theorem~\ref{thm:max}, the computational steps are the certificate
+of Theorem~\ref{thm:cert} and, for the sharper constants, a finite evaluation over the pairs of its vectors
+(Theorem~\ref{thm:sharp}).
 
 \subsection{Related work}\label{sec:related}
 \emph{Counting maximal matchings.} Do\v{s}li\'c and Zubac~\cite{DoslicZubac2016} counted the maximal matchings of
@@ -1158,8 +1174,7 @@ $\sigma\tau \in \{\sM\sM, \sM\sU, \sU\sM\}$ ($\varepsilon = 0$) and for $\sigma,
 The script \comp{B1} compares $\langle \chi, \bv(T)\rangle$ computed with $\cG$ against a direct count for all rooted
 triangulations with $n \le 9$, and \comp{A8} (step~0) compares $\cG$, $\cC$, the labels and the degree rule with brute
 force for all rooted triangulations with at most $9$, resp.\ $10$, vertices (cross-checks). The same $9$-state
-gluing is used to compute $\mm$ in the base case $n \le 16$ \comp{A1}, where it is also compared with brute force for
-$n \le 9$.
+gluing is used to compute $\mm$ in the base case $n \le 9$ \comp{A1}, where it is also compared with brute force.
 
 \begin{lemma}[monotonicity]\label{lem:mono}
 $\cG$ and $\cC$ have nonnegative integer coefficients. Hence, if $0 \le g_i \le x_i$ componentwise ($i = 1, 2$),
@@ -1176,7 +1191,7 @@ In this section we prove that triangulations of maximum degree at most $8$ have 
 the fan.
 
 \begin{theorem}[bounded degree]\label{thm:bdeg}
-Every triangulation $T$ of a convex $n$-gon with $n \ge 17$ and $\Delta(T) \le 8$ has $\mm(T) > f_n$.
+Every triangulation $T$ of a convex $n$-gon with $n \ge 10$ and $\Delta(T) \le 8$ has $\mm(T) > f_n$.
 \end{theorem}
 
 The idea is to bound $\bv(T)/\lambda^{n-1}$ from below, for some $\lambda > \psi$, by a finite set of vectors that
@@ -1265,12 +1280,26 @@ by an element of $\cW$. It then evaluates the right side of~\eqref{eq:bound} exa
 exceeds $f_n$ in each case ($760 > 591$ at $n = 17$, $1064 > 829$ at $n = 18$, \dots). At $n_1 = 32$ the right side
 equals $\kappa_1\lambda^{32}$ with $\kappa_1 \approx 3.0579$, and the checker verifies $\kappa_1\lambda^{32} >
 31\,\psi'^{\,30} + 1$ and $31\lambda \ge 32\psi'$ exactly; the remark after Lemma~\ref{lem:fancount} covers
-$n \ge 32$.
+$n \ge 32$. For $10 \le n \le 16$, the step \comp{A9} evaluates the right side of~\eqref{eq:bound} exactly with the
+same lists (the centroid range of $k$ gives the pairs of sizes $(k + 2, n - k)$, for instance $(5, 7)$ and $(6, 6)$
+for $n = 10$, and $(7, 11)$, $(8, 10)$, $(9, 9)$ for $n = 16$). As $\mm(T)$ is an integer, this gives the lower
+bounds
+\[
+  \begin{array}{l|rrrrrrr}
+    n & 10 & 11 & 12 & 13 & 14 & 15 & 16\\ \hline
+    \text{lower bound for } \mm(T) & 53 & 78 & 121 & 184 & 258 & 361 & 543\\
+    f_n & 48 & 71 & 101 & 147 & 208 & 297 & 419
+  \end{array}
+\]
+(For $10 \le n \le 13$ these bounds equal the exact minimum of $\mm$ over the
+triangulations with $\Delta(T) \le 8$, computed by dynamic programming \comp{A9, cross-check}.)
 \end{proof}
 
 \begin{remark}
-A bounded-degree statement can only hold together with a degree threshold: for $n = 17$ the fan has maximum degree
-$16$, so Theorem~\ref{thm:bdeg} must fail for $\Delta_0 \ge 16$. The threshold $8$ is where the method of
+A bounded-degree statement can only hold together with a degree threshold and for $n$ large enough: the fan $F_n$
+has maximum degree $n - 1$. In particular $\Delta(F_9) = 8$ and $\mm(F_9) = f_9$, so Theorem~\ref{thm:bdeg} cannot
+hold for $n = 9$; and for $n = 17$ the fan has maximum degree $16$, so the analogue of Theorem~\ref{thm:bdeg} for
+$n \ge 17$ must fail for $\Delta_0 \ge 16$. The threshold $8$ is where the method of
 Section~\ref{sec:high} stops working: at a vertex of degree $8$ the bound of Lemma~\ref{lem:collapse} fails for some
 pockets \comp{A7, section~G, exploratory}. The certificate was found by iterating the closure conditions of
 Lemma~\ref{lem:tail} numerically; how it was found plays no role in the proof.
@@ -1279,45 +1308,55 @@ Lemma~\ref{lem:tail} numerically; how it was found plays no role in the proof.
 \section{Proof of Theorem~\ref{thm:min}}\label{sec:proofmin}
 
 \begin{proposition}[base]\label{prop:base}
-For $3 \le n \le 16$ the minimum of $\mm$ over all triangulations of the convex $n$-gon is $f_n$, and the number of
+For $3 \le n \le 9$ the minimum of $\mm$ over all triangulations of the convex $n$-gon is $f_n$, and the number of
 labelled triangulations attaining it equals the number of fans ($1, 2$ for $n = 3, 4$ and $n$ for $n \ge 5$).
 \end{proposition}
 \begin{proof}
-Exhaustive enumeration of all triangulations ($2\,674\,440$ for $n = 16$), with $\mm$ computed by the $9$-state
-gluing of Section~\ref{sec:rooted} \comp{A1, sections A and D; about $50$~s}.
+Exhaustive enumeration of all $625$ triangulations with $3 \le n \le 9$ ($429$ for $n = 9$), with $\mm$ computed
+by the $9$-state gluing of Section~\ref{sec:rooted}, which is compared with brute force on the same triangulations
+\comp{A1, sections A and D; less than a second}.
 \end{proof}
+The same enumeration for $3 \le n \le 16$ ($3\,707\,851$ triangulations, $2\,674\,440$ of them for $n = 16$) confirms
+the statement up to $n = 16$; this is an optional cross-check (\texttt{verify\_all.py -{}-full}, step~X1), not used
+in the proof.
 
 \begin{proof}[Proof of Theorem~\ref{thm:min}]
 Every fan has $\mm = f_n$ (Proposition~\ref{prop:fan}). We prove by induction on $n$ the statement
 $\mathrm{P}(n)$: \emph{$\mm(T) \ge f_n$ for every triangulation $T$ of the convex $n$-gon, with equality only if
-$T$ is a fan.} For $n \le 16$, $\mathrm{P}(n)$ is Proposition~\ref{prop:base} (the minimizers are exactly the fans,
-since there are as many minimizers as fans and every fan is a minimizer). Let $n \ge 17$, assume $\mathrm{P}(k)$ for
+$T$ is a fan.} For $n \le 9$, $\mathrm{P}(n)$ is Proposition~\ref{prop:base} (the minimizers are exactly the fans,
+since there are as many minimizers as fans and every fan is a minimizer). Let $n \ge 10$, assume $\mathrm{P}(k)$ for
 all $k < n$, and let $T$ be a triangulation of the convex $n$-gon that is not a fan.
 
-\emph{Case $\Delta(T) \ge 9$.} Let $v$ be a vertex of degree $\ge 9$. If $v$ were adjacent to all other vertices,
-the $n - 3$ diagonals at $v$ would be all the diagonals of $T$, and $T$ would be the fan with apex $v$. So
-Corollary~\ref{cor:highdeg} applies, its hypothesis being $\mathrm{P}(k)$ for $12 \le k \le n - 1$, which holds by
-the induction hypothesis: $\mm(T) \ge f_n + 1$.
+\emph{Case $\Delta(T) \ge 9$.} Let $v$ be a vertex of degree $d \ge 9$. If $v$ were adjacent to all other vertices,
+the $n - 3$ diagonals at $v$ would be all the diagonals of $T$, and $T$ would be the fan with apex $v$. So $v$ has a
+non-neighbour, and $n \ge d + 2 \ge 11$ (for $n = 10$ this case does not occur: a vertex of degree $9$ of a
+triangulation of the $10$-gon is the apex of a fan). Corollary~\ref{cor:highdeg} applies, its hypothesis being
+$\mathrm{P}(k)$ for $12 \le k \le n - 1$, which holds by the induction hypothesis: $\mm(T) \ge f_n + 1$. Nothing in
+Section~\ref{sec:high} assumes more on $n$: Proposition~\ref{prop:ear} needs $n \ge 9$, and the finite checks
+behind Propositions~\ref{prop:m2} and~\ref{prop:core} and Lemma~\ref{lem:m4} \comp{A7} start at $\alpha = \beta =
+0$.
 
-\emph{Case $\Delta(T) \le 8$.} Theorem~\ref{thm:bdeg} gives $\mm(T) > f_n$.
+\emph{Case $\Delta(T) \le 8$.} Theorem~\ref{thm:bdeg} gives $\mm(T) > f_n$, as $n \ge 10$.
 
 So $\mm(T) > f_n$ for every non-fan, and $\mathrm{P}(n)$ holds.
 \end{proof}
 
 \begin{remark}[where the induction hypothesis enters]
 The induction hypothesis is used at exactly one place: in Lemma~\ref{lem:Mmin}(3), to bound the scalar gain
-$\gamma_Q$ of a pocket $Q$ with $m \ge 10$ triangles at a vertex of degree $\ge 9$, in the form $\mm(Q) \ge
-f_{m+2}$; only the inequality, not the equality case, is needed. Theorem~\ref{thm:S}, Lemma~\ref{lem:U} and
-Theorem~\ref{thm:bdeg} are unconditional.
+$\gamma_Q$ of a pocket $Q$ with $m \ge 10$ triangles at a vertex $v$ of degree $d \ge 9$, in the form $\mm(Q) \ge
+f_{m+2}$; only the inequality, not the equality case, is needed. The $m$ interior vertices of such a pocket are
+non-neighbours of $v$, so $m \le n - 1 - d \le n - 10$: the hypothesis is vacuous for $n \le 19$, and for $n \ge 20$
+it is supplied by the induction. Theorem~\ref{thm:S}, Lemma~\ref{lem:U} and Theorem~\ref{thm:bdeg} are
+unconditional.
 \end{remark}
 
 \begin{remark}[what is computed]\label{rem:computed}
-The proof of Theorem~\ref{thm:min} uses the following finite computations, all exact: the base case $n \le 16$
+The proof of Theorem~\ref{thm:min} uses the following finite computations, all exact: the base case $n \le 9$
 (Proposition~\ref{prop:base}, \comp{A1}); Lemma~\ref{lem:L3} for $m \le 4$ (\comp{A3}); the values $\mu_m$ for
 $m \le 9$ (\comp{A5, A7}) and the matrix $\Gamma_A$ (\comp{A6}); finitely many base points of Padovan-linear
 inequalities (Lemma~\ref{lem:pad}(f), Propositions~\ref{prop:m2} and~\ref{prop:core}, Lemma~\ref{lem:m4};
-\comp{A2, A7}); and the certificate of Theorem~\ref{thm:bdeg} (\comp{A8}). Everything else is proved by hand; the
-remaining parts of the scripts are cross-checks.
+\comp{A2, A7}); and the certificate of Theorem~\ref{thm:bdeg} with the evaluation of~\eqref{eq:bound} for
+$n \ge 10$ (\comp{A8, A9}). Everything else is proved by hand; the remaining parts of the scripts are cross-checks.
 \end{remark}
 
 \section{The growth rate}\label{sec:growth}
@@ -1416,12 +1455,6 @@ inequalities with a floating-point filter with outward rounding and an explicit 
 pairs exactly, and repeats (1), (2) and (3) in about $30$ seconds.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:max} and Corollary~\ref{cor:rate}]
-By Lemma~\ref{lem:inv} and Theorem~\ref{thm:cert}, $\mm(T) \le 3\rho^{-2}\rho^{\,n-1} = 3\rho^{\,n-3}$; the
-triangle has $3$ maximal matchings. Corollary~\ref{cor:rate} follows with Proposition~\ref{prop:zigzag}, as
-$\mm(Z_n) \le \mm_{\max}(n)$.
-\end{proof}
-
 \begin{remark}[how the certificate was found, and why the critical scale is delicate]\label{rem:critical}
 For strips, $\rho^{-1}L$ maps $r$ to $Jr$, and $\rho^{-1}R = \rho^{-1}JLJ$ maps $Jr$ back to $r$; so the strip
 operators $\rho^{-1}L$, $\rho^{-1}R$ have joint spectral radius exactly $1$ (Remark~\ref{rem:strips}). Heuristically,
@@ -1433,28 +1466,225 @@ about $0.95$. The set $\cV$ was obtained by starting from $\{\rho^{-1}e_{\sU\sU}
 adding the products $\cG(q, q')$ not yet in $\cH(\cV)$ (tested by linear programming in floating point), keeping
 the extreme points; with $t = 127/200$, just above the largest value $0.6311$ of this potential observed on
 triangulations with $n \le 15$, the procedure closes after $15$ rounds. The weights of the certificate were then found by linear programming and rounded to
-multiples of $2^{-40}$. None of this is part of the proof, which is the exact check above.
+multiples of $2^{-40}$. None of this is part of the proof, which is the exact check above. As expected from
+$J\cG(x, y) = \cG(Jy, Jx)$, the set $\cV$ is invariant under $J$ ($18$ of its vectors are fixed by $J$, the others
+form $371$ pairs; \comp{B6}, informational); this could halve the number of pair checks, but we do not use it.
 \end{remark}
 
 \begin{remark}[strips]\label{rem:strips}
 For strips alone, a much smaller certificate suffices: a set of $36$ vectors with entries in $\Q(\rho)$, built from
 the left Perron vector $w_L$ and closed under $J$ ($18$ vectors and their images under $J$), whose down-closed
 convex hull is invariant under $u \mapsto \rho^{-1}\bA^\T u$. It shows that the joint spectral radius of $\{L, R\}$ equals $\rho$, and gives $\mm(T) \le 1.0095\,\rho^n$
-for strips \comp{B4}. Theorem~\ref{thm:max} is stronger, $3\rho^{-3} \approx 0.698$; its point is that the
-branching of the dual tree does not increase the growth rate. For comparison, the ratio $\mm_{\max}(n)/\rho^{\,n-3}$
-is at most $2.65$ for $4 \le n \le 15$ (Table~\ref{tab:data}), against the bound $3$, attained at $n = 3$.
+for strips \comp{B4}. Theorem~\ref{thm:max} is stronger, $3\rho^{-3} \approx 0.698$, and $0.599852$ for $n \ge
+6$ (Theorem~\ref{thm:sharp} below); its point is that the branching of the dual tree does not increase the growth
+rate. For comparison, the ratio $\mm_{\max}(n)/\rho^{\,n-3}$ is at most $2.65$ for $4 \le n \le 17$
+(Table~\ref{tab:data} and Theorem~\ref{thm:zstar}), against the bound $3$, attained at $n = 3$.
 \end{remark}
+
+\subsection{Sharper constants}\label{sec:sharp}
+
+The certificate gives more than the constant $3\rho^{-2}$ of Theorem~\ref{thm:cert}. Let $q_0 = \rho^{-1}e_{\sU\sU}$,
+the element of $\cV$ given by the first recipe, and write $x(T) = \rho^{-(n-1)}\bv(T)$ for a rooted triangulation
+$T$ on $n$ vertices, so that $x(T) = q_0$ for the single edge. For each ordered pair $(q, q')$ of elements of $\cV$,
+the certificate stores either a vertex $p$ or weights $\nu_p$; in the first case we take $\nu_p = 1$ and all other
+weights $0$. Let $\bar\lambda_0$ be the largest weight on $q_0$ among these $577\,600$ stored combinations:
+\[
+  \bar\lambda_0 = 242\,062\,656\,025 \cdot 2^{-40} < 0.2201548 \qquad \comp{B6}.
+\]
+This is a property of the stored weights, not of the set $\cV$ alone (other admissible weights could give another
+value): no product $\cG(q, q')$ is covered with much weight on the vertex $q_0$.
+
+\begin{lemma}\label{lem:lam0}
+For every rooted triangulation $T$ on $n \ge 3$ vertices there are $\alpha_q \ge 0$ \textup{(}$q \in \cV$\textup{)}
+with $\sum_q \alpha_q \le 1$, $\alpha_{q_0} \le \bar\lambda_0$ and $x(T) \le \sum_q \alpha_q q$.
+\end{lemma}
+\begin{proof}
+Let $T$ be the product of $T_1$ and $T_2$ (Lemma~\ref{lem:GL}). By Lemma~\ref{lem:inv} and Theorem~\ref{thm:cert},
+$x(T_i) \le \sum_q \nu^{(i)}_q q$ with $\nu^{(i)}_q \ge 0$ and $\sum_q \nu^{(i)}_q \le 1$. As in the proof of
+Lemma~\ref{lem:inv}, $x(T) = \cG(x(T_1), x(T_2)) \le \sum_{q, q'} \nu^{(1)}_q\nu^{(2)}_{q'}\,\cG(q, q') \le
+\sum_{q, q'} \nu^{(1)}_q\nu^{(2)}_{q'} \sum_p \nu^{qq'}_p\, p$, where $\nu^{qq'}_p$ are the stored weights of the
+pair $(q, q')$. The total weight is at most $1$, and the weight on $q_0$ is at most
+$\bar\lambda_0\sum_{q,q'}\nu^{(1)}_q\nu^{(2)}_{q'} \le \bar\lambda_0$.
+\end{proof}
+
+Let $q_3 = \cG(q_0, q_0)$, the vector $x(T)$ of the triangle; it belongs to $\cV$, and $Jq_3 = q_3$. Consider the
+bilinear forms
+\[
+  \Phi(x, x') = \cC\bigl(q_3, \cG(x, x')\bigr), \qquad \Psi(x, x') = \cC\bigl(q_3, \cG(q_0, \cG(x, x'))\bigr),
+\]
+which have nonnegative coefficients (Lemma~\ref{lem:mono}). The step \comp{B6} evaluates them on all $577\,600$
+ordered pairs of elements of $\cV$, with rigorous integer enclosures of all entries at scale $2^{160}$ and, for the
+two pairs where the enclosures do not decide, exactly in $\Q(\rho)$. It finds:
+\begin{enumerate}
+\item[(i)] $\Phi(q, q') \le 7\rho^{-5}$ for all $q, q' \in \cV$, with equality only for $(q_0, q_3)$ and $(q_3, q_0)$;
+\item[(ii)] $\Phi(q_0, q_0) < 0.429226$; $\Phi(q, q') < 0.615960$ if exactly one of $q, q'$ is $q_0$; and
+  $\Phi(q, q') < 0.595304$ if neither is $q_0$;
+\item[(iii)] $\Psi(q_0, q_0) = 7\rho^{-5} < 0.615960$, and $\Psi(q, q') < 0.593643$ for $(q, q') \ne (q_0, q_0)$.
+\end{enumerate}
+(The equality cases correspond to the pentagon: $\Phi(q_0, q_3) = \Psi(q_0, q_0) = \rho^{-5}\mm(F_5)$.)
+
+\begin{theorem}\label{thm:sharp}
+Let $T$ be a triangulation of a convex $n$-gon. If $n \ge 4$, then $\mm(T) \le 7\rho^{\,n-5}$, with equality for
+$n = 5$. If $n \ge 6$, then $\mm(T) \le 0.5998516\,\rho^n$.
+\end{theorem}
+\begin{proof}
+As $n \ge 4$, $T$ has an \emph{ear}, a triangle with two sides on the boundary of the polygon; let $st$ be its third
+side. By Lemma~\ref{lem:CL}, with $T'$ the ear rooted at $(s, t)$ and $T''$ the rest of $T$, rooted at $(t, s)$, with
+$n - 1 \ge 3$ vertices,
+\[
+  \mm(T) = \cC(\bv(T'), \bv(T'')) = \rho^n\,\cC\bigl(q_3, x(T'')\bigr) = \rho^n\,\Phi\bigl(x(T_a), x(T_b)\bigr),
+\]
+where $T_a$ and $T_b$, with $n_a + n_b = n$ vertices, are the two parts of $T''$ at its root triangle
+(Lemma~\ref{lem:GL}). Since $Jq_3 = q_3$, the same holds with the orientation of $st$ reversed, and this exchanges
+$T_a$ and $T_b$ (reflected); so we may assume $n_a \le n_b$.
+
+\emph{The bound $7\rho^{n-5}$.} Write $x(T_a) \le \sum_q \nu_q q$ and $x(T_b) \le \sum_q \nu'_q q$ with total
+weights at most $1$ (Lemma~\ref{lem:inv}). By (i), $\Phi(x(T_a), x(T_b)) \le \sum_{q, q'} \nu_q\nu'_{q'}
+\Phi(q, q') \le 7\rho^{-5}$. For $n = 5$, every triangulation is a fan and has $f_5 = 7$ maximal matchings.
+
+\emph{The case $n \ge 6$ and $n_a = 2$.} Then $x(T_a) = q_0$ and $T_b$, with $n - 2 \ge 4$ vertices, is the product
+of $T_u$ and $T_w$ with $n_u + n_w = n - 1 \ge 5$, so one of them has at least $3$ vertices. Write $x(T_u) \le
+\sum_q \alpha_q q$ and $x(T_w) \le \sum_q \beta_q q$ with total weights at most $1$, where by
+Lemma~\ref{lem:lam0} (for the part with at least $3$ vertices) $\pi := \alpha_{q_0}\beta_{q_0} \le \bar\lambda_0$.
+By (iii), and as $\Psi \ge 0$,
+\begin{align*}
+  \frac{\mm(T)}{\rho^n} = \Psi\bigl(x(T_u), x(T_w)\bigr) &\le \pi \cdot 7\rho^{-5} + (1 - \pi) \cdot 0.593643 \\
+  &\le \bar\lambda_0 \cdot 0.615960 + (1 - \bar\lambda_0) \cdot 0.593643 < 0.598557.
+\end{align*}
+
+\emph{The case $n \ge 6$ and $n_a \ge 3$.} Then $n_b \ge 3$, and by Lemma~\ref{lem:lam0}, $x(T_a) \le \sum_q
+\alpha_q q$ and $x(T_b) \le \sum_q \beta_q q$ with total weights at most $1$ and $a := \alpha_{q_0} \le
+\bar\lambda_0$, $b := \beta_{q_0} \le \bar\lambda_0$. Splitting $\sum_{q, q'} \alpha_q\beta_{q'}\Phi(q, q')$
+according to whether $q$ and $q'$ equal $q_0$, and using (ii) and $\sum_{q \ne q_0} \alpha_q \le 1 - a$,
+$\sum_{q \ne q_0} \beta_q \le 1 - b$, we get
+\[
+  \frac{\mm(T)}{\rho^n} \le f(a, b) := 0.429226\,ab + 0.615960\,\bigl(a(1 - b) + (1 - a)b\bigr) +
+  0.595304\,(1 - a)(1 - b).
+\]
+The function $f$ is bilinear, so its maximum on $[0, \bar\lambda_0]^2$ is attained at a corner; the largest corner
+value is $f(0, \bar\lambda_0) = f(\bar\lambda_0, 0) = 0.595304 + 0.020656\,\bar\lambda_0 < 0.5998516$. These
+rational inequalities are checked exactly in \comp{B6}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:max}]
+By Lemma~\ref{lem:inv} and Theorem~\ref{thm:cert}, $\mm(T) \le 3\rho^{-2}\rho^{\,n-1} = 3\rho^{\,n-3}$; the
+triangle has $3$ maximal matchings. The other two statements are Theorem~\ref{thm:sharp}.
+\end{proof}
+
+\subsection{A lower bound: the doubly capped zigzag}\label{sec:zstar}
+
+For $m \ge 6$ the zigzag $Z_m$ is the square of a path $w_1 w_2 \cdots w_m$; its triangles are $w_iw_{i+1}w_{i+2}$,
+$1 \le i \le m - 2$. For $n \ge 10$ the \emph{doubly capped zigzag} $Z_n^{**}$ is the triangulation of the convex
+$n$-gon obtained from $Z_{n-4}$ by gluing an ear (a triangle with one new vertex) on each of the four sides $w_1w_2$,
+$w_1w_3$, $w_{m-2}w_m$ and $w_{m-1}w_m$, where $m = n - 4$: these are the two boundary sides of each of the two end
+triangles $w_1w_2w_3$ and $w_{m-2}w_{m-1}w_m$ (Figure~\ref{fig:zstar}). Its dual tree is a path of $n - 6$ triangles
+with two leaves attached at each end.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.05]
+  \foreach \i in {1,3,5,7,9} { \coordinate (w\i) at ({\i-1},0); }
+  \foreach \i in {2,4,6,8,10} { \coordinate (w\i) at ({\i-1},1.2); }
+  \coordinate (e1) at (-0.45,1.05); \coordinate (e2) at (1,-0.85);
+  \coordinate (e3) at (8,2.05); \coordinate (e4) at (9.45,0.15);
+  \fill[orange!15] (w1) -- (w2) -- (e1) -- cycle; \fill[orange!15] (w1) -- (w3) -- (e2) -- cycle;
+  \fill[orange!15] (w8) -- (w10) -- (e3) -- cycle; \fill[orange!15] (w9) -- (w10) -- (e4) -- cycle;
+  \foreach \i/\j in {1/2,2/3,3/4,4/5,5/6,6/7,7/8,8/9,9/10,1/3,2/4,3/5,4/6,5/7,6/8,7/9,8/10} { \draw (w\i) -- (w\j); }
+  \draw (w1) -- (e1) -- (w2); \draw (w1) -- (e2) -- (w3); \draw (w8) -- (e3) -- (w10); \draw (w9) -- (e4) -- (w10);
+  \draw[blue!70!black, very thick] (w3) -- (w5);
+  \foreach \i in {1,...,10} { \fill (w\i) circle (0.04); }
+  \foreach \i in {1,...,4} { \fill (e\i) circle (0.04); }
+  \foreach \i in {5,7,9} { \node[below] at (w\i) {\small $w_{\i}$}; }
+  \foreach \i in {2,4,6} { \node[above] at (w\i) {\small $w_{\i}$}; }
+  \node[below left] at (w1) {\small $w_1$}; \node[below right] at (w3) {\small $w_3$};
+  \node[above left] at (w8) {\small $w_8$}; \node[right] at (w10) {\small $w_{10}$};
+\end{tikzpicture}
+\caption{The doubly capped zigzag $Z_{14}^{**}$, drawn as a strip: the zigzag $Z_{10}$ (the square of the path
+$w_1 \cdots w_{10}$) with four ears (shaded) on the sides $w_1w_2$, $w_1w_3$, $w_8w_{10}$ and $w_9w_{10}$. Rooted at
+the side $(w_3, w_5)$ (thick), its vector is $\cG(R\eta, J\bA^4\eta)$.}
+\label{fig:zstar}
+\end{figure}
+
+Let $\eta = \cG(\cG(e_{\sU\sU}, e_{\sU\sU}), \cG(e_{\sU\sU}, e_{\sU\sU}))$ be the vector of the pentagon rooted at a
+side whose root triangle has two ears; $J\eta = \eta$. Root $Z_n^{**}$ at the side $(w_3, w_5)$. The root triangle
+$w_3w_4w_5$ splits it into two parts (Lemma~\ref{lem:GL}). The part on $(w_3, w_4)$ is the hexagon formed by
+$w_1w_2w_3$, $w_2w_3w_4$ and the two first ears; at its root triangle $w_3w_2w_4$ it splits into the pentagon on
+$(w_3, w_2)$, with vector $\eta$, and the single edge $w_2w_4$, so its vector is $R\eta$. The part on $(w_4, w_5)$
+consists of the triangles $w_iw_{i+1}w_{i+2}$, $4 \le i \le m - 3$, and of the pentagon formed by
+$w_{m-2}w_{m-1}w_m$ and the two last ears. Removing the triangles $w_4w_5w_6, w_5w_6w_7, \dots$ one at a time, as
+for the zigzag in Section~\ref{sec:growth}, each step removes a triangle with a side on the boundary, alternately on
+the left and on the right of the current root; so this part has the vector $LRLR\cdots\eta$, with $n - 10$ factors,
+which equals $J\bA^{n-10}\eta$ since $L = J\bA$, $R = \bA J$ and $J\eta = \eta$. Hence
+\begin{equation}\label{eq:zstar}
+  \bv(Z_n^{**}) = \cG\bigl(R\eta,\ J\bA^{\,n-10}\eta\bigr), \qquad \mm(Z_n^{**}) = \bigl\langle \chi,
+  \cG(R\eta, J\bA^{\,n-10}\eta) \bigr\rangle \qquad (n \ge 10).
+\end{equation}
+Step \comp{B7} confirms this description for $10 \le n \le 17$ (the triangulation built from the gluing formula
+has, up to a symmetry of the polygon, the diagonals described above), and compares $\mm(Z_n^{**})$ with brute force
+for $n \le 13$.
+
+\begin{lemma}\label{lem:spec}
+The row $\sU\sF$ of $\bA$ is zero, and the $8 \times 8$ matrix $\bA'$ obtained from $\bA$ by deleting the row and
+the column $\sU\sF$ is primitive: $\bA'^{\,8}$ has positive entries \comp{B7}. Consequently $\rho$ is a simple
+eigenvalue of $\bA$, every other eigenvalue of $\bA$ has modulus smaller than $\rho$, and $\rho^{-k}\bA^k x \to
+\langle w_L, x \rangle\, r$ for every $x \in \mathbb{R}^9$. Moreover $w_L > 0$, and $r \ge 0$ with $r_{\sU\sF} = 0$.
+\end{lemma}
+\begin{proof}
+Expanding $\det(x\Id - \bA)$ along the zero row gives $x\det(x\Id - \bA')$, and the characteristic polynomial of
+$\bA$ is $x\Prho(x)$ \comp{B5, B7}; so the eigenvalues of $\bA'$ are the roots of $\Prho$, and those of $\bA$ are
+these and $0$. As $\bA'$ is nonnegative and primitive, by the Perron--Frobenius theorem \cite[Ch.~8]{HornJohnson2013}
+its spectral radius is a simple eigenvalue of $\bA'$, of strictly larger modulus than all other eigenvalues; it is
+a positive real root of $\Prho$ and at least as large as every real root, so it equals $\rho$. Hence $\rho$ is a
+simple eigenvalue of $\bA$ and strictly dominant, and $\rho^{-k}\bA^k$ converges to the spectral projection $r\,w_L^\T$
+(recall $\langle w_L, r \rangle = 1$). The signs of $w_L$ and $r$ are checked exactly \comp{B4, B7}; $r_{\sU\sF} = 0$
+because $\rho\, r_{\sU\sF} = (\bA r)_{\sU\sF} = 0$.
+\end{proof}
+Quantitatively, an exact Schur--Cohn count \cite[Ch.~6]{Henrici1974} shows that $\Prho$ has exactly $7$ roots in
+the disc $|z| < 1.1723$ and $5$ in $|z| < 1.1722$ \comp{B7}: the other roots have modulus at most $1.1723$ (a
+complex pair has modulus $1.17220\ldots$). This is not used below.
+
+\begin{theorem}\label{thm:zstar}
+For $n \ge 10$, $\mm(Z_n^{**})$ is given by~\eqref{eq:zstar}, and
+\[
+  \lim_{n \to \infty} \frac{\mm(Z_n^{**})}{\rho^n} = c_* := \rho^{-10}\,\langle w_L, \eta\rangle\,\bigl\langle
+  \chi, \cG(R\eta, Jr) \bigr\rangle \ \in \Q(\rho), \qquad c_* = 0.5792198975\ldots
+\]
+In particular $\liminf_n \mm_{\max}(n)/\rho^n \ge c_* > c_0 = \rho^{-2}\langle \chi, r\rangle = 0.5500337886\ldots$
+Moreover $\mm(Z_n^{**}) = \mm_{\max}(n)$ for $11 \le n \le 17$, while $\mm(Z_{10}^{**}) = 75 < 76 =
+\mm_{\max}(10)$.
+\end{theorem}
+\begin{proof}
+By~\eqref{eq:zstar},
+\[
+  \frac{\mm(Z_n^{**})}{\rho^n} = \rho^{-10}\bigl\langle \chi, \cG\bigl(R\eta, J z_n\bigr)\bigr\rangle, \qquad z_n =
+  \rho^{-(n-10)}\bA^{n-10}\eta,
+\]
+and $z_n \to \langle w_L, \eta \rangle r$ by Lemma~\ref{lem:spec}; the right side is linear in $z_n$. In the same
+way, $\mm(Z_n) = \langle \chi, \bA^{n-2}e_{\sU\sU}\rangle$ gives the constant $c_0 = \rho^{-2}(w_L)_{\sU\sU}\langle
+\chi, r\rangle$ of Proposition~\ref{prop:zigzag}. The step \comp{B7} computes $c_*$ and $c_0$ exactly in $\Q(\rho)$
+and encloses them. For the last statement, \comp{B7} computes $\mm_{\max}(n)$ for $n \le 17$ by dynamic programming over
+the $9$-state vectors, keeping at each size a set of vectors that contains all Pareto-maximal ones; this is exact
+for the maximum because $\cG$ and $\chi$ have nonnegative coefficients (Lemma~\ref{lem:mono}). It finds the values
+of Table~\ref{tab:data}, $\mm_{\max}(16) = 1385$ and $\mm_{\max}(17) = 2243$, and compares them
+with~\eqref{eq:zstar}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:rate}]
+By Theorems~\ref{thm:zstar} and~\ref{thm:sharp}, $\mm(Z_n^{**}) \le \mm_{\max}(n) \le 0.5998516\,\rho^n$ for $n \ge
+10$; divide by $\rho^n$ and let $n \to \infty$.
+\end{proof}
 
 \section{Open questions}\label{sec:open}
 
 \begin{enumerate}
-\item Does $\mm_{\max}(n)/\rho^n$ converge? For $8 \le n \le 15$ it lies between $0.55$ and $0.60$; the zigzag gives
-  $0.550$ asymptotically and Theorem~\ref{thm:max} gives $0.698$.
-\item Which triangulations maximise $\mm$? The zigzag does not for $n = 6$ and $8 \le n \le 15$
-  (Table~\ref{tab:data}).
+\item Does $\mm_{\max}(n)/\rho^n$ converge? By Corollary~\ref{cor:rate}, all its limit points lie in $[c_*,
+  0.599852)$, with $c_* = 0.5792198975\ldots$
+\item Which triangulations maximise $\mm$? The zigzag does not for $n = 6$ and $8 \le n \le 17$. We conjecture that
+  $\mm_{\max}(n) = \mm(Z_n^{**})$ for all $n \ge 11$; this holds for $11 \le n \le 17$ (Theorem~\ref{thm:zstar}),
+  and it would imply $\lim_{n\to\infty} \mm_{\max}(n)/\rho^n = c_*$.
 \item Is there a proof of Theorem~\ref{thm:min} without computer? The computations are needed for the base of the
-  induction, for finitely many cases of the pocket estimates, and for triangulations of maximum degree at most
-  $8$.
+  induction ($n \le 9$), for finitely many cases of the pocket estimates, and for triangulations of maximum degree
+  at most $8$.
 \item Similar questions can be asked for other classes, for instance all outerplanar graphs, or planar
   triangulations.
 \end{enumerate}
@@ -1463,14 +1693,17 @@ is at most $2.65$ for $4 \le n \le 15$ (Table~\ref{tab:data}), against the bound
 \section*{Reproducibility}
 All scripts and data files needed to verify the paper are in the folder \texttt{scripts}, available at
 \url{https://github.com/sinaayyy/maximal-matchings-triangulations}. They need Python~3 and \texttt{numpy}. The
-command \texttt{python verify\_all.py} runs all of them (about $13$ minutes on a laptop, less than $1$~GB of
-memory, at most $3$ processes) and ends with \texttt{ALL OK}. Appendix~\ref{app:ver} lists the steps.
+command \texttt{python verify\_all.py} runs all of them (about $17$ minutes on a laptop, less than $1$~GB of
+memory, at most $2$ worker processes) and ends with \texttt{ALL OK}; \texttt{python verify\_all.py -{}-full} adds
+the optional exhaustive cross-check for $n \le 16$. Appendix~\ref{app:ver} lists the steps.
 
 \section*{Use of AI tools}
 The research, the proofs and the verification code were developed with the assistance of AI systems (Claude by
 Anthropic, Antigravity, ChatGPT), which were also used for literature search and drafting. All proofs were checked
-by independent adversarial audits, and the main computer-assisted step was re-checked by an independently written
-program (step~C2); the computer-assisted steps run in exact arithmetic with the companion scripts. The references
+by independent adversarial audits, including the parts added in the second version of this paper (the base case
+$n \le 9$, Theorem~\ref{thm:sharp} and the doubly capped zigzag), and the main computer-assisted step was re-checked
+by an independently written program (step~C2); the computer-assisted steps run in exact arithmetic with the
+companion scripts. The references
 were checked against the publisher's record or the arXiv version. The author takes full responsibility for the
 content.
 
@@ -1480,8 +1713,8 @@ content.
 The script \texttt{verify\_all.py} runs the following scripts in this order, each in a subprocess, checks its exit
 code and the \texttt{OK} lines it must print, and ends with \texttt{ALL OK}. All arithmetic is exact, except for the
 floating-point filter of step C2, which rounds outwards with an explicit error margin and decides the inconclusive
-cases exactly. Runtimes were measured on a laptop (Python~3.14; the whole run took about $13$ minutes, with a peak
-memory below $1$~GB). Steps marked P are part of a proof; steps marked C are cross-checks of statements proved by
+cases exactly. Runtimes were measured on a laptop (Python~3.14; the whole run took about $17$ minutes, with a peak
+memory below $1$~GB and at most two worker processes). Steps marked P are part of a proof; steps marked C are cross-checks of statements proved by
 hand or of other steps; C1 and C2 are independent checks (see below). Some scripts contain further sections labelled ``exploratory'' or ``informational'';
 they are not used in this paper.
 
@@ -1491,27 +1724,32 @@ they are not used in this paper.
 \toprule
 step & & script (runtime) & statements\\
 \midrule
-A1 & P & \texttt{verify\_fan\_min.py -{}-full} (1~min) & Prop.~\ref{prop:base} (section D; $9$-state gluing = brute force for $n \le 9$, section A); C: Prop.~\ref{prop:fan}\\
+A1 & P & \texttt{verify\_fan\_min.py} (30~s) & Prop.~\ref{prop:base} ($625$ triangulations, section D; $9$-state gluing = brute force for $n \le 9$, section A); C: Prop.~\ref{prop:fan}\\
 A2 & P & \texttt{padovan\_bases.py} (${<}1$~s) & the $30$ base values of Lemma~\ref{lem:pad}(f) (the other base values are listed in the proof); C: Lemma~\ref{lem:pad} on large ranges\\
 A3 & P & \texttt{verify\_super\allowbreak additivity\_v3.py} (1~min) & Lemma~\ref{lem:L3} for $m \le 4$ (section B$'$); C: Lemmas~\ref{lem:cone}--\ref{lem:diff}, Theorems~\ref{thm:chain} and~\ref{thm:S} ($n \le 10$)\\
 A4 & C & \texttt{verify\_fan\_v4.py} (1~min) & Lemma~\ref{lem:split} and Lemma~\ref{lem:gain} ($n \le 10$)\\
 A5 & P & \texttt{verify\_mq\_direct.py} (15~s) & Lemma~\ref{lem:Mmin}(2): $\Theta_Q$ from its definition for all $6917$ pockets with $m \le 9$, equal to $\Theta_Q$ from the $9$-state vector; $\mu_m$\\
 A6 & P & \texttt{verify\_fan\_v6.py} (3--5~min) & $\Gamma_A$ (section B); C: Lemma~\ref{lem:pad}(e), Lemma~\ref{lem:blo}, Lemma~\ref{lem:m2} ($21\,279$ contexts)\\
 A7 & P & \texttt{verify\_p3\_v7a.py} (10~s) & Lemma~\ref{lem:pad}(f), $\bsmin$, $\mu_m$ from the $9$-state vectors (A, B); Prop.~\ref{prop:core} (C); Lemma~\ref{lem:m4} (D); Prop.~\ref{prop:m2} (E); C: Prop.~\ref{prop:ear} (E), Theorem~\ref{thm:highdeg} for $m \le 6$, $n \le 18$ (F)\\
-A8 & P & \texttt{check\_v7b.py} (1~min) & Theorem~\ref{thm:bdeg} (certificate \texttt{cert\_v7b\_D8\_N8\_7\_5.pkl}); C: Lemmas~\ref{lem:GL}, \ref{lem:CL} (step 0)\\
+A8 & P & \texttt{check\_v7b.py} (1~min) & Theorem~\ref{thm:bdeg} (certificate \texttt{cert\_v7b\_D8\_N8\_7\_5.pkl}: Lemma~\ref{lem:tail}, and $n \ge 17$); C: Lemmas~\ref{lem:GL}, \ref{lem:CL} (step 0)\\
+A9 & P & \texttt{centroid\_small\_n.py} (30~s) & Theorem~\ref{thm:bdeg} for $10 \le n \le 16$: \eqref{eq:bound} with the certificate of A8; C: exact minimum for $\Delta(T) \le 8$, $n \le 13$\\
 B1 & C & \texttt{check\_core.py} (${<}1$~s) & Lemmas~\ref{lem:GL} and~\ref{lem:CL} ($\chi$), $n \le 9$\\
 B2 & P & \texttt{check\_crit.py} (30~s) & Theorem~\ref{thm:cert} (certificate \texttt{cert\_crit\_crit635.\allowbreak json.gz})\\
 B3 & C & \texttt{crit\_exact.py check} (35~s) & Theorem~\ref{thm:cert}, second checker\\
 B4 & P & \texttt{verify\_strip\_\allowbreak certificate.py} (${<}1$~s) & Remark~\ref{rem:strips}\\
 B5 & P & \texttt{data\_table.py} (1~min) & Table~\ref{tab:data}; Proposition~\ref{prop:zigzag} (coefficients, $n \le 15$)\\
+B6 & P & \texttt{sharp\_bounds.py} (10--20~s) & $\bar\lambda_0$ (Lemma~\ref{lem:lam0}), (i)--(iii) and the rational inequalities of Theorem~\ref{thm:sharp}, from the certificate of B2\\
+B7 & P & \texttt{zstar.py} (1--2~min) & Lemma~\ref{lem:spec}, \eqref{eq:zstar}, Theorem~\ref{thm:zstar} ($c_*$, $c_0$, $\mm_{\max}(n)$ for $n \le 17$)\\
 C1 & C & \texttt{bf\_states.py} (${<}5$~s) & Lemmas~\ref{lem:GL} and~\ref{lem:CL}: $9$-state vectors from the definition against $\cG$, $J$, $\chi$, and $\cC$ against brute-force $\mm$ for every split along an edge ($n \le 9$)\\
 C2 & C & \texttt{indep\_crit.py} (30~s) & Theorem~\ref{thm:cert}, third checker, sharing no code with B2, B3\\
+\midrule
+X1 & C & \texttt{verify\_fan\_min.py -{}-full} (1~min) & optional (\texttt{verify\_all.py -{}-full}): the statement of Prop.~\ref{prop:base} for $n \le 16$ ($3\,707\,851$ triangulations)\\
 \bottomrule
 \end{tabular}
 }
 
 \medskip
-The scripts of steps A1--A8 are in the folder \texttt{scripts/\allowbreak minimum}, those of steps B1--B5 in
+The scripts of steps A1--A9 and X1 are in the folder \texttt{scripts/\allowbreak minimum}, those of steps B1--B7 in
 \texttt{scripts/\allowbreak growth}, and those of steps C1 and C2 in \texttt{scripts} itself. The
 $9$-state code is validated in three ways: the gluing $\cG$ against brute-force enumeration of maximal
 matchings (A1, A8, B1, C1), the closing form $\cC$ likewise (A8, C1), and the pocket matrices $\Theta_Q$ derived
@@ -1581,11 +1819,21 @@ N.~Guglielmi and V.~Yu.~Protasov,
 Found. Comput. Math. \textbf{13} (2013), no.~1, 37--97.
 \doi{10.1007/s10208-012-9121-0}
 
+\bibitem{Henrici1974}
+P.~Henrici,
+\emph{Applied and Computational Complex Analysis, Vol.~1},
+Wiley, New York, 1974.
+
 \bibitem{HeubergerWagner2011}
 C.~Heuberger and S.~Wagner,
 \emph{The number of maximum matchings in a tree},
 Discrete Math. \textbf{311} (2011), no.~21, 2512--2542.
 \doi{10.1016/j.disc.2011.07.028}
+
+\bibitem{HornJohnson2013}
+R.~A.~Horn and C.~R.~Johnson,
+\emph{Matrix Analysis}, 2nd ed.,
+Cambridge University Press, Cambridge, 2013.
 
 \bibitem{LiYinShi2026}
 C.~Li, J.~Yin and L.~Shi,

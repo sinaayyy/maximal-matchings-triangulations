@@ -51,7 +51,7 @@ abaisser le plafond. L'éventail grandit bien plus lentement.*
 * **Nouveau** : l'éventail est toujours le minimum, et aucun découpage, quel qu'il soit, ne grandit plus vite que
   le zigzag.
 * **Comment** : une partie des preuves est faite à la main, l'autre est vérifiée par ordinateur en arithmétique
-  exacte. Un seul script relance toutes les vérifications, en 11 minutes environ.
+  exacte. Un seul script relance toutes les vérifications, en 17 minutes environ.
 
 Les meilleures formes exactes ne sont pas connues en général : le zigzag est proche du meilleur, sans l'être
 (voir le tableau).
@@ -70,13 +70,15 @@ couplages maximaux de l'éventail. Pour n ≥ 6, il y a égalité seulement pour
 **Théorème 2 (maximum).** Pour toute triangulation T d'un n-gone convexe, mm(T) ≤ 3 ρ<sup>n−3</sup>, où
 ρ ≈ 1,6259573554 est la plus grande racine réelle de x⁸ − x⁶ − 2x⁵ − x⁴ − x³ + x² + 1. Comme le zigzag (le carré
 d'un chemin) a (c₀ + o(1)) ρⁿ couplages maximaux avec c₀ > 0 (Došlić et Zubac), la plus grande valeur de mm sur
-les triangulations du n-gone est ρ<sup>n + O(1)</sup>.
+les triangulations du n-gone est ρ<sup>n + O(1)</sup>. Plus précisément, mm(T) < 0,5999 ρⁿ pour n ≥ 6, et un zigzag
+coiffé aux deux bouts par une petite fourche atteint le maximum exact pour 11 ≤ n ≤ 17, ce qui donne
+0,5792 ρⁿ ≲ max mm ≤ 0,5999 ρⁿ.
 
 **Méthode.** Pour le minimum : une décomposition exacte de mm(T) − f<sub>n</sub> en un sommet, en un terme
 d'interaction, positif par un argument de cône pour des matrices de transfert 3 × 3, et des surplus locaux des
 poches découpées par les voisins du sommet ; un sommet de degré au moins 9 se traite par récurrence, les
 triangulations de degré maximal au plus 8 par un certificat fini qui montre qu'elles ont au moins une constante fois
-(7/5)ⁿ couplages maximaux ; le cas de base est n ≤ 16. Pour le maximum : une triangulation enracinée porte un
+(7/5)ⁿ couplages maximaux ; le cas de base est n ≤ 9. Pour le maximum : une triangulation enracinée porte un
 vecteur de 9 comptes, et recoller deux triangulations le long d'un triangle est une application bilinéaire G à
 coefficients entiers positifs. Un ensemble de 760 vecteurs de Q(ρ)⁹ a une enveloppe convexe fermée vers le bas
 qui est envoyée dans elle-même par G après division par ρ, ce qui donne la borne.
@@ -86,8 +88,8 @@ Prop. 7.1 et Prop. 5.1. Nouveau ici : le minimum avec son unicité, et le taux d
 les triangulations (pour les seules bandes, ρ est le rayon spectral joint de deux matrices de transfert 9 × 9).
 
 **Fichiers.** `paper/` (LaTeX et PDF). `scripts/verify_all.py` lance toutes les vérifications par ordinateur de
-l'article et se termine par `ALL OK` (Python 3 et numpy ; environ 11 minutes sur un portable, moins de 1 Go de
-mémoire, au plus 3 processus). Les vérifications du théorème 1 sont dans `scripts/minimum/`, celles du théorème 2
+l'article et se termine par `ALL OK` (Python 3 et numpy ; environ 17 minutes sur un portable, moins de 1 Go de
+mémoire, au plus 2 processus). Les vérifications du théorème 1 sont dans `scripts/minimum/`, celles du théorème 2
 dans `scripts/growth/` (avec le certificat `cert_crit_crit635.json.gz`, lu via gzip), et `scripts/bf_states.py`
 et `scripts/indep_crit.py` sont des contre-vérifications indépendantes, la seconde étant un troisième vérificateur
 exact du certificat à 760 vecteurs. L'annexe A de l'article liste chaque étape et les énoncés qu'elle couvre.

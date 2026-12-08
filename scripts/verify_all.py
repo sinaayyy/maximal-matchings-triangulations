@@ -1,8 +1,10 @@
 """Run every computer verification used in the paper
 "Maximal matchings in triangulations of convex polygons: the minimum and the growth rate" (main.tex).
 
-  python verify_all.py            all steps (about 13 minutes on a laptop, < 1 GB of memory, <= 3 processes)
+  python verify_all.py            all steps (about 17 minutes on a laptop, < 1 GB of memory, <= 2 worker processes)
   python verify_all.py --verbose  also print the full output of every step
+  python verify_all.py --full     also run the optional cross-check X1: exhaustive search for 3 <= n <= 16
+                                  (3,707,851 triangulations; not part of any proof, about one minute more)
 
 Each step runs one self-contained script of this folder in a subprocess (python -B, so nothing is written next to
 the scripts), checks its exit code and the OK lines it must print, and reports one line with its runtime and the
@@ -11,6 +13,11 @@ exact arithmetic in Q(rho) = Q[x]/(P_rho) with rigorous rational enclosures of r
 bound; step C2 also uses a float filter with outward rounding and an explicit margin, and decides the inconclusive
 cases exactly).  The script ends with "ALL OK" when every step passed.  The certificate of Theorem 10.3 is stored
 compressed (growth/cert_crit_crit635.json.gz) and read through gzip by the checkers.
+
+Second version: the exhaustive base case of Theorem 1.1 is n <= 9 (step A1; the former search up to n = 16 is the
+optional step X1), step A9 evaluates the centroid bound (2) of Section 8 for 10 <= n <= 16 (Theorem 8.1 for n >= 10), step B6
+derives the sharper constants of Theorem 10.7 from the certificate of Theorem 10.3, and step B7 checks the facts on
+the doubly capped zigzag used in Lemma 10.8 and Theorem 10.9 (and the exact maxima for n <= 17).
 
 Requirements: Python >= 3.8 and numpy.  Some scripts contain further sections marked "exploratory",
 "informational" or "not used"; they are run but are not used in the paper.  The scripts were written together with
@@ -33,11 +40,11 @@ GRO = os.path.join(HERE, 'growth')
 
 # (name, folder, argv, required substrings of the output, statements supported)
 STEPS = [
-    ('A1', MIN, ['verify_fan_min.py', '--full'],
-     ['OK  C: p_k recurrence', 'OK  D: for 3 <= n <= 16 the minimum of mm over all triangulations is f_n and the fans '
+    ('A1', MIN, ['verify_fan_min.py'],
+     ['OK  C: p_k recurrence', 'OK  D: for 3 <= n <= 9 the minimum of mm over all triangulations is f_n and the fans '
       'are the only minimizers', 'ALL OK'],
-     '[proof] Prop. 9.1 (base case n <= 16, section D; 9-state gluing = brute force for n <= 9, section A); '
-     '[cross-check] Prop. 2.3 (fan formula)'),
+     '[proof] Prop. 9.1 (base case 3 <= n <= 9, 625 triangulations, section D; 9-state gluing = brute force for '
+     'n <= 9, section A); [cross-check] Prop. 2.3 (fan formula)'),
     ('A2', MIN, ['padovan_bases.py'],
      ['OK  Padovan inequalities', 'ALL OK'],
      '[proof] the 30 base values of Lemma 2.5(f); [cross-check] Lemma 2.5 (a)-(g) on large ranges'),
@@ -61,7 +68,12 @@ STEPS = [
     ('A8', MIN, ['check_v7b.py', 'cert_v7b_D8_N8_7_5.pkl'],
      ['OK  0: labelled gluing = brute force', 'cert_v7b_D8_N8_7_5.pkl: D = 8, N0 = 8, lam = 7/5',
       'cert_v7b_D8_N8_7_5.pkl: mm(T) > f_n for 17 <= n <= 32 (exact)', 'ALL OK'],
-     '[proof] Theorem 8.1 (certificate, Delta(T) <= 8, n >= 17); [cross-check] Lemmas 7.1, 7.2 (step 0)'),
+     '[proof] Theorem 8.1 (certificate: closure conditions of Lemma 8.3; bound (2) > f_n for n >= 17); '
+     '[cross-check] Lemmas 7.1, 7.2 (step 0)'),
+    ('A9', MIN, ['centroid_small_n.py', 'cert_v7b_D8_N8_7_5.pkl'],
+     ['OK  centroid bound (2) for 10 <= n <= 16', 'OK  cross-checks:', 'ALL OK'],
+     '[proof] Theorem 8.1 for 10 <= n <= 16 (bound (2) = 53, 78, 121, 184, 258, 361, 543 > f_n; uses the '
+     'closure checked by A8); [cross-check] bound = exact minimum over Delta <= 8 for 10 <= n <= 13'),
     ('B1', GRO, ['check_core.py'],
      ['9 429 ok', 'B(e,x)=Lx'],
      '[cross-check] Lemma 7.1 (9-state gluing) and Lemma 7.2 (closing vector chi), n <= 9; '
@@ -79,6 +91,16 @@ STEPS = [
     ('B5', GRO, ['data_table.py'],
      ['OK  maxima by Pareto dynamic programming', 'ALL OK'],
      '[proof] Table 1 (exact maxima n <= 15, minima, zigzag values); Prop. 10.2 (coefficients), char. poly of A'),
+    ('B6', GRO, ['sharp_bounds.py', 'cert_crit_crit635.json.gz'],
+     ['OK  (1) lambda0 = max weight on q0', "OK  (2) C(q3, G(q, q')) <= 7 rho^-5 for all 577600 ordered pairs",
+      'OK  (3) C(q3, G(q0, G(q0, q0))) = 7 rho^-5 exactly', 'OK  (4)', 'ALL OK'],
+     '[proof] Lemma 10.6 (lambda0 = 242062656025/2^40, from the stored weights), Theorem 10.7: '
+     'mm(T) <= 7 rho^(n-5) (n >= 4), mm(T) < 0.599852 rho^n (n >= 6); uses the certificate checked by B2'),
+    ('B7', GRO, ['zstar.py'],
+     ["OK  A: A' (A without the zero row/column UF) is primitive", 'OK  B: v(Z_n**) = G(R y, J A^(n-10) y)',
+      'OK  C: exact maxima for 3 <= n <= 17', 'ALL OK'],
+     '[proof] Lemma 10.8 (rho simple and strictly dominant for A), Theorem 10.9 (c_* exact in Q(rho)), '
+     'mm(Z_n**) = mm_max(n) for 11 <= n <= 17, mm_max(16) = 1385, mm_max(17) = 2243'),
     ('C1', HERE, ['bf_states.py'],
      ['OK  text of Lemma 7.1 == core.TRANS == mmcore.GLUE on all 81 basis pairs',
       'OK  9-state vectors from the definition == gluing of Lemma 7.1, J and chi of Lemma 7.2, '
@@ -94,12 +116,21 @@ STEPS = [
      'eigenvectors, imports no other script'),
 ]
 
+# optional cross-check (python verify_all.py --full), not part of any proof
+OPTIONAL = [
+    ('X1', MIN, ['verify_fan_min.py', '--full'],
+     ['OK  D: for 3 <= n <= 16 the minimum of mm over all triangulations is f_n and the fans are the only '
+      'minimizers', 'ALL OK'],
+     '[cross-check, optional] exhaustive search for 3 <= n <= 16 (3,707,851 triangulations): minimum f_n, '
+     'attained only by the fans'),
+]
+
 
 def run_step(step, verbose):
     name, cwd, argv, required, supports = step
     cmd = [sys.executable, '-B'] + argv
     env = dict(os.environ)
-    env.update(PYTHONIOENCODING='utf-8', PYTHONDONTWRITEBYTECODE='1', NW='3', OPENBLAS_NUM_THREADS='1',
+    env.update(PYTHONIOENCODING='utf-8', PYTHONDONTWRITEBYTECODE='1', NW='2', OPENBLAS_NUM_THREADS='1',
                OMP_NUM_THREADS='1', MKL_NUM_THREADS='1')
     t0 = time.time()
     proc = subprocess.run(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -125,7 +156,8 @@ def main():
     verbose = '--verbose' in sys.argv
     t0 = time.time()
     print(f'verify_all.py: python {sys.version.split()[0]}', flush=True)
-    for step in STEPS:
+    steps = STEPS + (OPTIONAL if '--full' in sys.argv else [])
+    for step in steps:
         if not os.path.exists(os.path.join(step[1], step[2][0])):
             print(f'FAIL  {step[0]}: script not found: {step[2][0]}')
             sys.exit(1)
