@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pairing up corners | Apparier les coins</title>
-<meta name="description" content="A visual explanation of a result by Yanis Bardes on maximal matchings in strip triangulations of a polygon. Explication visuelle en anglais et en français.">
+<meta name="description" content="A visual explanation of a result by Yanis Bardes on maximal matchings in triangulations of a convex polygon: the fan has the fewest, and the most grows like 1.626 per corner. Explication visuelle en anglais et en français.">
 <style>
   .viz-root {
     color-scheme: light;
     --surface-1: #ffffff; --page: #f6f7f9;
     --text-primary: #191919; --text-secondary: #5f6368;
     --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.08); --edge: #b9b9b9;
-    --series-1: #257de0; --series-2: #f47230; --series-3: #00b894;
+    --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --ceiling: #5f6368;
   }
   html[lang="fr"] .en, html[lang="en"] .fr { display: none !important; }
   * { box-sizing: border-box; }
@@ -32,28 +32,49 @@
   .row > .grow { flex: 1 1 280px; }
   button { font: inherit; font-size: 14px; padding: 6px 12px; border: 1px solid var(--axis); border-radius: 8px;
     background: var(--surface-1); cursor: pointer; color: var(--text-primary); margin: 0 6px 6px 0; }
-  .seg { display: inline-flex; border: 1px solid var(--axis); border-radius: 8px; overflow: hidden; }
+  .seg { display: inline-flex; border: 1px solid var(--axis); border-radius: 8px; overflow: hidden; vertical-align: middle; }
   .seg button { border: 0; border-radius: 0; margin: 0; padding: 5px 11px; }
   .seg button + button { border-left: 1px solid var(--axis); }
   .seg button[aria-pressed="true"] { background: var(--text-primary); color: #fff; }
   .lang { position: fixed; top: 14px; right: 14px; z-index: 20; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
   .count { font-size: 44px; font-weight: 700; line-height: 1; color: var(--series-2); font-variant-numeric: tabular-nums; }
   canvas { display: block; width: 100%; height: auto; border-radius: 8px; }
-  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .pair figure { margin: 0; text-align: center; }
-  .pair figcaption { font-size: 15px; color: var(--text-secondary); }
-  .pair figcaption b { font-size: 26px; color: var(--text-primary); display: block; }
+  .trio, .quad { display: grid; gap: 16px; }
+  .trio { grid-template-columns: repeat(3, 1fr); }
+  .quad { grid-template-columns: repeat(4, 1fr); }
+  .trio figure, .quad figure { margin: 0; text-align: center; }
+  figcaption { font-size: 15px; color: var(--text-secondary); line-height: 1.35; }
+  figcaption b { font-size: 26px; color: var(--text-primary); display: block; line-height: 1.2; }
   .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; color: var(--text-secondary); margin-top: 8px; }
   .legend > span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px;
     margin-right: 6px; vertical-align: -1px; background: var(--c); }
+  .legend > span.dash::before { height: 0; border-top: 2px dashed var(--ceiling); border-radius: 0; background: none; vertical-align: 4px; width: 16px; }
+  .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; color: var(--text-secondary); margin-bottom: 10px; }
   .findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 16px; }
   .finding { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
   .finding .big { font-size: 30px; font-weight: 700; line-height: 1.1; margin-bottom: 6px; color: var(--series-1); }
   .finding p { font-size: 15px; color: var(--text-secondary); }
+  details { margin-top: 12px; font-size: 14px; color: var(--text-secondary); }
+  summary { cursor: pointer; }
+  .tablewrap { overflow-x: auto; }
+  table.nums { border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; font-size: 14px; }
+  table.nums th, table.nums td { padding: 3px 8px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+  table.nums th:first-child { text-align: left; color: var(--text-primary); font-weight: 600; }
+  table.nums tr:first-child th { color: var(--text-secondary); font-weight: 600; }
   .tooltip { position: fixed; pointer-events: none; background: var(--text-primary); color: #fff; font-size: 13px;
     padding: 6px 9px; border-radius: 6px; opacity: 0; transition: opacity .12s; white-space: nowrap; z-index: 10; }
   footer { margin-top: 64px; font-size: 14px; color: var(--text-secondary); border-top: 1px solid var(--border); padding-top: 18px; }
   a { color: #1757ac; }
+  @media (max-width: 640px) {
+    main { padding-top: 64px; }
+    .lang { position: absolute; }
+    h1 { font-size: 32px; }
+    .lead { font-size: 18px; }
+    .trio { gap: 8px; }
+    .quad { grid-template-columns: repeat(2, 1fr); }
+    figcaption { font-size: 13px; }
+    figcaption b { font-size: 22px; }
+  }
 </style>
 </head>
 <body class="viz-root">
@@ -64,23 +85,24 @@
 
 <h1><span class="en">Pairing up corners</span><span class="fr">Apparier les coins</span></h1>
 <p class="lead en">Cut a polygon into triangles, then pair up corners along the lines until no pair fits anymore.
-How many ways can you do it? For <b>chains of triangles</b>, the best shape gains a factor of about
-<b>1.626</b> with each new corner, and never more.</p>
+How many ways can you do it? It depends on the cut. <b>The fan always has the fewest.</b> The best cuts gain a
+factor of about <b>1.626</b> with each new corner, and never more.</p>
 <p class="lead fr">Découpez un polygone en triangles, puis formez des paires de coins le long des traits, jusqu'à ce
-qu'aucune paire ne puisse plus être ajoutée. De combien de façons ? Pour les <b>chaînes de triangles</b>, la meilleure
-forme gagne un facteur d'environ <b>1,626</b> à chaque nouveau coin, et jamais plus.</p>
-<p class="caption"><span class="en">A result by Yanis Bardes. Everything on this page is computed live in your browser.</span>
-<span class="fr">Un résultat de Yanis Bardes. Tout ce qui est sur cette page est calculé en direct dans votre navigateur.</span></p>
+qu'aucune paire ne puisse plus être ajoutée. De combien de façons ? Cela dépend du découpage. <b>L'éventail en a
+toujours le moins.</b> Les meilleurs découpages gagnent un facteur d'environ <b>1,626</b> à chaque nouveau coin, et
+jamais plus.</p>
+<p class="caption"><span class="en">A result by Yanis Bardes. The pictures and counts on this page are computed live in your browser.</span>
+<span class="fr">Un résultat de Yanis Bardes. Les dessins et les comptes de cette page sont calculés en direct dans votre navigateur.</span></p>
 
 <section>
   <div class="step"><span class="en">The question</span><span class="fr">La question</span></div>
   <h2><span class="en">A pairing you cannot extend</span><span class="fr">Un appariement qu'on ne peut plus compléter</span></h2>
   <p class="en">Pair corners along the drawn lines, each corner used at most once. The pairing is <b>complete</b> when every
-    line left over touches a corner that is already paired. Build a chain of triangles, gluing each new one on the
+    line left over touches a corner that is already paired. Build a polygon by gluing triangles one at a time, on the
     left or on the right, and count the complete pairings.</p>
   <p class="fr">On forme des paires de coins le long des traits, chaque coin servant au plus une fois. L'appariement est
-    <b>complet</b> quand chaque trait restant touche un coin déjà pris. Construisez une chaîne de triangles, en collant
-    chaque nouveau triangle à gauche ou à droite, et comptez les appariements complets.</p>
+    <b>complet</b> quand chaque trait restant touche un coin déjà pris. Construisez un polygone en collant les triangles
+    un par un, à gauche ou à droite, et comptez les appariements complets.</p>
   <div class="card">
     <div class="row">
       <div class="grow" style="flex-basis:300px">
@@ -92,7 +114,7 @@ forme gagne un facteur d'environ <b>1,626</b> à chaque nouveau coin, et jamais 
         <div>
           <button id="pFan"><span class="en">Fan</span><span class="fr">Éventail</span></button>
           <button id="pZig">Zigzag</button>
-          <button id="pBest"><span class="en">Best chain</span><span class="fr">Meilleure chaîne</span></button>
+          <button id="pBest"><span class="en">Best with 10 corners</span><span class="fr">Le meilleur à 10 coins</span></button>
         </div>
         <p class="count" id="mmOut"></p>
         <p class="caption" id="mmLabel"></p>
@@ -100,51 +122,81 @@ forme gagne un facteur d'environ <b>1,626</b> à chaque nouveau coin, et jamais 
         <p class="caption"><span class="en">Orange: the pairs. White corners are unpaired, and no line joins two of them.</span>
           <span class="fr">En orange : les paires. Les coins blancs sont libres, et aucun trait n'en relie deux.</span></p>
       </div>
-      <div class="grow" style="flex-basis:340px"><canvas id="poly" width="420" height="420" aria-label="A chain of triangles with one complete pairing"></canvas></div>
+      <div class="grow" style="flex-basis:340px"><canvas id="poly" width="420" height="420" aria-label="A polygon cut into triangles, with one complete pairing"></canvas></div>
     </div>
   </div>
 </section>
 
 <section>
-  <div class="step"><span class="en">The answer</span><span class="fr">La réponse</span></div>
-  <h2><span class="en">The best chains grow like the zigzag</span><span class="fr">Les meilleures chaînes grandissent comme le zigzag</span></h2>
-  <p class="en">Always gluing on the same side gives a fan; alternating gives a zigzag. The zigzag is close to the best,
-    and the best chains grow exactly at its rate.</p>
-  <p class="fr">Coller toujours du même côté donne un éventail ; alterner donne un zigzag. Le zigzag est proche du meilleur,
-    et les meilleures chaînes grandissent exactement à son rythme.</p>
+  <div class="step"><span class="en">Answer 1</span><span class="fr">Réponse 1</span></div>
+  <h2><span class="en">The fan has the fewest</span><span class="fr">L'éventail en a le moins</span></h2>
+  <p class="en">In a fan, every cut starts from the same corner. Whatever the number of corners, no other cut has fewer
+    complete pairings, and from 6 corners on, every other cut has strictly more.</p>
+  <p class="fr">Dans un éventail, tous les traits partent du même coin. Quel que soit le nombre de coins, aucun autre
+    découpage n'a moins d'appariements complets, et à partir de 6 coins, tous les autres en ont strictement plus.</p>
   <div class="card">
-    <canvas id="growth" width="800" height="320" aria-label="Complete pairings by number of corners"></canvas>
-    <div class="legend">
-      <span style="--c: var(--series-1)"><span class="en">best chain</span><span class="fr">meilleure chaîne</span></span>
-      <span style="--c: var(--series-2)">zigzag</span>
-      <span style="--c: var(--series-3)"><span class="en">fan</span><span class="fr">éventail</span></span>
+    <div class="trio">
+      <figure><canvas id="fan8" width="240" height="240" aria-label="Fan, 8 corners"></canvas><figcaption><b id="fan8n"></b><span class="en">fan</span><span class="fr">éventail</span></figcaption></figure>
+      <figure><canvas id="zig8" width="240" height="240" aria-label="Zigzag, 8 corners"></canvas><figcaption><b id="zig8n"></b>zigzag</figcaption></figure>
+      <figure><canvas id="best8" width="240" height="240" aria-label="A best shape, 8 corners"></canvas><figcaption><b id="best8n"></b><span class="en">a best shape</span><span class="fr">une meilleure forme</span></figcaption></figure>
     </div>
+    <p class="caption"><span class="en">Three ways to cut 8 corners, with their numbers of complete pairings.</span>
+      <span class="fr">Trois découpages à 8 coins, avec leurs nombres d'appariements complets.</span></p>
+  </div>
+  <div class="card">
+    <div class="toolbar">
+      <span class="en">Every way to cut</span><span class="fr">Tous les découpages à</span>
+      <div class="seg" role="group" aria-label="corners" id="nSel">
+        <button data-n="7">7</button><button data-n="8" aria-pressed="true">8</button><button data-n="9">9</button><button data-n="10">10</button>
+      </div>
+      <span class="en">corners</span><span class="fr">coins</span>
+    </div>
+    <canvas id="hist" data-ratio="0.42" aria-label="Number of ways to cut the polygon, by number of complete pairings"></canvas>
+    <div class="legend">
+      <span style="--c: var(--series-3)"><span class="en">fans</span><span class="fr">éventails</span></span>
+      <span style="--c: var(--series-1)"><span class="en">all other cuts</span><span class="fr">tous les autres découpages</span></span>
+    </div>
+    <p class="caption" id="histCap"></p>
   </div>
 </section>
 
 <section>
-  <div class="step"><span class="en">A surprise</span><span class="fr">Une surprise</span></div>
-  <h2><span class="en">The zigzag is not the champion</span><span class="fr">Le zigzag n'est pas le champion</span></h2>
-  <p class="en">From 8 corners on, a zigzag with slightly changed ends usually does a little better. The growth rate is the same.</p>
-  <p class="fr">À partir de 8 coins, un zigzag aux extrémités légèrement modifiées fait en général un peu mieux. Le rythme de croissance reste le même.</p>
-  <div class="card pair">
-    <figure><canvas id="zig10" width="300" height="300" aria-label="Zigzag, 10 corners"></canvas><figcaption><b id="zig10n"></b><span class="en">zigzag, 10 corners</span><span class="fr">zigzag, 10 coins</span></figcaption></figure>
-    <figure><canvas id="best10" width="300" height="300" aria-label="Best chain, 10 corners"></canvas><figcaption><b id="best10n"></b><span class="en">best chain, 10 corners</span><span class="fr">meilleure chaîne, 10 coins</span></figcaption></figure>
+  <div class="step"><span class="en">Answer 2</span><span class="fr">Réponse 2</span></div>
+  <h2><span class="en">The most: about &times;1.626 per corner</span><span class="fr">Le plus : environ &times;1,626 par coin</span></h2>
+  <p class="en">For every cut, with any number of corners, the count stays below a ceiling that grows by a factor of
+    about 1.626 per corner. The zigzag, which alternates its cuts from one side to the other, grows at this same rate,
+    so the ceiling is the right one. The fan grows much more slowly.</p>
+  <p class="fr">Pour tout découpage, avec n'importe quel nombre de coins, le compte reste sous un plafond qui grandit
+    d'un facteur d'environ 1,626 par coin. Le zigzag, qui alterne ses traits d'un côté à l'autre, grandit à ce même
+    rythme : le plafond est donc le bon. L'éventail grandit bien plus lentement.</p>
+  <div class="card">
+    <canvas id="growth" data-ratio="0.45" aria-label="Complete pairings by number of corners"></canvas>
+    <div class="legend">
+      <span style="--c: var(--series-1)"><span class="en">best shape</span><span class="fr">meilleure forme</span></span>
+      <span style="--c: var(--series-2)">zigzag</span>
+      <span style="--c: var(--series-3)"><span class="en">fan (fewest)</span><span class="fr">éventail (le moins)</span></span>
+      <span class="dash"><span class="en">proved ceiling, 3 &times; 1.626<sup>n&minus;3</sup></span><span class="fr">plafond démontré, 3 &times; 1,626<sup>n&minus;3</sup></span></span>
+    </div>
+    <details><summary><span class="en">Show the numbers</span><span class="fr">Voir les nombres</span></summary>
+      <div class="tablewrap"><table class="nums" id="numTable"></table></div>
+      <p class="caption"><span class="en">The best values come from Table 1 of the paper; the fan and zigzag values are computed here.</span>
+        <span class="fr">Les meilleures valeurs viennent du tableau 1 de l'article ; celles de l'éventail et du zigzag sont calculées ici.</span></p>
+    </details>
   </div>
 </section>
 
 <section>
-  <div class="step"><span class="en">Still open</span><span class="fr">Encore ouvert</span></div>
-  <h2><span class="en">When triangles branch out</span><span class="fr">Quand les triangles se ramifient</span></h2>
-  <p class="en">If a triangle may touch three others, chains can be beaten: with 6 corners, a triangle surrounded by three
-    others gives 11 complete pairings, against 10 for the zigzag. Computations up to 14 corners suggest that the
-    growth rate is still 1.626, and that the fan always has the fewest pairings. Neither is proved yet.</p>
-  <p class="fr">Si un triangle peut en toucher trois autres, on peut battre les chaînes : avec 6 coins, un triangle entouré de
-    trois autres donne 11 appariements complets, contre 10 pour le zigzag. Les calculs jusqu'à 14 coins suggèrent que le
-    rythme reste 1,626, et que l'éventail a toujours le moins d'appariements. Rien de cela n'est encore démontré.</p>
-  <div class="card pair">
-    <figure><canvas id="zig6" width="300" height="300" aria-label="Zigzag, 6 corners"></canvas><figcaption><b id="zig6n"></b><span class="en">zigzag, 6 corners</span><span class="fr">zigzag, 6 coins</span></figcaption></figure>
-    <figure><canvas id="branch6" width="300" height="300" aria-label="Branching, 6 corners"></canvas><figcaption><b id="branch6n"></b><span class="en">branching, 6 corners</span><span class="fr">ramifié, 6 coins</span></figcaption></figure>
+  <div class="step"><span class="en">A detail</span><span class="fr">Un détail</span></div>
+  <h2><span class="en">The zigzag is not quite the champion</span><span class="fr">Le zigzag n'est pas tout à fait le champion</span></h2>
+  <p class="en">The zigzag grows at the best possible rate, but other cuts often do a little better: a triangle
+    surrounded by three others with 6 corners, or a zigzag with changed ends with 10 corners.</p>
+  <p class="fr">Le zigzag grandit au meilleur rythme possible, mais d'autres découpages font souvent un peu mieux : un
+    triangle entouré de trois autres avec 6 coins, ou un zigzag aux extrémités modifiées avec 10 coins.</p>
+  <div class="card quad">
+    <figure><canvas id="zig6" width="220" height="220" aria-label="Zigzag, 6 corners"></canvas><figcaption><b id="zig6n"></b><span class="en">zigzag, 6 corners</span><span class="fr">zigzag, 6 coins</span></figcaption></figure>
+    <figure><canvas id="branch6" width="220" height="220" aria-label="Inner triangle, 6 corners"></canvas><figcaption><b id="branch6n"></b><span class="en">inner triangle, 6 corners</span><span class="fr">triangle intérieur, 6 coins</span></figcaption></figure>
+    <figure><canvas id="zig10" width="220" height="220" aria-label="Zigzag, 10 corners"></canvas><figcaption><b id="zig10n"></b><span class="en">zigzag, 10 corners</span><span class="fr">zigzag, 10 coins</span></figcaption></figure>
+    <figure><canvas id="best10" width="220" height="220" aria-label="Best shape, 10 corners"></canvas><figcaption><b id="best10n"></b><span class="en">best, 10 corners</span><span class="fr">le meilleur, 10 coins</span></figcaption></figure>
   </div>
 </section>
 
@@ -152,26 +204,28 @@ forme gagne un facteur d'environ <b>1,626</b> à chaque nouveau coin, et jamais 
   <div class="step"><span class="en">What we proved</span><span class="fr">Ce que nous avons démontré</span></div>
   <h2><span class="en">In three sentences</span><span class="fr">En trois phrases</span></h2>
   <div class="findings">
+    <div class="finding"><div class="big"><span class="en">the fan</span><span class="fr">l'éventail</span></div>
+      <p class="en">For every number of corners, the fan has the fewest complete pairings, and from 6 corners on it is the only cut that does.</p>
+      <p class="fr">Pour tout nombre de coins, l'éventail a le moins d'appariements complets, et à partir de 6 coins c'est le seul découpage dans ce cas.</p></div>
     <div class="finding"><div class="big"><span class="en">&times;1.626</span><span class="fr">&times;1,626</span></div>
-      <p class="en">The best chains of triangles grow by a factor of about 1.626 per corner, like the zigzag.</p>
-      <p class="fr">Les meilleures chaînes de triangles gagnent un facteur d'environ 1,626 par coin, comme le zigzag.</p></div>
-    <div class="finding"><div class="big"><span class="en">never more</span><span class="fr">jamais plus</span></div>
-      <p class="en">For every chain with n corners there are at most 1.01 &times; 1.626<sup>n</sup> complete pairings.</p>
-      <p class="fr">Une chaîne à n coins a au plus 1,01 &times; 1,626<sup>n</sup> appariements complets.</p></div>
+      <p class="en">Every cut with n corners has at most 3 &times; 1.626<sup>n&minus;3</sup> complete pairings, and the zigzag grows at this rate.</p>
+      <p class="fr">Tout découpage à n coins a au plus 3 &times; 1,626<sup>n&minus;3</sup> appariements complets, et le zigzag grandit à ce rythme.</p></div>
     <div class="finding"><div class="big"><span class="en">checked</span><span class="fr">vérifié</span></div>
-      <p class="en">The proof reduces to 36 vectors and 324 inequalities, checked by computer in exact arithmetic in a second.</p>
-      <p class="fr">La preuve se ramène à 36 vecteurs et 324 inégalités, vérifiés par ordinateur en arithmétique exacte en une seconde.</p></div>
+      <p class="en">Parts of the proofs are done by hand, the rest is checked by computer in exact arithmetic. One script reruns everything in about 11 minutes.</p>
+      <p class="fr">Une partie des preuves est faite à la main, le reste est vérifié par ordinateur en arithmétique exacte. Un script relance tout en 11 minutes environ.</p></div>
   </div>
-  <p class="caption en" style="margin-top:14px">The count for the zigzag itself was found by Do&scaron;li&cacute; and Zubac (2016);
-    what is new is that no chain does better. A modest result, with two open questions for branching triangulations.</p>
-  <p class="caption fr" style="margin-top:14px">Le compte pour le zigzag lui-même est dû à Do&scaron;li&cacute; et Zubac (2016) ;
-    ce qui est nouveau, c'est qu'aucune chaîne ne fait mieux. Un résultat modeste, avec deux questions ouvertes pour les triangulations ramifiées.</p>
+  <p class="caption en" style="margin-top:14px">The counts for the fan and for the zigzag, and the rate 1.626 of the zigzag,
+    were found by Do&scaron;li&cacute; and Zubac (2016). What is new is that the fan is always the minimum, and that no cut,
+    of any kind, grows faster than the zigzag.</p>
+  <p class="caption fr" style="margin-top:14px">Les comptes pour l'éventail et pour le zigzag, et le rythme 1,626 du zigzag,
+    sont dus à Do&scaron;li&cacute; et Zubac (2016). Ce qui est nouveau : l'éventail est toujours le minimum, et aucun
+    découpage, quel qu'il soit, ne grandit plus vite que le zigzag.</p>
 </section>
 
 <footer>
   <p><a href="https://github.com/sinaayyy/maximal-matchings-triangulations/blob/main/paper/main.pdf"><span class="en">Read the paper (PDF, in English)</span><span class="fr">Lire l'article (PDF, en anglais)</span></a>
   &middot; <a href="https://github.com/sinaayyy/maximal-matchings-triangulations"><span class="en">Code and checks on GitHub</span><span class="fr">Code et vérifications sur GitHub</span></a></p>
-  <p><span class="en">Paper:</span><span class="fr">Article :</span> Yanis Bardes, <i>Maximal matchings in strip triangulations of a convex polygon</i>, 2026.</p>
+  <p><span class="en">Paper:</span><span class="fr">Article :</span> Yanis Bardes, <i>Maximal matchings in triangulations of convex polygons: the minimum and the growth rate</i>, 2026.</p>
 </footer>
 </main>
 <div class="tooltip" id="tip"></div>
@@ -182,14 +236,17 @@ const t = (en, fr) => LANG === "fr" ? fr : en;
 const nf = x => x.toLocaleString(LANG === "fr" ? "fr-FR" : "en");
 const css = getComputedStyle(document.body), C = n => css.getPropertyValue(n).trim();
 const tip = document.getElementById("tip");
-function showTip(e, h) { tip.innerHTML = h; tip.style.left = (e.clientX + 14) + "px"; tip.style.top = (e.clientY + 14) + "px"; tip.style.opacity = 1; }
+function showTip(e, h) { tip.innerHTML = h; const w = tip.offsetWidth;
+  tip.style.left = Math.min(e.clientX + 14, window.innerWidth - w - 8) + "px"; tip.style.top = (e.clientY + 14) + "px"; tip.style.opacity = 1; }
 function hideTip() { tip.style.opacity = 0; }
-function setupCanvas(cv) { const r = window.devicePixelRatio || 1;
-  if (!cv.dataset.w) { cv.dataset.w = cv.width; cv.dataset.h = cv.height; }
-  const W = +cv.dataset.w, H = +cv.dataset.h; cv.width = W * r; cv.height = H * r;
+/* fixed-size canvases keep their width/height attributes; canvases with data-ratio follow their CSS width */
+function setupCanvas(cv) { const r = window.devicePixelRatio || 1; let W, H;
+  if (cv.dataset.ratio) { W = Math.max(280, cv.clientWidth || 800); H = Math.round(Math.max(W * +cv.dataset.ratio, 240)); cv.style.height = H + "px"; }
+  else { if (!cv.dataset.w) { cv.dataset.w = cv.width; cv.dataset.h = cv.height; } W = +cv.dataset.w; H = +cv.dataset.h; }
+  cv.width = W * r; cv.height = H * r;
   const ctx = cv.getContext("2d"); ctx.setTransform(r, 0, 0, r, 0, 0); return { ctx, W, H }; }
 
-/* a chain (strip) from a word: start with edge (0,1); L adds vertex a-1, R adds vertex b+1 (mod n) */
+/* a chain from a word: start with edge (0,1); L adds vertex a-1, R adds vertex b+1 (mod n) */
 function strip(word) {
   const n = word.length + 3, tri = [];
   let a = 0, b = 1; const mod = x => ((x % n) + n) % n;
@@ -204,31 +261,49 @@ function fromTriangles(n, tri) {
   for (const [x, y, z] of tri) { add(x, y); add(y, z); add(x, z); }
   return { n, tri, edges: [...E].map(s => s.split("-").map(Number)) };
 }
+/* from the n - 3 diagonals of a triangulation (vertices 0..n-1 in order around the polygon) */
+function fromDiagonals(n, diags) {
+  const A = Array.from({ length: n }, () => new Set());
+  const add = (x, y) => { A[x].add(y); A[y].add(x); };
+  for (let i = 0; i < n; i++) add(i, (i + 1) % n);
+  for (const [x, y] of diags) add(x, y);
+  const tri = [];
+  for (let x = 0; x < n; x++) for (const y of A[x]) if (y > x) for (const z of A[y]) if (z > y && A[x].has(z)) tri.push([x, y, z]);
+  return fromTriangles(n, tri);
+}
+/* all triangulations of the polygon i..j (as lists of diagonals) */
+function triangulations(i, j) {
+  if (j - i < 2) return [[]];
+  const out = [];
+  for (let k = i + 1; k < j; k++) for (const l of triangulations(i, k)) for (const r of triangulations(k, j)) {
+    const d = l.concat(r); if (k - i > 1) d.push([i, k]); if (j - k > 1) d.push([k, j]); out.push(d); }
+  return out;
+}
 /* all complete (maximal) pairings */
-function maximalMatchings(n, edges) {
+function maximalMatchings(n, edges, countOnly) {
   const adj = Array.from({ length: n }, () => []);
   for (const [x, y] of edges) { adj[x].push(y); adj[y].push(x); }
-  const mate = new Array(n).fill(-1), out = [];
+  const mate = new Array(n).fill(-1), out = []; let cnt = 0;
   function rec(v) {
-    if (v === n) { for (const [x, y] of edges) if (mate[x] < 0 && mate[y] < 0) return; out.push(mate.slice()); return; }
+    if (v === n) { for (const [x, y] of edges) if (mate[x] < 0 && mate[y] < 0) return; cnt++; if (!countOnly) out.push(mate.slice()); return; }
     if (mate[v] >= 0) { rec(v + 1); return; }
     for (const u of adj[v]) if (u > v && mate[u] < 0) { mate[v] = u; mate[u] = v; rec(v + 1); mate[v] = mate[u] = -1; }
     for (const u of adj[v]) if (u < v && mate[u] < 0) return;
     rec(v + 1);
   }
-  rec(0); return out;
+  rec(0); return countOnly ? cnt : out;
 }
 function zig(k) { let s = ""; for (let i = 0; i < k; i++) s += i % 2 ? "R" : "L"; return s; }
 function bestWord(n) {
   let best = -1, bw = ""; const k = n - 3;
   for (let m = 0; m < (1 << k); m++) {
     let w = ""; for (let i = 0; i < k; i++) w += (m >> i) & 1 ? "R" : "L";
-    const s = strip(w), c = maximalMatchings(s.n, s.edges).length;
+    const s = strip(w), c = maximalMatchings(s.n, s.edges, true);
     if (c > best) { best = c; bw = w; }
   }
   return bw;
 }
-/* exact counts with the 9-state transfer matrices of the paper (for the growth chart) */
+/* exact counts for chains with the 9-state transfer matrices of the paper (for the growth chart) */
 const ST = []; for (const a of "MUF") for (const b of "MUF") ST.push(a + b);
 const IX = Object.fromEntries(ST.map((s, i) => [s, i]));
 function stepL(v) { const out = new Array(9).fill(0);
@@ -244,12 +319,12 @@ function countWord(w) { let v = new Array(9).fill(0); v[IX["UU"]] = 1;
   return v.reduce((s, c, i) => s + c * CL[i], 0); }
 
 /* drawing a triangulated polygon, optionally with one pairing */
-function drawPolygon(cv, T, mate) {
-  const { ctx, W, H } = setupCanvas(cv), R = Math.min(W, H) / 2 - 22, cx = W / 2, cy = H / 2;
+function drawPolygon(cv, T, mate, tint) {
+  const { ctx, W, H } = setupCanvas(cv), R = Math.min(W, H) / 2 - 16, cx = W / 2, cy = H / 2;
   const P = i => [cx + R * Math.cos(-Math.PI / 2 + 2 * Math.PI * i / T.n), cy + R * Math.sin(-Math.PI / 2 + 2 * Math.PI * i / T.n)];
   ctx.fillStyle = C("--surface-1"); ctx.fillRect(0, 0, W, H);
   for (const tr of T.tri) { ctx.beginPath(); tr.forEach((v, j) => { const [x, y] = P(v); j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
-    ctx.closePath(); ctx.fillStyle = "rgba(37,125,224,0.06)"; ctx.fill(); }
+    ctx.closePath(); ctx.fillStyle = tint || "rgba(37,125,224,0.06)"; ctx.fill(); }
   ctx.lineWidth = 1.5; ctx.strokeStyle = C("--edge");
   for (const [x, y] of T.edges) { ctx.beginPath(); ctx.moveTo(...P(x)); ctx.lineTo(...P(y)); ctx.stroke(); }
   if (mate) { ctx.lineWidth = 6; ctx.strokeStyle = C("--series-2"); ctx.lineCap = "round";
@@ -259,7 +334,7 @@ function drawPolygon(cv, T, mate) {
     ctx.lineWidth = 2; ctx.strokeStyle = on ? C("--series-2") : C("--text-secondary"); ctx.stroke(); }
 }
 
-/* the question: chain builder */
+/* the question: polygon builder */
 let word = "LRLRLRL", sel = 0, cur = null;
 const polyCv = document.getElementById("poly");
 function drawBuilder() {
@@ -268,8 +343,8 @@ function drawBuilder() {
   drawPolygon(polyCv, T, cur.mms[sel % cur.mms.length]);
   document.getElementById("mmOut").textContent = nf(cur.mms.length);
   document.getElementById("mmLabel").textContent = t(
-    `complete pairings for this chain of ${T.n - 2} triangles (${T.n} corners)`,
-    `appariements complets pour cette chaîne de ${T.n - 2} triangles (${T.n} coins)`);
+    `complete pairings for these ${T.n - 2} triangles (${T.n} corners)`,
+    `appariements complets pour ces ${T.n - 2} triangles (${T.n} coins)`);
 }
 document.getElementById("addL").onclick = () => { if (word.length < 12) { word += "L"; drawBuilder(); } };
 document.getElementById("addR").onclick = () => { if (word.length < 12) { word += "R"; drawBuilder(); } };
@@ -280,54 +355,130 @@ document.getElementById("pZig").onclick = () => { word = zig(7); drawBuilder(); 
 const BEST10 = bestWord(10);
 document.getElementById("pBest").onclick = () => { word = BEST10; drawBuilder(); };
 
-/* a surprise and still open: side-by-side pictures */
-function show(id, T) { const mm = maximalMatchings(T.n, T.edges); drawPolygon(document.getElementById(id), T, mm[0]);
+/* side-by-side pictures */
+function show(id, T, tint, withPairing) { const mm = maximalMatchings(T.n, T.edges);
+  drawPolygon(document.getElementById(id), T, withPairing ? mm[0] : null, tint);
   document.getElementById(id + "n").textContent = mm.length; }
-show("zig10", strip(zig(7)));
-show("best10", strip(BEST10));
-show("zig6", strip(zig(3)));
-show("branch6", fromTriangles(6, [[0, 1, 2], [2, 3, 4], [4, 5, 0], [0, 2, 4]]));
+const TINT = { fan: "rgba(0,184,148,0.09)", zig: "rgba(244,114,48,0.08)", best: "rgba(37,125,224,0.08)" };
+show("fan8", fromDiagonals(8, [[0, 2], [0, 3], [0, 4], [0, 5], [0, 6]]), TINT.fan);
+show("zig8", fromDiagonals(8, [[1, 7], [2, 7], [2, 6], [3, 6], [3, 5]]), TINT.zig);
+show("best8", fromDiagonals(8, [[2, 4], [4, 6], [2, 6], [2, 7], [1, 7]]), TINT.best);
+show("zig6", strip(zig(3)), null, true);
+show("branch6", fromTriangles(6, [[0, 1, 2], [2, 3, 4], [4, 5, 0], [0, 2, 4]]), null, true);
+show("zig10", strip(zig(7)), null, true);
+show("best10", strip(BEST10), null, true);
 
-/* the answer: growth chart */
-function allWordsMax(n) { const k = n - 2; let best = 0;
-  for (let m = 0; m < (1 << k); m++) { let w = ""; for (let i = 0; i < k; i++) w += (m >> i) & 1 ? "R" : "L"; best = Math.max(best, countWord(w)); }
-  return best; }
-const NS = [], BESTV = [], ZIG = [], FAN = [];
-for (let n = 4; n <= 20; n++) { NS.push(n); BESTV.push(allWordsMax(n)); ZIG.push(countWord(zig(n - 2))); FAN.push(countWord("L".repeat(n - 2))); }
+/* answer 1: every triangulation of the n-gon, by number of complete pairings */
+const HIST = {}; let histN = 8, hg = null;
+function histData(n) {
+  if (!HIST[n]) {
+    const all = triangulations(0, n - 1), cnt = new Map(); let fans = 0;
+    const fanVal = maximalMatchings(n, fromDiagonals(n, Array.from({ length: n - 3 }, (_, i) => [0, i + 2])).edges, true);
+    for (const d of all) { const c = maximalMatchings(n, fromDiagonals(n, d).edges, true); cnt.set(c, (cnt.get(c) || 0) + 1);
+      const deg = new Array(n).fill(0); for (const [x, y] of d) { deg[x]++; deg[y]++; } if (Math.max(...deg) === n - 3) fans++; }
+    const lo = Math.min(...cnt.keys()), hi = Math.max(...cnt.keys());
+    HIST[n] = { total: all.length, cnt, lo, hi, fans, fanVal };
+  }
+  return HIST[n];
+}
+const hcv = document.getElementById("hist");
+function drawHist(hover) {
+  const D = histData(histN), { ctx, W, H } = setupCanvas(hcv), L = 44, R = 12, T = 26, B = 40;
+  const vals = []; for (let v = D.lo; v <= D.hi; v++) vals.push(v);
+  const ymax = Math.max(...D.cnt.values()), step = ymax > 150 ? 50 : ymax > 60 ? 20 : ymax > 25 ? 10 : 5, top = Math.ceil(ymax / step) * step;
+  const bw = (W - L - R) / vals.length, X = i => L + i * bw, Y = v => H - B - (H - T - B) * v / top;
+  hg = { L, bw, vals };
+  ctx.fillStyle = C("--surface-1"); ctx.fillRect(0, 0, W, H);
+  ctx.font = "12px system-ui, sans-serif"; ctx.fillStyle = C("--text-secondary"); ctx.textAlign = "right";
+  for (let v = 0; v <= top; v += step) { ctx.strokeStyle = v ? C("--grid") : C("--axis"); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(W - R, Y(v)); ctx.stroke(); ctx.fillText(nf(v), L - 6, Y(v) + 4); }
+  ctx.textAlign = "center";
+  const every = bw < 16 ? 4 : bw < 28 ? 2 : 1;
+  vals.forEach((v, i) => {
+    const c = D.cnt.get(v) || 0;
+    if (c) { const x = X(i) + 1, w = Math.max(bw - 2, 1), y = Y(c), h = Y(0) - y, r = Math.min(4, w / 2, h);
+      ctx.beginPath(); ctx.moveTo(x, Y(0)); ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r); ctx.lineTo(x + w - r, y);
+      ctx.arcTo(x + w, y, x + w, y + r, r); ctx.lineTo(x + w, Y(0)); ctx.closePath();
+      ctx.fillStyle = C(v === D.fanVal ? "--series-3" : "--series-1"); ctx.globalAlpha = hover == null || hover === i ? 1 : 0.55; ctx.fill(); ctx.globalAlpha = 1; }
+    if ((v - D.lo) % every === 0 || v === D.hi) { ctx.fillStyle = C("--text-secondary"); ctx.fillText(v, X(i) + bw / 2, H - B + 16); }
+  });
+  const fi = vals.indexOf(D.fanVal);
+  ctx.fillStyle = C("--text-primary"); ctx.textAlign = "left"; ctx.font = "13px system-ui, sans-serif";
+  /* the label sits above every bar it spans, with a short leader line down to the fan bar */
+  const lab = t(`${D.fans} fans: ${D.fanVal}`, `${D.fans} éventails : ${D.fanVal}`), lw = ctx.measureText(lab).width, lx = X(fi) + 2;
+  let under = 0; vals.forEach((v, i) => { if (X(i) + bw > lx && X(i) < lx + lw + 4) under = Math.max(under, D.cnt.get(v) || 0); });
+  const ly = Y(under) - 8, fy = Y(D.cnt.get(D.fanVal));
+  if (ly < fy - 12) { ctx.strokeStyle = C("--text-secondary"); ctx.lineWidth = 1; ctx.beginPath();
+    ctx.moveTo(X(fi) + bw / 2, ly + 4); ctx.lineTo(X(fi) + bw / 2, fy - 3); ctx.stroke(); }
+  ctx.fillText(lab, lx, ly);
+  ctx.textAlign = "center"; ctx.font = "12px system-ui, sans-serif"; ctx.fillStyle = C("--text-secondary");
+  ctx.fillText(t("complete pairings", "appariements complets"), (L + W - R) / 2, H - 6);
+  ctx.save(); ctx.translate(12, (T + H - B) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(t("cuts", "découpages"), 0, 0); ctx.restore();
+  document.getElementById("histCap").textContent = t(
+    `All ${nf(D.total)} ways to cut ${histN} corners. The ${D.fans} fans have ${D.fanVal} complete pairings; every other cut has at least ${[...D.cnt.keys()].filter(v => v > D.fanVal).sort((a, b) => a - b)[0]}.`,
+    `Les ${nf(D.total)} découpages à ${histN} coins. Les ${D.fans} éventails ont ${D.fanVal} appariements complets ; tous les autres en ont au moins ${[...D.cnt.keys()].filter(v => v > D.fanVal).sort((a, b) => a - b)[0]}.`);
+}
+document.querySelectorAll("#nSel button").forEach(b => b.addEventListener("click", () => {
+  histN = +b.dataset.n; document.querySelectorAll("#nSel button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawHist(); }));
+hcv.addEventListener("mousemove", e => { if (!hg) return; const r = hcv.getBoundingClientRect(), i = Math.floor((e.clientX - r.left - hg.L) / hg.bw);
+  if (i < 0 || i >= hg.vals.length) { hideTip(); drawHist(); return; }
+  const c = histData(histN).cnt.get(hg.vals[i]) || 0; drawHist(i);
+  showTip(e, t(`${hg.vals[i]} complete pairings: <b>${c}</b> cut${c === 1 ? "" : "s"}`, `${hg.vals[i]} appariements complets : <b>${c}</b> découpage${c > 1 ? "s" : ""}`)); });
+hcv.addEventListener("mouseleave", () => { hideTip(); drawHist(); });
+
+/* answer 2: growth chart, n = 3..15 */
+const MAXV = [3, 3, 7, 11, 16, 29, 44, 76, 123, 196, 325, 519, 851];   /* Table 1 of the paper (exact maxima) */
+const RHO = 1.6259573554;
+const NS = [], ZIG = [], FAN = [], CEIL = [];
+for (let n = 3; n <= 15; n++) { NS.push(n); ZIG.push(countWord(zig(n - 2))); FAN.push(countWord("L".repeat(n - 2))); CEIL.push(3 * RHO ** (n - 3)); }
 const gcv = document.getElementById("growth"); let gg = null;
 function drawGrowth(h) {
-  const { ctx, W, H } = setupCanvas(gcv), L = 56, R = 150, T = 16, B = 38, ymax = 10000;
+  const { ctx, W, H } = setupCanvas(gcv), narrow = W < 560, L = 46, R = narrow ? 16 : 150, T = 14, B = 40, ymax = 1100;
   const X = i => L + (W - L - R) * i / (NS.length - 1), Y = v => H - B - (H - T - B) * v / ymax; gg = { L, R, W };
   ctx.fillStyle = C("--surface-1"); ctx.fillRect(0, 0, W, H);
   ctx.font = "12px system-ui, sans-serif"; ctx.fillStyle = C("--text-secondary"); ctx.textAlign = "right";
-  for (let v = 0; v <= ymax; v += 2500) { ctx.strokeStyle = v ? C("--grid") : C("--axis"); ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(W - R, Y(v)); ctx.stroke(); ctx.fillText(nf(v), L - 8, Y(v) + 4); }
-  ctx.textAlign = "center"; NS.forEach((n, i) => { if (n % 4 === 0) ctx.fillText(n, X(i), H - B + 18); });
-  ctx.fillText(t("number of corners", "nombre de coins"), (L + W - R) / 2, H - 4);
-  const S = [[BESTV, "--series-1", t("best chain", "meilleure chaîne")], [ZIG, "--series-2", "zigzag"], [FAN, "--series-3", t("fan", "éventail")]];
-  S.forEach(([a, col, name], j) => { ctx.strokeStyle = C(col); ctx.lineWidth = 2.5; ctx.beginPath();
-    a.forEach((v, i) => i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v))); ctx.stroke();
-    ctx.fillStyle = C("--text-primary"); ctx.textAlign = "left"; ctx.font = "14px system-ui, sans-serif";
-    ctx.fillText(name, X(NS.length - 1) + 10, Y(a[a.length - 1]) + (j === 1 ? 16 : 4)); });
+  for (let v = 0; v <= 1000; v += 250) { ctx.strokeStyle = v ? C("--grid") : C("--axis"); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(W - R, Y(v)); ctx.stroke(); ctx.fillText(nf(v), L - 6, Y(v) + 4); }
+  ctx.textAlign = "center"; NS.forEach((n, i) => { if (!narrow || n % 2 === 1) ctx.fillText(n, X(i), H - B + 16); });
+  ctx.fillText(t("number of corners", "nombre de coins"), (L + W - R) / 2, H - 6);
+  ctx.setLineDash([5, 4]); ctx.strokeStyle = C("--ceiling"); ctx.lineWidth = 1.5; ctx.beginPath();
+  CEIL.forEach((v, i) => i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v))); ctx.stroke(); ctx.setLineDash([]);
+  const S = [[FAN, "--series-3", t("fan", "éventail")], [ZIG, "--series-2", "zigzag"], [MAXV, "--series-1", t("best shape", "meilleure forme")]];
+  S.forEach(([a, col]) => { ctx.strokeStyle = C(col); ctx.lineWidth = 2.5; ctx.lineJoin = "round"; ctx.beginPath();
+    a.forEach((v, i) => i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v))); ctx.stroke(); });
+  if (!narrow) { ctx.fillStyle = C("--text-primary"); ctx.textAlign = "left"; ctx.font = "14px system-ui, sans-serif";
+    const xe = X(NS.length - 1) + 10, k = NS.length - 1;
+    ctx.fillText(`${S[2][2]}  ${MAXV[k]}`, xe, Y(MAXV[k]) - 2);
+    ctx.fillText(`zigzag  ${ZIG[k]}`, xe, Y(ZIG[k]) + 14);
+    ctx.fillText(`${S[0][2]}  ${FAN[k]}`, xe, Y(FAN[k]) + 5);
+    ctx.fillStyle = C("--text-secondary"); ctx.font = "13px system-ui, sans-serif";
+    ctx.fillText(t("proved ceiling", "plafond démontré"), xe, Y(CEIL[k]) + 4); }
   if (h != null) { ctx.strokeStyle = C("--axis"); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(h), T); ctx.lineTo(X(h), H - B); ctx.stroke();
     S.forEach(([a, col]) => { ctx.beginPath(); ctx.arc(X(h), Y(a[h]), 5, 0, 7); ctx.fillStyle = C(col); ctx.fill();
       ctx.lineWidth = 2; ctx.strokeStyle = C("--surface-1"); ctx.stroke(); }); }
 }
-gcv.addEventListener("mousemove", e => { const r = gcv.getBoundingClientRect(), px = (e.clientX - r.left) * (+gcv.dataset.w / r.width);
+gcv.addEventListener("mousemove", e => { const r = gcv.getBoundingClientRect(), px = e.clientX - r.left;
   const { L, R, W } = gg, i = Math.round((px - L) / (W - L - R) * (NS.length - 1));
   if (i < 0 || i >= NS.length) { hideTip(); drawGrowth(); return; } drawGrowth(i);
-  showTip(e, t(`${NS[i]} corners<br>best chain: <b>${BESTV[i]}</b><br>zigzag: <b>${ZIG[i]}</b><br>fan: <b>${FAN[i]}</b>`,
-               `${NS[i]} coins<br>meilleure chaîne : <b>${BESTV[i]}</b><br>zigzag : <b>${ZIG[i]}</b><br>éventail : <b>${FAN[i]}</b>`)); });
+  const c = nf(Math.floor(CEIL[i] * 10) / 10);
+  showTip(e, t(`${NS[i]} corners<br>best shape: <b>${MAXV[i]}</b><br>zigzag: <b>${ZIG[i]}</b><br>fan: <b>${FAN[i]}</b><br>ceiling: ${c}`,
+               `${NS[i]} coins<br>meilleure forme : <b>${MAXV[i]}</b><br>zigzag : <b>${ZIG[i]}</b><br>éventail : <b>${FAN[i]}</b><br>plafond : ${c}`)); });
 gcv.addEventListener("mouseleave", () => { hideTip(); drawGrowth(); });
+function fillTable() {
+  const rows = [[t("corners", "coins"), NS], [t("fan (fewest)", "éventail (le moins)"), FAN], ["zigzag", ZIG], [t("best shape", "meilleure forme"), MAXV]];
+  document.getElementById("numTable").innerHTML = rows.map(([h, a]) => `<tr><th>${h}</th>${a.map(v => `<td>${v}</td>`).join("")}</tr>`).join("");
+}
 
 /* language switch */
+function drawAll() { drawBuilder(); drawHist(); drawGrowth(); fillTable(); }
 function setLang(l) {
   LANG = l; document.documentElement.lang = l;
   document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l));
   try { localStorage.setItem("lang", l); } catch (e) {}
-  drawBuilder(); drawGrowth();
+  drawAll();
 }
 document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+let rt = null; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { drawHist(); drawGrowth(); }, 120); });
 let start = "en";
 try { start = localStorage.getItem("lang") || ((navigator.language || "").toLowerCase().startsWith("fr") ? "fr" : "en"); } catch (e) {}
 const q = new URLSearchParams(location.search).get("lang"); if (q === "fr" || q === "en") start = q;

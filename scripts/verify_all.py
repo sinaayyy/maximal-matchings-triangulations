@@ -1,0 +1,139 @@
+"""Run every computer verification used in the paper
+"Maximal matchings in triangulations of convex polygons: the minimum and the growth rate" (main.tex).
+
+  python verify_all.py            all steps (about 13 minutes on a laptop, < 1 GB of memory, <= 3 processes)
+  python verify_all.py --verbose  also print the full output of every step
+
+Each step runs one self-contained script of this folder in a subprocess (python -B, so nothing is written next to
+the scripts), checks its exit code and the OK lines it must print, and reports one line with its runtime and the
+statements of main.tex it supports.  All arithmetic in the scripts is exact (Python integers, fractions.Fraction,
+exact arithmetic in Q(rho) = Q[x]/(P_rho) with rigorous rational enclosures of rho, or numpy int64 with an asserted
+bound; step C2 also uses a float filter with outward rounding and an explicit margin, and decides the inconclusive
+cases exactly).  The script ends with "ALL OK" when every step passed.  The certificate of Theorem 10.3 is stored
+compressed (growth/cert_crit_crit635.json.gz) and read through gzip by the checkers.
+
+Requirements: Python >= 3.8 and numpy.  Some scripts contain further sections marked "exploratory",
+"informational" or "not used"; they are run but are not used in the paper.  The scripts were written together with
+earlier research notes, and the lemma numbers in their own docstrings and output refer to those notes; the
+statements of main.tex that each step supports are given in the step descriptions below (and in Appendix A of
+main.tex).
+
+Steps marked [proof] are part of a proof; steps marked [cross-check] re-verify by brute force statements that are
+proved by hand in the paper, or re-verify other steps.  Steps C1 and C2 are independent checks written during a
+referee audit, from the text of the paper, separately from the other scripts (C2 imports none of them).
+"""
+import os
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+MIN = os.path.join(HERE, 'minimum')
+GRO = os.path.join(HERE, 'growth')
+
+# (name, folder, argv, required substrings of the output, statements supported)
+STEPS = [
+    ('A1', MIN, ['verify_fan_min.py', '--full'],
+     ['OK  C: p_k recurrence', 'OK  D: for 3 <= n <= 16 the minimum of mm over all triangulations is f_n and the fans '
+      'are the only minimizers', 'ALL OK'],
+     '[proof] Prop. 9.1 (base case n <= 16, section D; 9-state gluing = brute force for n <= 9, section A); '
+     '[cross-check] Prop. 2.3 (fan formula)'),
+    ('A2', MIN, ['padovan_bases.py'],
+     ['OK  Padovan inequalities', 'ALL OK'],
+     '[proof] the 30 base values of Lemma 2.5(f); [cross-check] Lemma 2.5 (a)-(g) on large ranges'),
+    ('A3', MIN, ['verify_superadditivity_v3.py'],
+     ["OK  B': mm(Q) + e_t(Q) >= p_{m+2} + p_{m-1}", 'OK  A:', 'OK  B:', 'OK  C:', 'OK  D:', 'ALL OK'],
+     "[proof] Lemma 4.5 for m <= 4 (section B'); [cross-check] Lemmas 4.2-4.6, Thm. 4.7, Thm. 4.8 (n <= 10)"),
+    ('A4', MIN, ['verify_fan_v4.py'],
+     ['OK  A:', 'OK  B: g_j(u) = p * x_L^T Gamma_Q x_R', 'ALL OK'],
+     '[cross-check] Lemma 3.1 (decomposition) and Lemma 5.3 (gain matrices, gain formula), n <= 10'),
+    ('A5', MIN, ['verify_mq_direct.py'],
+     ['OK  Theta_Q from the 9-state vector = direct enumeration', 'ALL OK'],
+     '[proof] Lemma 5.5(2) (mu_m, m <= 9; Theta_Q from its definition = Theta_Q from the 9-state vector, 6917 pockets)'),
+    ('A6', MIN, ['verify_fan_v6.py'],
+     ['OK  A: Padovan recurrence; p_x p_y >= p_{x+y-2}; p_x p_y >= 2 p_{x+y-4}', 'OK  B: Lemma 2', 'ALL OK'],
+     '[proof] Gamma_A (Sec. 6.2, section B); [cross-check] Lemma 2.5(e), Lemma 6.3, Lemma 6.5 (21279 contexts)'),
+    ('A7', MIN, ['verify_p3_v7a.py'],
+     ['OK  A:', 'OK  B: mu_m = 1,1,4,5,10,15,24,36,55', 'OK  C: Theorem 3 core', 'OK  D: Lemma 6', 'OK  E:',
+      'OK  F:', 'ALL OK'],
+     '[proof] Lemma 2.5(f), block minima, Lemma 5.5(2) (A, B); Prop. 6.7 (C); Lemma 6.8 (D); Prop. 6.6 (E); '
+     '[cross-check] Prop. 6.4 (E), Thm. 6.9 for m <= 6, n <= 18 (F)'),
+    ('A8', MIN, ['check_v7b.py', 'cert_v7b_D8_N8_7_5.pkl'],
+     ['OK  0: labelled gluing = brute force', 'cert_v7b_D8_N8_7_5.pkl: D = 8, N0 = 8, lam = 7/5',
+      'cert_v7b_D8_N8_7_5.pkl: mm(T) > f_n for 17 <= n <= 32 (exact)', 'ALL OK'],
+     '[proof] Theorem 8.1 (certificate, Delta(T) <= 8, n >= 17); [cross-check] Lemmas 7.1, 7.2 (step 0)'),
+    ('B1', GRO, ['check_core.py'],
+     ['9 429 ok', 'B(e,x)=Lx'],
+     '[cross-check] Lemma 7.1 (9-state gluing) and Lemma 7.2 (closing vector chi), n <= 9; '
+     'L, R = JLJ and J G(x, y) = G(Jy, Jx) (Sec. 10.2)'),
+    ('B2', GRO, ['check_crit.py', 'cert_crit_crit635.json.gz'],
+     ['[OK] critical certificate (gamma = rho exactly): 760 vertices, all 577600 ordered pairs certified',
+      '[OK] max_q chi.q = 3 rho^-2 exactly'],
+     '[proof] Theorem 10.3 (760-vertex certificate in Q(rho)^9) => Theorem 1.2: mm(T) <= 3 rho^(n-3)'),
+    ('B3', GRO, ['crit_exact.py', 'check', 'cert_crit_crit635.json.gz'],
+     ['[OK] critical certificate: 760 vertices, 577600 pairs'],
+     '[cross-check] Theorem 10.3: second, separately written exact checker (shares core.py and qrho.py)'),
+    ('B4', GRO, ['verify_strip_certificate.py'],
+     ['[OK] L, R, c reproduce brute-force mm', '[OK] A^T w_L = rho w_L exactly', '[OK] T_A(f) in D for all 36'],
+     '[proof] Remark 10.5 (strips: 36-vertex certificate, JSR(L, R) = rho); w_L > 0'),
+    ('B5', GRO, ['data_table.py'],
+     ['OK  maxima by Pareto dynamic programming', 'ALL OK'],
+     '[proof] Table 1 (exact maxima n <= 15, minima, zigzag values); Prop. 10.2 (coefficients), char. poly of A'),
+    ('C1', HERE, ['bf_states.py'],
+     ['OK  text of Lemma 7.1 == core.TRANS == mmcore.GLUE on all 81 basis pairs',
+      'OK  9-state vectors from the definition == gluing of Lemma 7.1, J and chi of Lemma 7.2, '
+      'all 626 rooted triangulations with n <= 9',
+      'OK  closing form of Lemma 7.2 == brute-force mm on all 2054 splits', 'ALL OK'],
+     '[cross-check, independent] Lemmas 7.1, 7.2: 9-state vectors from the definition (brute force) vs gluing, J, '
+     'chi, and closing form vs brute-force mm, n <= 9'),
+    ('C2', HERE, ['indep_crit.py'],
+     ['OK  P(0) = 1, P(1) = -2', 'OK  own eigenvectors', 'OK  (i) all 760 vectors are >= 0',
+      'OK  <chi, q> <= 3 rho^-2 for all q',
+      'OK  (ii) independent check: all 577600 ordered pairs certified', 'ALL OK'],
+     '[cross-check, independent] Theorem 10.3: third checker, own Q(rho) arithmetic, own gluing table and '
+     'eigenvectors, imports no other script'),
+]
+
+
+def run_step(step, verbose):
+    name, cwd, argv, required, supports = step
+    cmd = [sys.executable, '-B'] + argv
+    env = dict(os.environ)
+    env.update(PYTHONIOENCODING='utf-8', PYTHONDONTWRITEBYTECODE='1', NW='3', OPENBLAS_NUM_THREADS='1',
+               OMP_NUM_THREADS='1', MKL_NUM_THREADS='1')
+    t0 = time.time()
+    proc = subprocess.run(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                          text=True, encoding='utf-8', errors='replace')
+    dt = time.time() - t0
+    out = proc.stdout
+    if verbose:
+        print(out.rstrip())
+    missing = [r for r in required if r not in out]
+    where = os.path.basename(cwd) + '/' + ' '.join(argv)
+    if proc.returncode != 0 or missing:
+        print(f'FAIL  {name}: {where}  (exit code {proc.returncode}, {dt:.1f}s)')
+        for r in missing:
+            print(f'      missing output line: {r!r}')
+        tail = '\n'.join(out.rstrip().splitlines()[-25:])
+        print('      last lines of output:\n' + '\n'.join('      | ' + s for s in tail.splitlines()))
+        return False
+    print(f'OK  {name}: {where}  [{dt:.1f}s]\n      {supports}', flush=True)
+    return True
+
+
+def main():
+    verbose = '--verbose' in sys.argv
+    t0 = time.time()
+    print(f'verify_all.py: python {sys.version.split()[0]}', flush=True)
+    for step in STEPS:
+        if not os.path.exists(os.path.join(step[1], step[2][0])):
+            print(f'FAIL  {step[0]}: script not found: {step[2][0]}')
+            sys.exit(1)
+        if not run_step(step, verbose):
+            print(f'FAILED  total runtime {time.time() - t0:.1f}s')
+            sys.exit(1)
+    print(f'ALL OK  total runtime {time.time() - t0:.1f}s')
+
+
+if __name__ == '__main__':
+    main()
