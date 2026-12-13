@@ -1,5 +1,5 @@
 """Run every computer verification used in the paper
-"Maximal matchings in triangulations of convex polygons: the minimum and the growth rate" (main.tex).
+"The fewest and the most maximal matchings in a triangulated polygon" (main.tex).
 
   python verify_all.py            all steps (about 20 minutes on a laptop, < 1 GB of memory, <= 2 worker processes)
   python verify_all.py --verbose  also print the full output of every step
@@ -47,10 +47,10 @@ STEPS = [
      'n <= 9, section A); [cross-check] Prop. 2.3 (fan formula)'),
     ('A2', MIN, ['padovan_bases.py'],
      ['OK  Padovan inequalities', 'ALL OK'],
-     '[proof] the 30 base values of Lemma A.2(f); [cross-check] Lemma A.2 (a)-(g) on large ranges'),
+     '[proof] the 30 base values of Lemma A.2(e); [cross-check] Lemma A.2 (a)-(f) on large ranges'),
     ('A3', MIN, ['verify_superadditivity_v3.py'],
      ["OK  B': mm(Q) + e_t(Q) >= p_{m+2} + p_{m-1}", 'OK  A:', 'OK  B:', 'OK  C:', 'OK  D:', 'ALL OK'],
-     "[proof] Lemma 3.6 for m <= 4 (section B'); [cross-check] Lemmas 2.5, 3.4-3.7, Thm. 3.8, Thm. 3.9 (n <= 10)"),
+     "[cross-check] Lemma 3.5 for m <= 4 (section B'), Lemmas 2.5, 3.3-3.6, Thm. 3.7, Thm. 3.8 (n <= 10)"),
     ('A4', MIN, ['verify_fan_v4.py'],
      ['OK  A:', 'OK  B: g_j(u) = p * x_L^T Gamma_Q x_R', 'ALL OK'],
      '[cross-check] Lemma 3.1 (decomposition) and Lemma 4.2 (gain matrices, gain formula), n <= 10'),
@@ -59,12 +59,12 @@ STEPS = [
      '[proof] Lemma 4.4(2) (mu_m, m <= 9; Theta_Q from its definition = Theta_Q from the 9-state vector, 6917 pockets)'),
     ('A6', MIN, ['verify_fan_v6.py'],
      ['OK  A: Padovan recurrence; p_x p_y >= p_{x+y-2}; p_x p_y >= 2 p_{x+y-4}', 'OK  B: Lemma 2', 'ALL OK'],
-     '[proof] Gamma_A (App. A.3, section B); [cross-check] Lemma A.2(e), Lemma A.6, Lemma A.7 (21279 contexts)'),
+     '[proof] Gamma_A (App. A.3, section B); [cross-check] Lemma A.2(d), Lemma A.5, Lemma A.6 (21279 contexts)'),
     ('A7', MIN, ['verify_p3_v7a.py'],
      ['OK  A:', 'OK  B: mu_m = 1,1,4,5,10,15,24,36,55', 'OK  C: Theorem 3 core', 'OK  D: Lemma 6', 'OK  E:',
       'OK  F:', 'ALL OK'],
-     '[proof] Lemma A.2(f), block minima, Lemma 4.4(2) (A, B); Prop. A.9 (C); Lemma A.10 (D); Prop. A.8 (E); '
-     '[cross-check] Prop. 4.7 (E), Thm. 4.6 for m <= 6, n <= 18 (F)'),
+     '[proof] Lemma A.2(e), block minima, Lemma 4.4(2) (A, B); Prop. A.8 (C, and E for m = 1); Lemma A.9 (D); Prop. A.7 (E); '
+     '[cross-check] Thm. 4.6 for m <= 6, n <= 18 (F)'),
     ('A8', MIN, ['check_v7b.py', 'cert_v7b_D8_N8_7_5.pkl'],
      ['OK  0: labelled gluing = brute force', 'cert_v7b_D8_N8_7_5.pkl: D = 8, N0 = 8, lam = 7/5',
       'cert_v7b_D8_N8_7_5.pkl: mm(T) > f_n for 17 <= n <= 32 (exact)', 'ALL OK'],
