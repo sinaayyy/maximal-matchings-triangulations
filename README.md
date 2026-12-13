@@ -7,7 +7,8 @@ can you do it?** The fan always has the fewest. The best shapes gain a factor of
 and never more.
 
 **[See the interactive explanation](https://sinaayyy.github.io/maximal-matchings-triangulations/)**
-&nbsp;·&nbsp; [Read the paper (PDF)](paper/main.pdf)
+&nbsp;·&nbsp; [Read the paper (PDF)](paper/main.pdf): *The fewest and the most maximal matchings in a triangulated
+polygon*
 
 ## The question
 
@@ -49,9 +50,11 @@ much. The fan grows much more slowly.*
   Zubac, 2016).
 * **New**: that the fan is always the minimum, and that no shape, of any kind, grows faster than the zigzag.
 * **How**: parts of the proofs are done by hand, the other parts are checked by computer in exact arithmetic. One
-  script reruns all the checks in about 17 minutes.
+  script reruns all the checks in about 20 minutes (it needs Python 3 with numpy).
 
 The exact best shapes are not known in general: the zigzag is close to the best, but not the best (see the table).
+A zigzag with two extra triangles at each end is the best shape for every number of corners from 11 to 17 (checked
+by an exact computation); that it stays the best for more corners is a conjecture, not a theorem.
 
 <details>
 <summary><b>For mathematicians</b></summary>
@@ -66,29 +69,37 @@ matchings of the fan. For n ≥ 6, equality holds only for the fans.
 
 **Theorem 2 (maximum).** For every triangulation T of a convex n-gon, mm(T) ≤ 3 ρ<sup>n−3</sup>, where
 ρ ≈ 1.6259573554 is the largest real root of x⁸ − x⁶ − 2x⁵ − x⁴ − x³ + x² + 1. Since the zigzag (the square of a
-path) has (c₀ + o(1)) ρⁿ maximal matchings with c₀ > 0 (Došlić and Zubac), the largest value of mm over the
-triangulations of the n-gon is ρ<sup>n + O(1)</sup>. More precisely, mm(T) < 0.5999 ρⁿ for n ≥ 6, and a zigzag with
-both ends capped by a small fork reaches the exact maximum for 11 ≤ n ≤ 17, which gives
-0.5792 ρⁿ ≲ max mm ≤ 0.5999 ρⁿ.
+path) has about 0.55 ρⁿ maximal matchings (Došlić and Zubac), ρ is the exact growth rate of the maximum.
 
-**Method.** For the minimum: an exact decomposition of mm(T) − f<sub>n</sub> at a vertex into an interaction term,
-nonnegative by a cone argument for 3 × 3 transfer matrices, and local surpluses of the pockets cut off by the
-neighbours of the vertex; a vertex of degree at least 9 is handled by induction, triangulations of maximum degree
-at most 8 by a finite certificate showing that they have at least a constant times (7/5)ⁿ maximal matchings; the
-base case is n ≤ 9. For the maximum: rooted triangulations carry a vector of 9 counts, and gluing two of them along
-a triangle is a bilinear map G with nonnegative integer coefficients. A set of 760 vectors in Q(ρ)⁹ has a
-down-closed convex hull that is mapped into itself by G after rescaling by ρ, which gives the bound.
+**Corollary.** Let mm<sub>max</sub>(n) be the largest value of mm over the triangulations of the n-gon. Then
+0.579219 < liminf mm<sub>max</sub>(n)/ρⁿ ≤ limsup mm<sub>max</sub>(n)/ρⁿ < 0.599852. The lower bound comes from a zigzag
+with two ears added at each end (the doubly capped zigzag); the upper bound holds for every n ≥ 6.
+
+**Conjecture** (not a theorem). The doubly capped zigzag has the most maximal matchings for every n ≥ 11; this is
+checked by exact computation for 11 ≤ n ≤ 17.
+
+**Method.** For the minimum: fix a vertex v and compare T with the fan whose apex is v. The difference
+mm(T) − f<sub>n</sub> splits into an interaction term between the parts of the polygon cut off by the neighbours
+of v (the pockets), proved nonnegative by hand with 3 × 3 matrices that follow the state of one vertex, and one
+surplus per pocket. A vertex of degree at least 9 is handled by induction; triangulations in which every vertex has
+degree at most 8 by a finite certificate showing that they have at least a constant times (7/5)ⁿ maximal matchings;
+the base case is n ≤ 9. For the maximum: a triangulation with a marked side carries 9 counts, and gluing two of them
+on a triangle is a fixed rule G. A set of 760 vectors in Q(ρ)⁹ is such that, after division by ρ per vertex, G never
+leads out of the vectors lying below a weighted average of them; this gives the bound.
 
 The closed form of f<sub>n</sub> and the zigzag counts are due to Došlić and Zubac, *Ars Math. Contemp.* 11 (2016),
 Prop. 7.1 and Prop. 5.1. New here: the minimum with its uniqueness, and the growth rate of the maximum over all
-triangulations (for strips alone, ρ is the joint spectral radius of two 9 × 9 transfer matrices).
+triangulations.
 
 **Files.** `paper/` (LaTeX and PDF). `scripts/verify_all.py` runs every computer check of the paper and ends with
-`ALL OK` (Python 3 and numpy; about 17 minutes on a laptop, under 1 GB of memory, at most 2 processes). The checks
-for Theorem 1 are in `scripts/minimum/`, those for Theorem 2 in `scripts/growth/` (with the certificate
-`cert_crit_crit635.json.gz`, read through gzip), and `scripts/bf_states.py` and `scripts/indep_crit.py` are
-independent rechecks, the second one a third exact checker of the 760-vector certificate. Appendix A of the paper
-lists every step and the statements it supports. `docs/` is the interactive page.
+`ALL OK`. It needs Python ≥ 3.8 **and numpy**, which a bare system Python often lacks: use an environment that has
+it (the last full run used Python 3.10.15 with numpy 1.26.4 in a conda environment, about 20 minutes, under 1 GB of
+memory, at most 2 processes). The checks for Theorem 1 are in `scripts/minimum/` (with the certificate
+`cert_v7b_D8_N8_7_5.pkl`), those for Theorem 2 in `scripts/growth/` (with the certificate
+`cert_crit_crit635.json.gz`, read through gzip). Separately written checkers: `scripts/minimum/check_deg8_independent.py`
+(second checker of the degree ≤ 8 certificate, pure Python, not run by `verify_all.py`), `scripts/bf_states.py`
+(the 9-count gluing rule) and `scripts/indep_crit.py` (third checker of the 760-vector certificate). Appendix B of the
+paper lists every step and the statements it supports. `docs/` is the interactive page.
 
 ```
 cd scripts

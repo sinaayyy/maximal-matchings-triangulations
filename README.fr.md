@@ -7,7 +7,8 @@ paire ne puisse plus être ajoutée. De combien de façons ?** L'éventail en a 
 formes gagnent un facteur d'environ 1,626 à chaque nouveau coin, et jamais plus.
 
 **[Voir l'explication interactive](https://sinaayyy.github.io/maximal-matchings-triangulations/?lang=fr)**
-&nbsp;·&nbsp; [Lire l'article (PDF, en anglais)](paper/main.pdf)
+&nbsp;·&nbsp; [Lire l'article (PDF, en anglais)](paper/main.pdf) : *The fewest and the most maximal matchings in a
+triangulated polygon*
 
 ## La question
 
@@ -51,10 +52,11 @@ abaisser le plafond. L'éventail grandit bien plus lentement.*
 * **Nouveau** : l'éventail est toujours le minimum, et aucun découpage, quel qu'il soit, ne grandit plus vite que
   le zigzag.
 * **Comment** : une partie des preuves est faite à la main, l'autre est vérifiée par ordinateur en arithmétique
-  exacte. Un seul script relance toutes les vérifications, en 17 minutes environ.
+  exacte. Un seul script relance toutes les vérifications, en 20 minutes environ (il demande Python 3 avec numpy).
 
 Les meilleures formes exactes ne sont pas connues en général : le zigzag est proche du meilleur, sans l'être
-(voir le tableau).
+(voir le tableau). Un zigzag avec deux triangles ajoutés à chaque bout est la meilleure forme pour tout nombre de
+coins de 11 à 17 (vérifié par un calcul exact) ; qu'il le reste au-delà est une conjecture, pas un théorème.
 
 <details>
 <summary><b>Pour les mathématiciens</b></summary>
@@ -69,31 +71,40 @@ couplages maximaux de l'éventail. Pour n ≥ 6, il y a égalité seulement pour
 
 **Théorème 2 (maximum).** Pour toute triangulation T d'un n-gone convexe, mm(T) ≤ 3 ρ<sup>n−3</sup>, où
 ρ ≈ 1,6259573554 est la plus grande racine réelle de x⁸ − x⁶ − 2x⁵ − x⁴ − x³ + x² + 1. Comme le zigzag (le carré
-d'un chemin) a (c₀ + o(1)) ρⁿ couplages maximaux avec c₀ > 0 (Došlić et Zubac), la plus grande valeur de mm sur
-les triangulations du n-gone est ρ<sup>n + O(1)</sup>. Plus précisément, mm(T) < 0,5999 ρⁿ pour n ≥ 6, et un zigzag
-coiffé aux deux bouts par une petite fourche atteint le maximum exact pour 11 ≤ n ≤ 17, ce qui donne
-0,5792 ρⁿ ≲ max mm ≤ 0,5999 ρⁿ.
+d'un chemin) a environ 0,55 ρⁿ couplages maximaux (Došlić et Zubac), ρ est le taux de croissance exact du maximum.
 
-**Méthode.** Pour le minimum : une décomposition exacte de mm(T) − f<sub>n</sub> en un sommet, en un terme
-d'interaction, positif par un argument de cône pour des matrices de transfert 3 × 3, et des surplus locaux des
-poches découpées par les voisins du sommet ; un sommet de degré au moins 9 se traite par récurrence, les
-triangulations de degré maximal au plus 8 par un certificat fini qui montre qu'elles ont au moins une constante fois
-(7/5)ⁿ couplages maximaux ; le cas de base est n ≤ 9. Pour le maximum : une triangulation enracinée porte un
-vecteur de 9 comptes, et recoller deux triangulations le long d'un triangle est une application bilinéaire G à
-coefficients entiers positifs. Un ensemble de 760 vecteurs de Q(ρ)⁹ a une enveloppe convexe fermée vers le bas
-qui est envoyée dans elle-même par G après division par ρ, ce qui donne la borne.
+**Corollaire.** Soit mm<sub>max</sub>(n) la plus grande valeur de mm sur les triangulations du n-gone. Alors
+0,579219 < liminf mm<sub>max</sub>(n)/ρⁿ ≤ limsup mm<sub>max</sub>(n)/ρⁿ < 0,599852. La borne inférieure vient d'un
+zigzag auquel on ajoute deux oreilles à chaque bout (le zigzag doublement coiffé) ; la borne supérieure vaut pour tout
+n ≥ 6.
+
+**Conjecture** (pas un théorème). Le zigzag doublement coiffé a le plus de couplages maximaux pour tout n ≥ 11 ; c'est
+vérifié par un calcul exact pour 11 ≤ n ≤ 17.
+
+**Méthode.** Pour le minimum : on fixe un sommet v et on compare T à l'éventail de sommet v. La différence
+mm(T) − f<sub>n</sub> se coupe en un terme d'interaction entre les parties du polygone séparées par les voisins de v
+(les poches), positif, démontré à la main avec des matrices 3 × 3 qui suivent l'état d'un sommet, et un surplus par
+poche. Un sommet de degré au moins 9 se traite par récurrence ; les triangulations dont tous les sommets sont de
+degré au plus 8, par un certificat fini qui montre qu'elles ont au moins une constante fois (7/5)ⁿ couplages
+maximaux ; le cas de base est n ≤ 9. Pour le maximum : une triangulation avec un côté marqué porte 9 comptes, et
+recoller deux triangulations sur un triangle est une règle fixe G. Un ensemble de 760 vecteurs de Q(ρ)⁹ est tel que,
+après division par ρ par sommet, G ne fait jamais sortir des vecteurs situés sous une moyenne pondérée de ces 760
+vecteurs ; cela donne la borne.
 
 La forme close de f<sub>n</sub> et les comptes du zigzag sont dus à Došlić et Zubac, *Ars Math. Contemp.* 11 (2016),
 Prop. 7.1 et Prop. 5.1. Nouveau ici : le minimum avec son unicité, et le taux de croissance du maximum sur toutes
-les triangulations (pour les seules bandes, ρ est le rayon spectral joint de deux matrices de transfert 9 × 9).
+les triangulations.
 
 **Fichiers.** `paper/` (LaTeX et PDF). `scripts/verify_all.py` lance toutes les vérifications par ordinateur de
-l'article et se termine par `ALL OK` (Python 3 et numpy ; environ 17 minutes sur un portable, moins de 1 Go de
-mémoire, au plus 2 processus). Les vérifications du théorème 1 sont dans `scripts/minimum/`, celles du théorème 2
-dans `scripts/growth/` (avec le certificat `cert_crit_crit635.json.gz`, lu via gzip), et `scripts/bf_states.py`
-et `scripts/indep_crit.py` sont des contre-vérifications indépendantes, la seconde étant un troisième vérificateur
-exact du certificat à 760 vecteurs. L'annexe A de l'article liste chaque étape et les énoncés qu'elle couvre.
-`docs/` contient la page interactive.
+l'article et se termine par `ALL OK`. Il demande Python ≥ 3.8 **et numpy**, souvent absent d'un Python système :
+utiliser un environnement qui l'a (la dernière exécution complète a utilisé Python 3.10.15 et numpy 1.26.4 dans un
+environnement conda, environ 20 minutes, moins de 1 Go de mémoire, au plus 2 processus). Les vérifications du
+théorème 1 sont dans `scripts/minimum/` (avec le certificat `cert_v7b_D8_N8_7_5.pkl`), celles du théorème 2 dans
+`scripts/growth/` (avec le certificat `cert_crit_crit635.json.gz`, lu via gzip). Vérificateurs écrits séparément :
+`scripts/minimum/check_deg8_independent.py` (second vérificateur du certificat de degré ≤ 8, Python pur, non lancé
+par `verify_all.py`), `scripts/bf_states.py` (la règle de recollement à 9 comptes) et `scripts/indep_crit.py`
+(troisième vérificateur du certificat à 760 vecteurs). L'annexe B de l'article liste chaque étape et les énoncés
+qu'elle couvre. `docs/` contient la page interactive.
 
 ```
 cd scripts

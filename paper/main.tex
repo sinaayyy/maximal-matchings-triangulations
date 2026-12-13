@@ -13,6 +13,8 @@
 \providecommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
 \emergencystretch=2em
 
+\newtheorem{mainthm}{Theorem}
+\newtheorem{maincor}[mainthm]{Corollary}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -20,8 +22,7 @@
 \newtheorem{conjecture}[theorem]{Conjecture}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
-\theoremstyle{remark}
-\newtheorem{remark}[theorem]{Remark}
+\newtheorem{question}[theorem]{Question}
 
 \DeclareMathOperator{\mm}{mm}
 \newcommand{\K}{\mathcal{K}}
@@ -47,33 +48,28 @@
 \newcommand{\Id}{\mathrm{Id}}
 \newcommand{\bA}{\mathbf{A}}
 \newcommand{\Prho}{P_{\rho}}
-\newcommand{\comp}[1]{\textup{[\texttt{#1}]}}
+\newcommand{\cp}{\textup{(computer check, Appendix~\ref{app:ver})}}
 
-\title[Maximal matchings in triangulations of convex polygons]{Maximal matchings in triangulations\\ of convex polygons:
-the minimum and the growth rate}
+\title[The fewest and the most maximal matchings]{The fewest and the most maximal matchings\\ in a triangulated
+polygon}
 \author{Yanis Bardes}
-\date{\today}
+\date{December 13, 2026}
 \subjclass[2020]{Primary 05C70; Secondary 05C30, 05A16, 05C10.}
 \keywords{Maximal matchings, triangulations of polygons, maximal outerplanar graphs, extremal graph theory,
-transfer matrices, computer-assisted proof, Padovan numbers.}
+computer-assisted proof, Padovan numbers.}
 
 \begin{document}
 
 \begin{abstract}
-Let $\mm(T)$ denote the number of maximal matchings of a graph $T$. We study $\mm$ on the triangulations of a convex
-$n$-gon, that is, on maximal outerplanar graphs. First, the fan has the fewest maximal matchings: $\mm(T) \ge f_n
-= \sum_{i=1}^{n-1} p_{i-1}p_{n-1-i} + [n \text{ odd}]$, where $p_k$ are the Padovan numbers, and for $n \ge 6$
-equality holds only for the fans. Second, $\mm(T) \le 3\rho^{\,n-3}$ for every triangulation, and $\mm(T) <
-0.599852\,\rho^n$ for $n \ge 6$, where $\rho \approx 1.6259574$ is the largest real root of $x^8 - x^6 - 2x^5 - x^4 -
-x^3 + x^2 + 1$. A zigzag triangulation with two ears added at each end has $(c_* + o(1))\rho^n$ maximal matchings, with an explicit
-constant $c_* \approx 0.579220$ in $\Q(\rho)$; so the largest number $\mm_{\max}(n)$ of maximal matchings of a
-triangulation of the $n$-gon satisfies $0.579219 < \liminf \mm_{\max}(n)/\rho^n \le \limsup \mm_{\max}(n)/\rho^n <
-0.599852$. Both proofs are computer-assisted, with every finite step isolated and checked in exact arithmetic. The
-lower bound is proved by induction on $n$ from an exhaustive check of the triangulations with $n \le 9$, using an
-exact decomposition of $\mm(T) - f_n$ at a vertex, a cone that is invariant under $3 \times 3$ transfer matrices,
-and a finite certificate for triangulations of maximum degree at most $8$. The upper bound rests on a set of $760$
-vectors in $\Q(\rho)^9$ whose down-closed convex hull is invariant, after rescaling by $\rho$, under the bilinear
-map that glues two triangulations along an edge.
+Cut a convex polygon with $n$ corners into triangles by diagonals that do not cross, and regard the corners and all
+drawn segments as a graph. A maximal matching is a set of segments, no two sharing a corner, to which no further
+segment can be added. We prove that the number of maximal matchings is smallest for the fan, the cutting in which
+all diagonals start from one corner, and that for $n \ge 6$ only the fan attains this minimum. We also prove that
+this number is never more than $3\rho^{\,n-3}$, where $\rho \approx 1.626$ is the largest real root of an explicit
+polynomial of degree $8$; since the zigzag cutting has about $0.55\,\rho^n$ maximal matchings (Do\v{s}li\'c and
+Zubac), $\rho$ is the exact growth rate of the maximum. More precisely, for large $n$ the maximum lies between
+$0.5792\,\rho^n$ and $0.5999\,\rho^n$. Both proofs contain finite computations, all done in exact arithmetic and
+supplied with the data and independent checking programs.
 \end{abstract}
 
 \maketitle
@@ -81,68 +77,86 @@ map that glues two triangulations along an edge.
 \section{Introduction}\label{sec:intro}
 
 \subsection{The question}
-A matching of a graph is \emph{maximal} if no edge can be added to it; equivalently, the vertices it leaves
-uncovered form an independent set. We write $\mm(G)$ for the number of maximal matchings of a graph $G$. Like the
-number of maximal independent sets or of minimal dominating sets, $\mm$ leads to extremal questions: which graphs
-of a given class have the fewest, or the most, maximal matchings? (See Section~\ref{sec:related}.)
+A \emph{matching} of a graph is a set of edges, no two of which share a vertex. It is \emph{maximal} if no further
+edge of the graph can be added to it; equivalently, every edge of the graph has an endpoint that lies on an edge of
+the matching. We write $\mm(G)$ for the number of maximal matchings of a graph $G$.
 
-We consider triangulations of a convex $n$-gon: the graph formed by the $n$ sides of the polygon and $n - 3$
-pairwise non-crossing diagonals. These are exactly the maximal outerplanar graphs on $n \ge 3$ vertices. The
-\emph{fan} $F_n$ is the triangulation in which one vertex, the \emph{apex}, is adjacent to all others. The
-\emph{zigzag} $Z_n$ is the triangulation whose diagonals form a zigzag path; it is the square $P_n^2$ of a path
-(``zigzag'' is our informal name; Do\v{s}li\'c and Zubac~\cite{DoslicZubac2016} call $Z_{k+2}$ the linear polymer
-$R_k$, a strip of $k$ triangles).
+We consider the triangulations of a convex $n$-gon: the graph formed by the $n$ sides of the polygon and by $n - 3$
+diagonals that do not cross. (These graphs are also known as the maximal outerplanar graphs on $n \ge 3$
+vertices.) Which triangulations have the fewest maximal matchings, and which have the most? The \emph{fan} $F_n$
+is the triangulation in which one vertex, the \emph{apex}, is adjacent to all others. The \emph{zigzag} $Z_n$ is
+the triangulation whose diagonals form a zigzag path; equivalently, its vertices can be numbered $w_1, \dots, w_n$
+so that $w_i$ and $w_j$ are adjacent exactly when $1 \le |i - j| \le 2$ (Figure~\ref{fig:intro}). Do\v{s}li\'c and
+Zubac~\cite{DoslicZubac2016} call $Z_{k+2}$ the linear polymer $R_k$, a strip of $k$ triangles.
+
 Let $p_0 = p_1 = p_2 = 1$ and $p_k = p_{k-2} + p_{k-3}$ for $k \ge 3$ (the Padovan numbers
 $1, 1, 1, 2, 2, 3, 4, 5, 7, 9, 12, 16, 21, \dots$); $p_k$ is the number of maximal matchings of the path on $k$
 vertices. We put $p_k = 0$ for $k < 0$.
 
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.25]
+  \foreach \s/\name/\val [count=\c] in {0/{the fan $F_8$}/22, 3.2/{the zigzag $Z_8$}/28, 6.4/{a maximizer}/29} {
+    \begin{scope}[xshift=\s cm]
+      \foreach \i in {0,...,7} { \coordinate (a\i) at ({-90 - 45*\i}:1); }
+      \draw[thick] (a0) -- (a1) -- (a2) -- (a3) -- (a4) -- (a5) -- (a6) -- (a7) -- cycle;
+      \ifnum\c=1 \foreach \j in {2,...,6} { \draw (a0) -- (a\j); } \fi
+      \ifnum\c=2 \draw (a1) -- (a7); \draw (a1) -- (a6); \draw (a2) -- (a6); \draw (a2) -- (a5); \draw (a3) -- (a5); \fi
+      \ifnum\c=3 \draw (a1) -- (a7); \draw (a2) -- (a5); \draw (a2) -- (a6); \draw (a2) -- (a7); \draw (a3) -- (a5); \fi
+      \foreach \i in {0,...,7} { \fill (a\i) circle (0.035); }
+      \node at (0, -1.35) {\small \name: $\val$};
+    \end{scope}
+  }
+\end{tikzpicture}
+\caption{Three triangulations of the convex $8$-gon and their numbers of maximal matchings. The fan has the fewest
+(Theorem~\ref{thm:min}); the zigzag has close to the most, but not the most (Table~\ref{tab:data}).}
+\label{fig:intro}
+\end{figure}
+
 \subsection{Results}
 Our first theorem identifies the minimum.
 
-\begin{theorem}\label{thm:min}
+\begin{mainthm}\label{thm:min}
 For every $n \ge 3$ and every triangulation $T$ of a convex $n$-gon,
 \[
   \mm(T) \ \ge\ f_n := \mm(F_n) = \sum_{i=1}^{n-1} p_{i-1}\,p_{n-1-i} + [\,n \text{ odd}\,].
 \]
 For $n \ge 6$, equality holds if and only if $T$ is a fan. (For $n \le 5$ every triangulation is a fan.)
-\end{theorem}
+\end{mainthm}
 
 The closed form of $\mm(F_n)$ is due to Do\v{s}li\'c and Zubac~\cite[Prop.~7.1]{DoslicZubac2016} (in a different
-indexing; see also Proposition~\ref{prop:fan}). The numbers $f_n$ grow like $C\,n\,\psi^n$, where
-$\psi \approx 1.3247$ is the plastic number ($\psi^3 = \psi + 1$).
+indexing; see also Proposition~\ref{prop:fan}).
 
 Our second theorem gives the growth rate of the maximum. Let
 \[
   \Prho(x) = x^8 - x^6 - 2x^5 - x^4 - x^3 + x^2 + 1
 \]
-and let $\rho = 1.6259573554\ldots$ be its largest real root.
+and let $\rho = 1.6259573554\ldots$ be its largest real root. Let $\mm_{\max}(n)$ be the largest value of $\mm(T)$
+over the triangulations $T$ of a convex $n$-gon.
 
-\begin{theorem}\label{thm:max}
+\begin{mainthm}\label{thm:max}
 For every $n \ge 3$ and every triangulation $T$ of a convex $n$-gon, $\mm(T) \le 3\rho^{\,n-3}$, with equality for
-$n = 3$. Moreover, $\mm(T) \le 7\rho^{\,n-5}$ for $n \ge 4$, with equality for $n = 5$, and $\mm(T) < 0.599852\,
-\rho^n$ for $n \ge 6$.
-\end{theorem}
+$n = 3$. The zigzag satisfies $\mm(Z_n)/\rho^n \to c_0 = 0.5500337886\ldots$ as $n \to \infty$. Consequently
+$\lim_{n\to\infty} \mm_{\max}(n)^{1/n} = \rho$.
+\end{mainthm}
 
-Here $3\rho^{-3} \approx 0.6979$ and $7\rho^{-5} \approx 0.6160$. Do\v{s}li\'c and
-Zubac~\cite[Prop.~5.1]{DoslicZubac2016} showed, for the strip of triangles $R_{n-2} = Z_n$, that $\mm(Z_n) \sim
-c_0\,\rho^n$ with $c_0 \approx 0.5500$ (Proposition~\ref{prop:zigzag} below). The zigzag is not a maximizer: already
-for $n = 6$, the triangulation with an inner triangle has $11$ maximal matchings, against $\mm(Z_6) = 10$. Adding
-two ears at each end of a zigzag gives the \emph{doubly capped zigzag} $Z_n^{**}$ (Section~\ref{sec:zstar},
-Figure~\ref{fig:zstar}), which has more maximal matchings. Together with Theorem~\ref{thm:max} this gives:
+Here $3\rho^{-3} \approx 0.6979$. The asymptotic behaviour of $\mm(Z_n)$ is due to Do\v{s}li\'c and
+Zubac~\cite[Prop.~5.1]{DoslicZubac2016}, who found the generating function of these numbers and the estimate
+$\mm(Z_{k+2}) \sim 1.454145 \cdot 1.625957^k$; we prove it again in Section~\ref{sec:max}, with $c_0$ an explicit
+element of $\Q(\rho)$. The zigzag does not have the most maximal matchings: already for $n = 6$, the triangulation
+with an inner triangle has $11$ maximal matchings, against $\mm(Z_6) = 10$ (Table~\ref{tab:data}). Adding two
+\emph{ears} (triangles with two sides on the boundary of the polygon) at each end of a zigzag gives the \emph{doubly
+capped zigzag} $Z_n^{**}$ (Section~\ref{sec:zstar}, Figure~\ref{fig:zstar}), which has more maximal matchings.
+Together with a sharper form of Theorem~\ref{thm:max} this gives:
 
-\begin{corollary}\label{cor:rate}
-Let $\mm_{\max}(n)$ be the largest value of $\mm(T)$ over the triangulations $T$ of a convex $n$-gon. Then
-\begin{gather*}
-  \lim_{n\to\infty} \frac{\mm(Z_n^{**})}{\rho^n} = c_*, \\
+\begin{maincor}\label{cor:rate}
+The limit $c_* = \lim_{n\to\infty} \mm(Z_n^{**})/\rho^n$ exists, and
+\[
   0.579219 < c_* \le \liminf_{n\to\infty} \frac{\mm_{\max}(n)}{\rho^n} \le \limsup_{n\to\infty}
   \frac{\mm_{\max}(n)}{\rho^n} < 0.599852,
-\end{gather*}
-where $c_* = 0.5792198975\ldots$ is an explicit element of $\Q(\rho)$ (Theorem~\ref{thm:zstar}). In particular
-$\lim_{n\to\infty} \mm_{\max}(n)^{1/n} = \rho$.
-\end{corollary}
-
-Table~\ref{tab:data} gives the exact extreme values for $n \le 15$. The doubly capped zigzag is a maximizer for
-$11 \le n \le 17$ (we also computed $\mm_{\max}(16) = 1385$ and $\mm_{\max}(17) = 2243$), but not for $n = 10$.
+\]
+where $c_* = 0.5792198975\ldots$ is an explicit element of $\Q(\rho)$ (Theorem~\ref{thm:zstar}).
+\end{maincor}
 
 \begin{table}[ht]
 \centering\small
@@ -150,102 +164,87 @@ $11 \le n \le 17$ (we also computed $\mm_{\max}(16) = 1385$ and $\mm_{\max}(17) 
 \toprule
 $n$ & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13 & 14 & 15\\
 \midrule
-fan, $f_n$ (minimum) & 3 & 3 & 7 & 9 & 15 & 22 & 33 & 48 & 71 & 101 & 147 & 208 & 297\\
+minimum, $f_n$ (the fan) & 3 & 3 & 7 & 9 & 15 & 22 & 33 & 48 & 71 & 101 & 147 & 208 & 297\\
 zigzag, $\mm(Z_n)$ & 3 & 3 & 7 & 10 & 16 & 28 & 42 & 73 & 114 & 188 & 307 & 493 & 812\\
-doubly capped zigzag, $\mm(Z_n^{**})$ & & & & & & & & 75 & 123 & 196 & 325 & 519 & 851\\
 maximum, $\mm_{\max}(n)$ & 3 & 3 & 7 & 11 & 16 & 29 & 44 & 76 & 123 & 196 & 325 & 519 & 851\\
 \bottomrule
 \end{tabular}
 \smallskip
-\caption{Extreme values of $\mm$ over the triangulations of a convex $n$-gon (script \texttt{data\_table.py},
-step~B5; the minima for $n \le 9$ are also step~A1, the maxima and $\mm(Z_n^{**})$ also step~B7).}\label{tab:data}
+\caption{The fewest and the most maximal matchings over the triangulations of a convex $n$-gon, and the zigzag.
+All values are exact; Appendix~\ref{app:ver} lists the programs that compute them.}\label{tab:data}
 \end{table}
 
-\subsection{Methods}
-Both proofs use the fact that a triangulation can be cut along a diagonal into two smaller ones, and that the
-maximal matchings of the two parts can be glued if one keeps track of a few \emph{states} of the two ends of the
-diagonal. The difficulty is that these recursions are bilinear, not linear.
+\subsection{How the proofs work}
+Both proofs cut a triangulation into smaller pieces that share one vertex or one side, and record, for each shared
+vertex, one of three \emph{states}: matched; unmatched with all its neighbours matched; or unmatched with an
+unmatched neighbour. With these states, gluing two pieces becomes a fixed rule. The difficulty is that the count
+for the glued graph is a sum of products of counts of the two pieces, so the usual tools for repeated
+multiplication by one matrix do not apply directly.
 
-For Theorem~\ref{thm:min} we fix a vertex $v$ and compare $T$ with the fan of apex $v$. The non-neighbours of $v$
-lie in \emph{pockets}: the triangulated polygons cut off by the edges joining consecutive neighbours of $v$
-(Figure~\ref{fig:pockets}). We write $\mm(T) - f_n$ as the sum of an interaction term, which is always
-nonnegative by a cone argument for $3 \times 3$ transfer matrices (Section~\ref{sec:S}), and of local
-\emph{surpluses} of the pockets. If $v$ has degree at least $9$, every pocket has a positive surplus, provided the
-theorem holds for smaller polygons (Section~\ref{sec:high}). Triangulations of maximum degree at most $8$ have
-exponentially many maximal matchings, at least a constant times $(7/5)^n$, which we prove with a finite invariant set
-(Section~\ref{sec:bdeg}); for $n \ge 10$ this already exceeds $f_n$. The two cases and an exhaustive check of the
-$625$ triangulations with $n \le 9$ give Theorem~\ref{thm:min} (Section~\ref{sec:proofmin}).
+For Theorem~\ref{thm:min} we fix a vertex $v$ and compare $T$ with the fan whose apex is $v$. The triangles at $v$
+leave, between consecutive neighbours of $v$, smaller triangulated polygons that contain the vertices not adjacent
+to $v$; we call them the \emph{pockets} of $v$ (Figure~\ref{fig:pockets}). We write $\mm(T) - f_n$ as the sum of
+two parts: an \emph{interaction term}, which measures how the pockets influence one another, and one number per
+pocket, its \emph{surplus}, which compares what the pocket adds to the fan count with what it removes from it. The
+interaction term is never negative (Section~\ref{sec:S}); this is proved with $3 \times 3$ matrices that
+describe how the three states change along a pocket, by hand except for a finite check of $22$ small pockets. If $v$ has degree at least $9$, every pocket has a positive
+surplus, provided the theorem holds for smaller polygons (Section~\ref{sec:high}). If every vertex has degree at most
+$8$, a finite computation shows that $T$ has at least a constant times $(7/5)^n$ maximal matchings, which exceeds
+$f_n$ for $n \ge 10$ (Section~\ref{sec:bdeg}). With an exhaustive check of the $625$ triangulations with $n \le 9$,
+this proves Theorem~\ref{thm:min}.
 
-For Theorem~\ref{thm:max} we record, for a triangulation rooted at a side, a vector of $9$ counts; gluing two
-rooted triangulations along a triangle is a bilinear map $\cG$ with nonnegative integer coefficients
-(Section~\ref{sec:rooted}). The growth rate is then the largest exponential rate of the iterates of $\cG$. We
-exhibit a finite set of $760$ vectors with entries in $\Q(\rho)$ whose down-closed convex hull is mapped into itself
-by $\cG$ after rescaling by $\rho$ (Section~\ref{sec:growth}). For triangulations whose dual tree is a path
-(\emph{strips}), $\cG$ reduces to two $9 \times 9$ matrices and $\rho$ is their joint spectral radius; the point of
-the theorem is that the branching of the dual tree does not increase the growth rate. Cutting off an ear and
-evaluating the certificate on the pairs of its vectors gives the sharper constant $0.599852$
-(Section~\ref{sec:sharp}), and the doubly capped zigzag, whose vectors are obtained from a single power of a
-$9 \times 9$ matrix, gives the lower bound $c_*$ (Section~\ref{sec:zstar}).
+For Theorem~\ref{thm:max} we mark one side of a triangulation and record $9$ counts, one for each pair of states of
+the two ends of that side (Section~\ref{sec:rooted}). A triangulation with a marked side is obtained by gluing two
+smaller ones on the two other sides of the triangle on that side, and its $9$ counts are given by a fixed rule
+$\cG$ from those of the two parts. We exhibit $760$ vectors with entries in $\Q(\rho)$ and check that, after
+division by $\rho$ for each vertex, the rule $\cG$ never leads out of the set of vectors that lie below a weighted
+average of them (Section~\ref{sec:max}). This bounds $\mm(T)/\rho^n$ for every $T$. For the triangulations whose
+triangles form a single row, such as the zigzag, the $9$ counts are obtained by repeated multiplication by two
+$9 \times 9$ matrices, and they grow at rate at most $\rho$, exactly $\rho$ for the zigzag; the content of Theorem~\ref{thm:max} is that triangulations
+whose triangles branch out do not grow faster. The constants of Corollary~\ref{cor:rate} come from a closer look at
+the same $760$ vectors and from the doubly capped zigzag (Section~\ref{sec:const}).
 
-\subsection{What is computed}
-All finite computations are exact: Python integers and rationals, \texttt{numpy} 64-bit integers with an asserted
-overflow bound, and exact arithmetic in $\Q(\rho) = \Q[x]/(\Prho)$ with rigorous rational enclosures of $\rho$.
-They are collected in the folder \texttt{scripts}, and the script \texttt{verify\_all.py} runs them all (about
-$17$ minutes on a laptop) and ends with \texttt{ALL OK}. In the text, a statement checked by computer is marked
-with the step that checks it, as in \comp{A1}; Appendix~\ref{app:ver} lists the steps. We distinguish \emph{proof
-steps}, which are part of the argument, from \emph{cross-checks}, which re-verify by brute force a statement that
-is proved by hand. Section~\ref{sec:proofmin} and Remark~\ref{rem:computed} summarise exactly which parts of
-Theorem~\ref{thm:min} rely on computation; for Theorem~\ref{thm:max}, the computational steps are the certificate
-of Theorem~\ref{thm:cert} and, for the sharper constants, a finite evaluation over the pairs of its vectors
-(Theorem~\ref{thm:sharp}).
+All finite computations are exact: integer and rational arithmetic, and arithmetic in the field
+$\Q(\rho) = \Q[x]/(\Prho)$ ($\Prho$ is irreducible over $\Q$: it is irreducible modulo $3$) with rational
+enclosures of $\rho$. Each step of a proof that uses a computation says so, and Appendix~\ref{app:ver} lists the
+programs, the data files and what each of them proves; one command reruns all of them. Everything else is proved
+by hand.
 
 \subsection{Related work}\label{sec:related}
 \emph{Counting maximal matchings.} Do\v{s}li\'c and Zubac~\cite{DoslicZubac2016} counted the maximal matchings of
-paths (the Padovan numbers, \cite[Prop.~3.1]{DoslicZubac2016}), of fans \cite[Prop.~7.1]{DoslicZubac2016} and of
-several linear polymers, among them the strip of triangles $R_k$ (in our notation $Z_{k+2} = P_{k+2}^2$, the
-square of a path), whose generating function and growth rate $\rho$ they computed
-\cite[Prop.~5.1]{DoslicZubac2016}. They also asked for the extremal chains among chains of a given type.
-Do\v{s}li\'c and Short~\cite{DoslicShort2021} determined both extremal polyspiro chains and the benzenoid chain
-with the most maximal matchings, and Li, Yin and Shi~\cite{LiYinShi2026} expressed the number of maximal matchings
-of polygon rings by transfer matrices. For trees, G\'orska and Skupie\'n~\cite{GorskaSkupien2007} studied the trees
-with the largest number of maximal matchings and bounded the growth rate of this number; Rosenfeld~\cite{Rosenfeld2021} determined
-the exact growth rate, $\bigl(\tfrac{11 + \sqrt{85}}{2}\bigr)^{1/7} \approx 1.3917$, the constant found earlier by
-Heuberger and Wagner~\cite{HeubergerWagner2011} for maximum matchings (which gives the lower bound, as maximum
-matchings are maximal). The minimum number of maximal matchings of a tree on $n$ vertices, $\lceil n/2 \rceil$, was
-determined by Cambie, McCoy, Sharma, Wagner and Yap~\cite[Sec.~5 of the arXiv version]{CambieEtAl2025}, and also by
-Shi, Li and Deng~\cite{ShiLiDeng2025}. Drmota, Ramos, Requil\'e and Ru\'e~\cite{DrmotaEtAl2020} enumerated maximal
-matchings over trees, cacti and series-parallel graphs, and mention outerplanar graphs as a class to which their
-methods could be extended \cite[Sec.~6]{DrmotaEtAl2020}. We did not find earlier extremal results on $\mm$ for
-maximal outerplanar graphs.
+paths (the Padovan numbers), of fans and of several chains of small graphs, among them the strip of triangles
+$R_k = Z_{k+2}$, whose generating function and growth rate $\rho$ they computed. For trees, G\'orska and
+Skupie\'n~\cite{GorskaSkupien2007} studied the trees with the most maximal matchings, and
+Rosenfeld~\cite{Rosenfeld2021} determined the exact growth rate of this maximum,
+$\bigl(\tfrac{11 + \sqrt{85}}{2}\bigr)^{1/7} \approx 1.3917$. The minimum over the trees on $n$ vertices,
+$\lceil n/2 \rceil$, was found by Cambie, McCoy, Sharma, Wagner and Yap~\cite[Sec.~5 of the arXiv
+version]{CambieEtAl2025} and by Shi, Li and Deng~\cite{ShiLiDeng2025}. We did not find earlier results on the
+fewest or the most maximal matchings of triangulated polygons.
 
-\emph{Other indices of maximal outerplanar graphs.} For the total number of matchings (the Hosoya index), Xu and
-Wei~\cite{XuWei2026} proved that among maximal outerplanar graphs on $n \ge 9$ vertices the square of the path is
-the unique maximizer and the fan the unique minimizer. For the number of independent sets (the Merrifield--Simmons
-index) the roles are exchanged: $P_n^2$ is the unique minimizer and the fan is a maximizer, the unique one for
-$n \ge 7$ (Alameddine~\cite{Alameddine1998}, refined and corrected in Estes, Staton and
-Wei~\cite{EstesStatonWei2013}: for $n = 6$ the triangulation with an inner triangle also has $14$ independent sets,
-as many as the fan). For maximal matchings
-the fan is again the minimizer (Theorem~\ref{thm:min}), but $P_n^2$ is not a maximizer, although it has the extremal
-growth rate (Corollary~\ref{cor:rate}). Wagner and Gutman~\cite{WagnerGutman2010} survey extremal results for these
-two indices.
+\emph{Other counts on triangulated polygons.} For the number of all matchings, Xu and Wei~\cite{XuWei2026} proved
+that among the triangulations of the $n$-gon, $n \ge 9$, the zigzag is the unique one with the most and the fan the
+unique one with the fewest. For the number of independent sets (sets of vertices, no two adjacent) the roles are
+exchanged: the zigzag is the only one with the fewest, and the fan has the most, uniquely for $n \ge 7$
+(Alameddine~\cite{Alameddine1998}, refined and corrected by Estes, Staton and Wei~\cite{EstesStatonWei2013}). For
+maximal matchings the fan again has the fewest (Theorem~\ref{thm:min}), but the zigzag does not have the most,
+although it has the largest growth rate (Theorem~\ref{thm:max}).
 
-\emph{Methods.} The analogous questions for maximal independent sets go back to Moon and Moser~\cite{MoonMoser1965}
-and, for trees, to Wilf~\cite{Wilf1986}. Rote~\cite{Rote2019} computed the growth rate of the maximum number of
-minimal dominating sets of trees through a bilinear recursion, and Rosenfeld~\cite{Rosenfeld2021} turned this into a
-general method with finite certificates checked by computer; our proof of Theorem~\ref{thm:max} is a certificate
-of this kind, adapted to an exact critical scale $\rho$ (Remark~\ref{rem:critical}). For linear recursions, finite
-invariant sets are the invariant polytope method of Guglielmi and Protasov~\cite{GuglielmiProtasov2013} for the joint
-spectral radius.
+\emph{Method.} Rote~\cite{Rote2019} computed the growth rate of the maximum number of minimal dominating sets of
+trees, where gluing also combines counts through products, and Rosenfeld~\cite{Rosenfeld2021} turned this into a
+general method with finite certificates checked by computer. Our proof of Theorem~\ref{thm:max} is a certificate of
+this kind; it works exactly at the rate $\rho$, with vectors in $\Q(\rho)$, and not at a rational number above
+$\rho$.
 
 \subsection*{Organisation}
-Sections~\ref{sec:prelim}--\ref{sec:proofmin} prove Theorem~\ref{thm:min}; Section~\ref{sec:rooted}, which
-introduces rooted triangulations and their $9$-state vectors, is used for both theorems. Section~\ref{sec:growth}
-proves Theorem~\ref{thm:max} and Corollary~\ref{cor:rate}. Section~\ref{sec:open} lists open questions, and
-Appendix~\ref{app:ver} describes the computations.
+Section~\ref{sec:prelim} sets up the counting by states. Sections~\ref{sec:S}--\ref{sec:bdeg} prove
+Theorem~\ref{thm:min}, Section~\ref{sec:max} proves Theorem~\ref{thm:max}, and Section~\ref{sec:const} proves
+Corollary~\ref{cor:rate}. Section~\ref{sec:open} states two open questions. Appendix~\ref{app:A} contains
+inequalities on Padovan numbers and the finite case analysis of Section~\ref{sec:high}, and Appendix~\ref{app:ver}
+describes the computer verifications.
 
-\section{Preliminaries}\label{sec:prelim}
+\section{Counting by the state of a vertex}\label{sec:prelim}
 
-\subsection{Counting facts}
+\subsection{Three counting facts}
 For a graph $H$ and non-adjacent vertices $a, b$, $H + ab$ denotes $H$ with the edge $ab$ added, and $H - X$ the
 graph with the vertices of $X$ deleted. A matching $N$ \emph{covers} a vertex if the vertex lies on an edge of $N$,
 and covers an edge if it covers one of its endpoints; $N$ is maximal if and only if it covers every edge.
@@ -272,8 +271,8 @@ For every graph $G$ and vertex $v$,
 \[
   \mm(G) = \sum_{u \in N(v)} \mm(G - v - u) + U_v(G),
 \]
-where $U_v(G)$ is the number of maximal matchings of $G$ leaving $v$ uncovered, i.e.\ the number of maximal
-matchings of $G - v$ covering every neighbour of $v$.
+where $N(v)$ is the set of neighbours of $v$ and $U_v(G)$ is the number of maximal matchings of $G$ leaving $v$
+uncovered, i.e.\ the number of maximal matchings of $G - v$ covering every neighbour of $v$.
 \end{lemma}
 \begin{proof}
 Classify the maximal matchings by the partner of $v$. If $v$ is matched to $u$, the rest is a maximal matching of
@@ -284,7 +283,7 @@ covered.
 In a path on $k \ge 3$ vertices, the first vertex is either matched to the second one, or uncovered, and then the
 second is matched to the third. This gives $\mm(P_k) = p_k$ with the Padovan recurrence of
 Section~\ref{sec:intro}. With $p_k = 0$ for $k < 0$, the recurrence $p_{k+3} = p_{k+1} + p_k$ holds for all
-$k \ge -1$.
+$k \ge -1$. Inequalities between Padovan numbers are collected in Appendix~\ref{app:pad}.
 
 \begin{proposition}[the fan; {\cite[Prop.~7.1]{DoslicZubac2016}}]\label{prop:fan}
 Let $\pi = z_1 z_2 \cdots z_{n-1}$ be a path and $F_n$ the graph obtained by joining a new vertex $v$ to all
@@ -298,106 +297,208 @@ In particular $f_{m+2} = \Sigma_{m+1} + [m \text{ odd}]$, where $\Sigma_m := \su
 \begin{proof}
 $\pi - z_r$ is the disjoint union of paths on $r - 1$ and $n - 1 - r$ vertices. Apply Lemma~\ref{lem:apex} at $v$:
 a maximal matching avoiding $v$ is a perfect matching of $\pi$, and there is one if and only if $n - 1$ is even.
-\comp{A1} checks the formula against a transfer computation for $n \le 80$ and brute force for $n \le 11$.
 \end{proof}
 
-\subsection{Padovan inequalities}
-Many inequalities below are reduced to finitely many cases by the following principle.
+\subsection{Three states of a vertex}\label{sec:states}
+For a graph $G$ and a vertex $c$ of $G$, let $x(G, c) = (x_\sM, x_\sU, x_\sF) \in \mathbb{Z}_{\ge0}^3$ count the
+matchings $N$ of $G$ that cover every edge of $G$ not incident to $c$, according to the \emph{state} of $c$:
+\begin{itemize}
+\item $\sM$ (matched) if $N$ covers $c$;
+\item $\sU$ (unmatched, satisfied) if $c$ is uncovered and all its neighbours are covered;
+\item $\sF$ (unmatched, frustrated) if $c$ is uncovered and has an uncovered neighbour.
+\end{itemize}
+Then $x_\sM + x_\sU = \mm(G)$, $x_\sU + x_\sF = \mm(G - c)$, and $x_\sU$ is the number of maximal matchings of $G$
+leaving $c$ uncovered. For example, for the path $c\,y$ on two vertices, $x = (1, 0, 1)$: the edge $cy$, or the
+empty matching, in which $c$ has the uncovered neighbour $y$. Let $e_\sM = (1,0,0)$, $e_\sU = (0,1,0)$,
+$e_\sF = (0,0,1)$.
 
-\begin{lemma}[base points]\label{lem:base}
-\textup{(a)} Let $M$ be an integer and $h$ a real function defined (at least) on the integers $t \ge M$, with
-$h(t+3) = h(t+1) + h(t)$ for $t \ge M$. If $\theta \ge 0$ and $h(M), h(M+1), h(M+2) \ge \theta$, then $h(t) \ge
-\theta$ for all $t \ge M$.
-
-\textup{(b)} For $i = 1, \dots, k$ let $D_i = E_i \cup \{M_i, M_i + 1, \dots\}$, where $M_i$ is an integer or
-$M_i = \infty$ (then $D_i = E_i$) and $E_i$ is a finite set of integers smaller than $M_i$, and let $h$ be a real
-function on $D = D_1 \times \dots \times D_k$ that satisfies the recurrence of \textup{(a)} in each variable
-$t_i \ge M_i$, the other variables being fixed. Let $B_i = E_i \cup \{M_i, M_i+1, M_i+2\}$ if $M_i < \infty$ and
-$B_i = E_i$ if $M_i = \infty$. If $h \ge \theta \ge 0$ on the finite set $B_1 \times \dots \times B_k$, then
-$h \ge \theta$ on $D$.
-\end{lemma}
-\begin{proof}
-(a) By induction on $t$: $h(t + 3) = h(t+1) + h(t) \ge 2\theta \ge \theta$. (b) By induction on $j$, $h \ge \theta$
-on $D_1 \times \dots \times D_j \times B_{j+1} \times \dots \times B_k$: for $j \ge 1$, fix all variables except
-$t_j$ (those before $j$ in $D_i$, those after in $B_i$); for $t_j \in E_j$ the claim is the induction hypothesis,
-and for $t_j \ge M_j$ (only if $M_j < \infty$) it follows from (a), whose three base values are covered by the
-induction hypothesis. A variable with $M_i = \infty$ thus ranges over the finite set $E_i$ only, and (a) is applied
-in the other variables.
-\end{proof}
-
-A function $t \mapsto K\,p_{t + e}$ ($K$ independent of $t$) satisfies the recurrence of
-Lemma~\ref{lem:base}(a) for $t + e \ge -1$, and so does every linear combination of such functions in which each
-product of Padovan numbers contains the variable $t$ in exactly one factor. We use this remark without further
-mention.
-
-\begin{lemma}\label{lem:pad}
-\begin{enumerate}
-\item[(a)] $p$ is nondecreasing; $p_{k+1} \le 2p_k$ for $k \ge 0$; $p_{k+1} - p_k = p_{k-4}$ for $k \ge 3$.
-\item[(b)] $p_i p_j \ge p_{i+j-2}$ for $i, j \ge 1$.
-\item[(c)] $p_{a+b+2} \le 4p_ap_b$ for $a, b \ge 0$, and $p_{a+b+2} \le 3p_ap_b$ if moreover $a, b \ne 2$.
-\item[(d)] $3p_\ell \ge 2p_{\ell+1}$ for $\ell \ge 0$, $\ell \ne 2$; and $2p_{\ell-1} \ge p_{\ell+1}$ for $\ell \ge 1$.
-\item[(e)] $p_xp_y \ge 2p_{x+y-4}$ for $x, y \ge 1$ with $x, y \ne 2$.
-\item[(f)] $3p_xp_y \ge 2p_{x+y}$ for $x \ge 1$, $y \ge 0$ with $x, y \notin \{2, 4\}$.
-\item[(g)] $p_{\ell-1} \ge 3p_{\ell-5}$ and $p_{\ell-3} \le 2p_{\ell-5}$ for $\ell \ge 12$.
-\end{enumerate}
-\end{lemma}
-\begin{proof}
-(a) For $k \ge 3$, $p_{k+1} - p_k = (p_{k-1} + p_{k-2}) - (p_{k-2} + p_{k-3}) = p_{k-1} - p_{k-3}$, and this equals
-$p_{k-4}$ by the recurrence at $k - 4 \ge -1$. As $p_0, \dots, p_3 = 1, 1, 1, 2$, $p$ is nondecreasing. For
-$k \ge 2$, $p_{k+1} = p_{k-1} + p_{k-2} \le 2p_k$; for $k = 0, 1$, $p_{k+1} = 1 \le 2$.
-
-(b) Induction on $i$: $i = 1$ is monotonicity, $i = 2$ is trivial, $i = 3$ is $2p_j \ge p_{j+1}$, which is (a). For
-$i \ge 4$, $p_ip_j = p_{i-2}p_j + p_{i-3}p_j \ge p_{i+j-4} + p_{i+j-5} = p_{i+j-2}$, as $i + j - 5 \ge 0$.
-
-(c) The function $4p_ap_b - p_{a+b+2}$ satisfies the recurrence in $a \ge 0$ and in $b \ge 0$; on $[0,2]^2$ it is
-$\ge 4 - p_6 = 0$. Lemma~\ref{lem:base}(b) gives the first claim. For the second, use Lemma~\ref{lem:base}(b) with
-$E_1 = E_2 = \{0, 1\}$ and $M_1 = M_2 = 3$. If $a = 0$: $p_{b+2} \le 2p_b \le 3p_b$ for $b \ge 1$ by (a), and
-$p_2 = 1 \le 3$. If $a = 1$: $p_{b+3} = p_{b+1} + p_b \le 3p_b$ by (a). The cases $b \in \{0, 1\}$ are symmetric.
-On $[3,5]^2$, where $p_3, p_4, p_5 = 2, 2, 3$, the values $3p_ap_b$ are $12, 12, 18, 12, 18, 27$ for
-$(a, b) = (3,3), (3,4), (3,5), (4,4), (4,5), (5,5)$, against $p_{a+b+2} = 7, 9, 12, 12, 16, 21$.
-
-(d) For the first claim use Lemma~\ref{lem:base}(b) with $E = \{0, 1\}$, $M = 3$: at $\ell = 0, 1, 3, 4, 5$ the
-values of $(3p_\ell, 2p_{\ell+1})$ are $(3, 2), (3, 2), (6, 4), (6, 6), (9, 8)$. For the second, $p_2 = 1 \le
-2p_0$, and for $\ell \ge 2$, $p_{\ell+1} = p_{\ell-1} + p_{\ell-2} \le 2p_{\ell-1}$.
-
-(e) By symmetry we may induct on $x$. For $x = 1$: $p_y \ge 2p_{y-3}$, since $p_y = p_{y-2} + p_{y-3}$ for
-$y \ge 3$ and $p_{y-3} = 0$ for $y = 1$. For $x = 3$: $2p_y \ge 2p_{y-1}$. For $x = 4$: $2p_y = 2p_y$. For $x = 5$:
-$3p_y \ge 2p_{y+1}$, which is (d). For $x \ge 6$, $x - 2$ and $x - 3$ are $\ge 3$, and $p_xp_y = p_{x-2}p_y +
-p_{x-3}p_y \ge 2p_{x+y-6} + 2p_{x+y-7} = 2p_{x+y-4}$.
-
-(f) $\delta(x, y) = 3p_xp_y - 2p_{x+y}$ satisfies the recurrence in $x \ge 5$ and in $y \ge 5$. Apply
-Lemma~\ref{lem:base}(b) with $E_1 = \{1, 3\}$, $E_2 = \{0, 1, 3\}$, $M_1 = M_2 = 5$: the $30$ values of $\delta$ on
-$\{1, 3, 5, 6, 7\} \times \{0, 1, 3, 5, 6, 7\}$ are nonnegative \comp{A2}.
-
-(g) $p_{11} = 16 \ge 3p_7 = 15$, $p_{12} = 21 \ge 3p_8 = 21$, $p_{13} = 28 \ge 3p_9 = 27$, then
-Lemma~\ref{lem:base}(a). And $p_{\ell-3} = p_{\ell-5} + p_{\ell-6} \le 2p_{\ell-5}$.
-\end{proof}
-
-\begin{lemma}[convolutions]\label{lem:conv}
-For integers $a, c, m \ge 0$ let $L_m(a, c) = \sum_{j=1}^{m} p_{a+j-1}\,p_{c+m-j}$. Then for $m \ge 3$
+\begin{lemma}[gluing at a cut vertex]\label{lem:glue}
+If $G = X \cup Y$ with $V(X) \cap V(Y) = \{c\}$, then $\mm(G) = \Phi(x(X, c), x(Y, c))$, where
 \[
-  L_m(a,c) - L_{m-2}(a,c) - L_{m-3}(a,c) = p_{c-1}\,p_{a+m-3} + p_{c+1}\,p_{a+m-2} + p_c\,p_{a+m-1},
+  \Phi(x, y) = x_\sM(y_\sU + y_\sF) + x_\sU(y_\sM + y_\sU) + x_\sF\, y_\sM .
 \]
-and $\Sigma_{m+1} - \Sigma_{m-1} - \Sigma_{m-2} = p_{m+2}$ for $m \ge 2$.
 \end{lemma}
 \begin{proof}
-For $j \le m - 3$ the terms cancel by $p_{c+m-j} = p_{c+m-j-2} + p_{c+m-j-3}$. What remains is
-$p_{a+m-3}(p_{c+2} - p_c) + p_{a+m-2}p_{c+1} + p_{a+m-1}p_c$, and $p_{c+2} - p_c = p_{c-1}$. The second identity is
-the case $a = c = 0$ with $m + 1$ in place of $m$ (as $\Sigma_m = L_m(0,0)$, $p_{-1} = 0$, $p_0 = p_1 = 1$).
+A maximal matching of $G$ restricts to matchings of $X$ and $Y$ that cover every edge not at $c$, not both covering
+$c$. If $c$ is matched inside $X$, the restriction to $Y$ is any such matching of $Y$ leaving $c$ uncovered
+($x_\sM(y_\sU + y_\sF)$); symmetrically if $c$ is matched inside $Y$; if $c$ is uncovered, all its neighbours on
+both sides must be covered ($x_\sU y_\sU$).
+\end{proof}
+Note $\Phi(y, e_\sM) = y_\sU + y_\sF$, $\Phi(y, e_\sU) = y_\sM + y_\sU$, $\Phi(y, e_\sF) = y_\sM$, and $\Phi$ is
+symmetric. The function $\Phi$ is \emph{bilinear}: it is linear in $x$ when $y$ is fixed, and linear in $y$ when
+$x$ is fixed.
+
+\subsection{Attaching a pocket}
+A \emph{pocket} is a triangulated convex polygon $Q$ with one marked side $st$, its \emph{base}, of which one end,
+$s$, is distinguished; the \emph{mirror} pocket is the same polygon with the roles of $s$ and $t$ exchanged. $Q$
+has $m \ge 0$ triangles and boundary path $s = y_0, y_1, \dots, y_{m+1} = t$ (for $m = 0$, $Q$ is the single edge
+$st$). Let
+\[
+  A = \begin{pmatrix} 0 & 1 & 1\\ 1 & 0 & 0\\ 0 & 1 & 0 \end{pmatrix} \qquad (\text{rows and columns } \sM, \sU,
+  \sF).
+\]
+The next lemma says that attaching a pocket by $s$ to a graph changes the three counts at the attachment vertex by
+a fixed $3 \times 3$ matrix $\Theta_Q$, which we call the \emph{transfer matrix} of $Q$.
+
+\begin{lemma}[transfer]\label{lem:transfer}
+Let $G$ be a graph with $V(G) \cap V(Q) = \{s\}$. Then $x(G \cup Q, t) = \Theta_Q\, x(G, s)$, where the column
+$\sigma$ of the $3 \times 3$ matrix $\Theta_Q$ counts, by the state of $t$ in $Q$, the matchings $N$ of $Q$ such that
+\begin{itemize}
+\item[($\sigma = \sM$)] $N$ does not cover $s$, and covers every edge of $Q$ not incident to $s$ or $t$; the state
+  of $t$ is computed as if $s$ were covered;
+\item[($\sigma = \sU$)] $N$ covers every edge of $Q$ not incident to $t$;
+\item[($\sigma = \sF$)] $N$ covers $s$ and every edge of $Q$ not incident to $t$.
+\end{itemize}
+In particular column $\sU$ of $\Theta_Q$ is $x(Q, t)$, column $\sM$ is $x(Q - s, t)$, the single edge has
+$\Theta_Q = A$, and the boundary path of a pocket with $m$ triangles has matrix $A^{m+1}$.
+\end{lemma}
+\begin{proof}
+A matching of $G \cup Q$ covering every edge not incident to $t$ is a pair $(N_G, N_Q)$ of matchings of $G$ and $Q$,
+not both covering $s$. $N_G$ covers every edge of $G$ not incident to $s$; let $\sigma$ be the state of $s$ in
+$(G, N_G)$. If $\sigma = \sM$, $N_Q$ may not use $s$, and the edges of $Q$ at $s$ are covered. If $\sigma = \sF$, the
+edge from $s$ to an uncovered neighbour in $G$ must be covered, so $N_Q$ covers $s$. If $\sigma = \sU$, the only
+requirement is that $N_Q$ covers the edges of $Q$ not at $t$. All neighbours of $t$ lie in $Q$, and $s$ is covered
+if and only if $\sigma = \sM$ or $N_Q$ covers $s$, which gives the state of $t$. Column $\sU$ is the definition of
+$x(Q, t)$ and column $\sM$ that of $x(Q - s, t)$. For the edge, the three columns are $e_\sU$, $e_\sM + e_\sF$ and
+$e_\sM$, which is $A$. A path is a sequence of edges, so its matrix is a power of $A$.
 \end{proof}
 
-\section{The decomposition at a vertex}\label{sec:split}
+Let $x_k = A^ke_\sM$ for $k \ge 0$.
 
-\subsection{Pockets, gains and surpluses}
+\begin{lemma}[path states]\label{lem:path}
+$x_k = x(P_k, c)$ for an end $c$ of the path $P_k$ ($k \ge 1$). Explicitly $x_0 = e_\sM$, $x_1 = e_\sU$,
+$x_2 = (1,0,1)$, $x_3 = (1,1,0)$, and $x_k = (p_{k-2}, p_{k-3}, p_{k-4})$ for $k \ge 4$. Hence, for all $k \ge 0$:
+$x_k \ge 0$, $(x_k)_\sM + (x_k)_\sU = p_k$, $(x_k)_\sU + (x_k)_\sF = p_{k-1}$, $(x_k)_\sF \le (x_k)_\sM$, and
+$x_{k+3} = x_{k+1} + x_k$.
+\end{lemma}
+\begin{proof}
+$x(P_1, c) = e_\sU = Ae_\sM$, and appending an edge multiplies the state by $A$ (Lemma~\ref{lem:transfer}). The
+characteristic polynomial of $A$ is $\lambda^3 - \lambda - 1$, so $A^3 = A + \Id$ by the Cayley--Hamilton theorem,
+and $x_{k+3} = x_{k+1} + x_k$. The closed form follows by induction from $x_4 = (1,1,1)$, $x_5 = (2, 1, 1)$,
+$x_6 = (2, 2, 1)$, and $(x_k)_\sF \le (x_k)_\sM$ from the monotonicity of $p$ (Lemma~\ref{lem:pad}(a)).
+\end{proof}
+
+\subsection{Nine states of a side}\label{sec:rooted}
+A \emph{rooted triangulation} on $n \ge 2$ vertices is a triangulation of a convex $n$-gon with a side $uv$, the
+\emph{root}, whose ends are ordered ($n = 2$: a single edge $uv$). Let $G^-$ be its graph without the root edge. A
+matching of $G^-$ is \emph{admissible} if it covers every edge of $G^-$ not incident to $u$ or $v$. Its
+\emph{state} is the pair $(s_u, s_v) \in \{\sM, \sU, \sF\}^2$ of the states of $u$ and $v$ defined in
+Section~\ref{sec:states}, computed in $G^-$: $\sM$ if covered, $\sU$ if uncovered with all neighbours in $G^-$
+covered, $\sF$ if uncovered with an uncovered neighbour in $G^-$. The vector $\bv(T) \in \mathbb{Z}_{\ge0}^9$ counts
+the admissible matchings by state, in the order $\sM\sM, \sM\sU, \sM\sF, \sU\sM, \sU\sU, \sU\sF, \sF\sM, \sF\sU,
+\sF\sF$. For the single edge, $G^-$ has no edges and $\bv = e_{\sU\sU}$. The \emph{labels} of $T$ are
+$\lab(T) = (\deg_T u, \deg_T v)$, the root edge counted; the single edge has labels $(1, 1)$. The \emph{reflection}
+$J$ exchanges the coordinates $(\sigma, \tau)$ and $(\tau, \sigma)$; it corresponds to exchanging $u$ and $v$.
+
+\begin{lemma}[gluing]\label{lem:GL}
+Let $n \ge 3$ and let $uwv$ be the triangle on the root. It splits $T$ into $T_1$ (root $(u, w)$, $n_1$ vertices,
+labels $(a_1, b_1)$) and $T_2$ (root $(w, v)$, $n_2$ vertices, labels $(a_2, b_2)$), with $n_1 + n_2 = n + 1$. Then
+$\bv(T) = \cG(\bv(T_1), \bv(T_2))$ for the bilinear map $\cG : \mathbb{R}^9 \times \mathbb{R}^9 \to \mathbb{R}^9$
+defined on basis vectors as follows; moreover $\lab(T) = (a_1 + 1, b_2 + 1)$ and $\deg_T w = b_1 + a_2$.
+
+For a state $(\sigma_1, \tau_1)$ of $T_1$ and a state $(\sigma_2, \tau_2)$ of $T_2$ (so $\tau_1$ and $\sigma_2$ are
+two states of $w$), let $\omega = \sM$ if $\sM \in \{\tau_1, \sigma_2\}$, $\omega = \sF$ if $\sF \in \{\tau_1,
+\sigma_2\}$ and $\sM \notin \{\tau_1, \sigma_2\}$, and $\omega = \sU$ otherwise. If $\tau_1 = \sigma_2 = \sM$ then
+$\cG(e_{\sigma_1\tau_1}, e_{\sigma_2\tau_2}) = 0$. Otherwise $\cG(e_{\sigma_1\tau_1}, e_{\sigma_2\tau_2})$ is the sum
+of
+\begin{itemize}
+\item $e_{\sM\tau_2}$ if $\sigma_1 \ne \sM$ and $\omega \ne \sM$ (the edge $uw$ is added);
+\item $e_{\sigma_1\sM}$ if $\tau_2 \ne \sM$ and $\omega \ne \sM$ (the edge $wv$ is added);
+\item $e_{\sigma_1\tau_2}$ if $\omega = \sM$ (no edge added, $w$ already covered);
+\item $e_{\bar\sigma_1\bar\tau_2}$ if $\omega = \sU$ (no edge added, $w$ uncovered), where $\bar x = \sM$ if
+  $x = \sM$ and $\bar x = \sF$ otherwise.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+The edges of $G^-(T)$ are those of $G^-(T_1)$, those of $G^-(T_2)$, and $uw$, $wv$; these sets are disjoint, and
+$V(T_1) \cap V(T_2) = \{w\}$. A matching $N$ of $G^-(T)$ is therefore a triple $(N_1, N_2, N_0)$ of matchings of
+$G^-(T_1)$, $G^-(T_2)$ and of the path $u\,w\,v$, such that no vertex is covered twice.
+
+\emph{Admissibility.} The edges of $G^-(T)$ not incident to $u$ or $v$ are the edges of $G^-(T_1)$ and $G^-(T_2)$
+other than those at $u$, resp.\ $v$. An edge $xy$ of $G^-(T_1)$ with $x, y \notin \{u, w\}$ is covered by $N$ if and
+only if it is covered by $N_1$, because $N_2$ and $N_0$ do not touch $x, y$. An edge $wx$ of $G^-(T_1)$ ($x \ne u$,
+as $uw$ is the root of $T_1$) is covered if and only if $w$ is covered by $N$ or $x$ is covered by $N_1$. Hence $N$
+is admissible if and only if $N_1$ and $N_2$ are admissible and, in case $w$ is not covered by $N$, all neighbours
+of $w$ in $G^-(T_1)$ and in $G^-(T_2)$ are covered, i.e.\ $w$ has state $\sU$ both in $(T_1, N_1)$ and in $(T_2,
+N_2)$.
+
+\emph{States of $u$ and $v$.} The neighbours of $u$ in $G^-(T)$ are its neighbours in $G^-(T_1)$, whose coverage is
+decided by $N_1$, and the new neighbour $w$. So if $u$ is uncovered by $N$, its state in $T$ is its state $\sigma_1$
+in $T_1$ when $w$ is covered by $N$, and it is $\sF$ when $w$ is uncovered ($w$ is then an uncovered neighbour). The
+same holds for $v$ with $\tau_2$. This is the point where the new adjacency of $u$ and $v$ to $w$ enters.
+
+\emph{Enumeration.} Let $N_1, N_2$ be admissible with states $(\sigma_1, \tau_1)$, $(\sigma_2, \tau_2)$. If $\tau_1 =
+\sigma_2 = \sM$, $w$ is covered twice: no contribution. If exactly one of them is $\sM$ ($\omega = \sM$), $w$ is
+covered, $N_0 = \emptyset$ is forced, and the state is $(\sigma_1, \tau_2)$. If neither is $\sM$, $w$ is uncovered by
+$N_1, N_2$ and $N_0$ is one of $\{uw\}$ (allowed iff $\sigma_1 \ne \sM$; state $(\sM, \tau_2)$), $\{wv\}$ (allowed
+iff $\tau_2 \ne \sM$; state $(\sigma_1, \sM)$), or $\emptyset$; in the last case $w$ stays uncovered, which is
+admissible iff $\tau_1 = \sigma_2 = \sU$ ($\omega = \sU$), and then the state is $(\bar\sigma_1, \bar\tau_2)$ by the
+previous paragraph. This is the definition of $\cG$; since $N \mapsto (N_1, N_2, N_0)$ is a bijection, summing over
+all pairs $(N_1, N_2)$ gives $\bv(T) = \cG(\bv(T_1), \bv(T_2))$.
+
+\emph{Labels.} $u$ has its edges in $T_1$ (including $uw$) and the root $uv$; similarly $v$; and the edges of $T$ at
+$w$ are those of $T_1$ (including $uw$) and of $T_2$ (including $wv$).
+\end{proof}
+
+\emph{Degree rule.} Every vertex of $T$ other than $u, v$ is the middle vertex $w$ of exactly one gluing in the
+recursive decomposition of $T$ (by induction: $w$ itself, and the vertices of $T_1$, resp.\ $T_2$, other than their
+roots), and its degree in $T$ is the value $b_1 + a_2$ at that gluing, since a sub-triangulation meets the rest of
+$T$ only at its root. Consequently $\Delta(T) \le \Delta_0$ ($\Delta(T)$ is the largest degree of a vertex of $T$)
+if and only if $\lab(T) \le (\Delta_0, \Delta_0)$ and every gluing in the recursive decomposition satisfies
+$b_1 + a_2 \le \Delta_0$.
+
+\begin{lemma}[closing along an edge]\label{lem:CL}
+Let $st$ be an edge of $T$, splitting $T$ into $T'$, rooted at $(s, t)$ with labels $(a', b')$, and $T''$, rooted at
+$(t, s)$ with labels $(a'', b'')$ (if $st$ is a side of the polygon, $T''$ is the single edge). Then
+$\mm(T) = \cC(\bv(T'), \bv(T''))$, where $\cC$ is the bilinear form such that $\cC(e_{\sigma\tau}, e_{\tau'\sigma'})$
+(states $\sigma, \tau$ of $s, t$ in $T'$ and $\tau', \sigma'$ of $t, s$ in $T''$) is the number of $\varepsilon \in
+\{0, 1\}$ such that: $\sigma, \sigma'$ are not both $\sM$, and $\tau, \tau'$ are not both $\sM$; if $\varepsilon =
+1$, none of $\sigma, \sigma', \tau, \tau'$ is $\sM$; and, calling $s$ covered iff $\sM \in \{\sigma, \sigma'\}$ or
+$\varepsilon = 1$ (similarly $t$), an uncovered $s$ has $\sigma, \sigma' \ne \sF$, an uncovered $t$ has $\tau, \tau'
+\ne \sF$, and $s, t$ are not both uncovered. Moreover $\deg_T s = a' + b'' - 1$ and $\deg_T t = b' + a'' -
+1$. In particular, rooting $T$ at any side,
+\[
+  \mm(T) = \cC(\bv(T), e_{\sU\sU}) = \langle \chi, \bv(T) \rangle, \qquad \chi = (1, 1, 0, 1, 1, 1, 0, 1, 1).
+\]
+\end{lemma}
+\begin{proof}
+The edges of $T$ are those of $G^-(T')$, those of $G^-(T'')$, and $st$, disjointly, and $V(T') \cap V(T'') = \{s, t\}$.
+A matching $N$ of $T$ is a triple $(N', N'', \varepsilon)$, $\varepsilon = [st \in N]$, in which $s$ and $t$ are
+covered at most once. As in the previous proof, the edges not incident to $s$ or $t$ are covered iff $N'$ and
+$N''$ are admissible. If $s$ is covered, its edges are covered. If $s$ is uncovered, its edges in $G^-(T')$ are
+covered iff $\sigma \ne \sF$, those in $G^-(T'')$ iff $\sigma' \ne \sF$, and the edge $st$ iff $t$ is covered. The same
+holds for $t$. These are the listed conditions, so $N$ is a maximal matching iff they hold. The degrees: $st$ is
+counted in both labels. For the last formula, evaluate $\cC(e_{\sigma\tau}, e_{\sU\sU})$: it is $1$ for
+$\sigma\tau \in \{\sM\sM, \sM\sU, \sU\sM\}$ ($\varepsilon = 0$) and for $\sigma, \tau \in \{\sU, \sF\}$
+($\varepsilon = 1$), and $0$ for $\sM\sF$ and $\sF\sM$.
+\end{proof}
+
+\begin{lemma}[monotonicity]\label{lem:mono}
+$\cG$ and $\cC$ have nonnegative integer coefficients. Hence, if $0 \le g_i \le x_i$ componentwise ($i = 1, 2$),
+then $\cG(g_1, g_2) \le \cG(x_1, x_2)$ and $\cC(g_1, g_2) \le \cC(x_1, x_2)$.
+\end{lemma}
+\begin{proof}
+The coefficients are numbers of configurations. By bilinearity, $\cG(x_1, x_2) - \cG(g_1, g_2) = \cG(x_1 - g_1,
+x_2) + \cG(g_1, x_2 - g_2)$, and both terms are $\ge 0$ because all arguments are $\ge 0$. The same holds for $\cC$.
+\end{proof}
+
+\section{The minimum, step 1: comparing with the fan at one vertex}\label{sec:S}
+
+In this section we write $\mm(T) - f_n$ as an interaction term plus one surplus per pocket, and we prove that the
+interaction term is never negative. Everything here is proved by hand, except the case $m \le 4$ of Lemma~\ref{lem:L3}, a finite check over $22$ pockets.
+
+\subsection{Pockets, gains and surpluses}\label{sec:split}
 Let $T$ be a triangulation of a convex $n$-gon, $n \ge 4$, and $v$ a vertex of degree $d$. Removing $v$ from the
 boundary cycle leaves the path $\pi = z_1 z_2 \cdots z_{n-1}$, where $z_1, z_{n-1}$ are the two boundary neighbours
 of $v$. Let $S = \{r : z_r \in N(v)\}$, so $1, n-1 \in S$ and $|S| = d$. Consecutive neighbours of $v$ span
 triangles with $v$, so for consecutive elements $a < b$ of $S$ the vertices $z_a, z_b$ are adjacent. If
-$b \ge a + 2$, the polygon $z_a z_{a+1} \cdots z_b$ is triangulated by the diagonals of $T$ inside it; we call it a
-\emph{pocket} of $v$ (Figure~\ref{fig:pockets}). It has \emph{base} $z_az_b$ (a diagonal of $T$),
-$m = b - a - 1 \ge 1$ triangles, and \emph{interior vertices} $W_Q = \{z_{a+1}, \dots, z_{b-1}\}$; we write $E_Q$
-for its set of diagonals of $T$, base included. A pocket with $m = 1$ is a \emph{single ear}. Throughout, for a
-pocket on positions $a < b$ we put
+$b \ge a + 2$, the polygon $z_a z_{a+1} \cdots z_b$ is triangulated by the diagonals of $T$ inside it; with base
+$z_az_b$ and distinguished end $s = z_a$, it is a pocket in the sense of Section~\ref{sec:prelim}, and we call it a
+\emph{pocket of $v$} (Figure~\ref{fig:pockets}). It has $m = b - a - 1 \ge 1$ triangles and \emph{interior
+vertices} $W_Q = \{z_{a+1}, \dots, z_{b-1}\}$, which are exactly the vertices of $Q$ not adjacent to $v$; we write
+$E_Q$ for its set of diagonals of $T$, base included. A pocket with $m = 1$ is a \emph{single ear}. Throughout, for
+a pocket on positions $a < b$ we put
 \[
   \alpha = a - 1, \qquad \beta = n - 1 - b, \qquad \text{so that} \quad \alpha + m + \beta = n - 3,
 \]
@@ -447,15 +548,13 @@ $\mm(T) - f_n = I_v + C_v$, where
   I_v = \sum_{u \in N(v)} \Bigl[\mm(T - v - u) - \mm(\pi - u) - \sum_Q g_Q(u)\Bigr],\\
   C_v = \sum_Q D_Q + U_v - [n \text{ odd}],
 \end{gather*}
-the sums over $Q$ running over the pockets of $v$.
+the sums over $Q$ running over the pockets of $v$. We call $I_v$ the \emph{interaction term}.
 \end{lemma}
 \begin{proof}
 By Lemma~\ref{lem:apex}, $\mm(T) = \sum_{u \in N(v)} \mm(T - v - u) + U_v$, and by Proposition~\ref{prop:fan},
 $f_n = \sum_{z \in \pi} \mm(\pi - z) + [n \text{ odd}]$. The vertex set of $\pi$ is the disjoint union of $N(v)$ and
 the sets $W_Q$. Subtract, and add and subtract $\sum_u \sum_Q g_Q(u)$.
 \end{proof}
-\comp{A4} checks this identity against direct counts for all triangulations with $n \le 10$ and all vertices $v$
-(cross-check).
 
 The definition of $g_Q(z_r)$ makes sense for every position $r \notin (a, b)$, not only for $r \in S$. For a set
 $S' \subseteq [1, n-1] \setminus (a, b)$ put
@@ -482,8 +581,6 @@ $g_Q(z_r) \ge 0$. (ii) holds because the relabelling is a graph isomorphism betw
 sides.
 \end{proof}
 
-\subsection{The term $U_v$}
-
 \begin{lemma}\label{lem:U}
 If $v$ has at least one pocket, then $U_v \ge 1$.
 \end{lemma}
@@ -506,41 +603,13 @@ pocket $Q_{j^*}$, choose $\epsilon'_{j^*}$ so that the forced patterns of the ed
 $\epsilon'_{d-1} = 1$.
 \end{proof}
 
-\section{States, a cone, and the interaction term}\label{sec:S}
-
-In this section we prove that the interaction term $I_v$ of Lemma~\ref{lem:split} is never negative.
-
-\subsection{States and gluing at a cut vertex}
-For a graph $G$ and a vertex $c$ of $G$, let $x(G, c) = (x_\sM, x_\sU, x_\sF) \in \mathbb{Z}_{\ge0}^3$ count the
-matchings $N$ of $G$ that cover every edge of $G$ not incident to $c$, according to the \emph{state} of $c$:
-\begin{itemize}
-\item $\sM$ (matched) if $N$ covers $c$;
-\item $\sU$ (unmatched, satisfied) if $c$ is uncovered and all its neighbours are covered;
-\item $\sF$ (unmatched, frustrated) if $c$ is uncovered and has an uncovered neighbour.
-\end{itemize}
-Then $x_\sM + x_\sU = \mm(G)$, $x_\sU + x_\sF = \mm(G - c)$, and $x_\sU$ is the number of maximal matchings of $G$
-leaving $c$ uncovered. For example, for the path $c\,y$ on two vertices, $x = (1, 0, 1)$: the edge $cy$, or the
-empty matching, in which $c$ has the uncovered neighbour $y$. Let $e_\sM = (1,0,0)$, $e_\sU = (0,1,0)$,
-$e_\sF = (0,0,1)$.
-
-\begin{lemma}[gluing at a cut vertex]\label{lem:glue}
-If $G = X \cup Y$ with $V(X) \cap V(Y) = \{c\}$, then $\mm(G) = \Phi(x(X, c), x(Y, c))$, where
+\subsection{A cone of state vectors}
+A \emph{cone} is a set of vectors closed under addition and under multiplication by nonnegative numbers. Let
 \[
-  \Phi(x, y) = x_\sM(y_\sU + y_\sF) + x_\sU(y_\sM + y_\sU) + x_\sF\, y_\sM .
+  \K = \{x \in \mathbb{R}^3 : x_\sM \ge 0,\ x_\sU + x_\sF \ge 0,\ x_\sM + 2x_\sU \ge 0,\ x_\sU + 2x_\sF \ge 0\};
 \]
-\end{lemma}
-\begin{proof}
-A maximal matching of $G$ restricts to matchings of $X$ and $Y$ that cover every edge not at $c$, not both covering
-$c$. If $c$ is matched inside $X$, the restriction to $Y$ is any such matching of $Y$ leaving $c$ uncovered
-($x_\sM(y_\sU + y_\sF)$); symmetrically if $c$ is matched inside $Y$; if $c$ is uncovered, all its neighbours on
-both sides must be covered ($x_\sU y_\sU$).
-\end{proof}
-Note $\Phi(y, e_\sM) = y_\sU + y_\sF$, $\Phi(y, e_\sU) = y_\sM + y_\sU$, $\Phi(y, e_\sF) = y_\sM$, and $\Phi$ is
-symmetric.
-
-\subsection{The cone}
-Let $\K = \{x \in \mathbb{R}^3 : x_\sM \ge 0,\ x_\sU + x_\sF \ge 0,\ x_\sM + 2x_\sU \ge 0,\ x_\sU + 2x_\sF \ge
-0\}$; it contains $\mathbb{R}^3_{\ge 0}$.
+it is a cone, and it contains all vectors with nonnegative entries. The vectors of $\K$ may have negative entries:
+they will be differences of state vectors.
 
 \begin{lemma}\label{lem:cone}
 $\K$ is the cone generated by $R_1 = (1,0,0)$, $R_2 = (0,0,1)$, $R_3 = (0,2,-1)$, $R_4 = (2,-1,1)$, and
@@ -555,38 +624,7 @@ for $y \in \K$: $\Phi(R_1, y) = y_\sU + y_\sF$, $\Phi(R_2, y) = y_\sM$, $\Phi(R_
 $\Phi(R_4, y) = y_\sU + 2y_\sF$ are the four defining forms of $\K$.
 \end{proof}
 
-\subsection{Transfer through a pocket}
-In this section a \emph{pocket} is any triangulated convex polygon $Q$ with a marked side $st$, its base, in which
-one end, $s$, is distinguished; the mirror pocket is the same polygon with the roles of $s$ and $t$ exchanged. $Q$
-has $m \ge 0$ triangles and boundary path $s = y_0, y_1, \dots, y_{m+1} = t$ (for $m = 0$, $Q$ is the single edge
-$st$). Let
-\[
-  A = \begin{pmatrix} 0 & 1 & 1\\ 1 & 0 & 0\\ 0 & 1 & 0 \end{pmatrix} \qquad (\text{rows and columns } \sM, \sU,
-  \sF).
-\]
-
-\begin{lemma}[transfer]\label{lem:transfer}
-Let $G$ be a graph with $V(G) \cap V(Q) = \{s\}$. Then $x(G \cup Q, t) = \Theta_Q\, x(G, s)$, where the column
-$\sigma$ of the $3 \times 3$ matrix $\Theta_Q$ counts, by the state of $t$ in $Q$, the matchings $N$ of $Q$ such that
-\begin{itemize}
-\item[($\sigma = \sM$)] $N$ does not cover $s$, and covers every edge of $Q$ not incident to $s$ or $t$; the state
-  of $t$ is computed as if $s$ were covered;
-\item[($\sigma = \sU$)] $N$ covers every edge of $Q$ not incident to $t$;
-\item[($\sigma = \sF$)] $N$ covers $s$ and every edge of $Q$ not incident to $t$.
-\end{itemize}
-In particular column $\sU$ of $\Theta_Q$ is $x(Q, t)$, column $\sM$ is $x(Q - s, t)$, the single edge has
-$\Theta_Q = A$, and the boundary path of a pocket with $m$ triangles has matrix $A^{m+1}$.
-\end{lemma}
-\begin{proof}
-A matching of $G \cup Q$ covering every edge not incident to $t$ is a pair $(N_G, N_Q)$ of matchings of $G$ and $Q$,
-not both covering $s$. $N_G$ covers every edge of $G$ not incident to $s$; let $\sigma$ be the state of $s$ in
-$(G, N_G)$. If $\sigma = \sM$, $N_Q$ may not use $s$, and the edges of $Q$ at $s$ are covered. If $\sigma = \sF$, the
-edge from $s$ to an uncovered neighbour in $G$ must be covered, so $N_Q$ covers $s$. If $\sigma = \sU$, the only
-requirement is that $N_Q$ covers the edges of $Q$ not at $t$. All neighbours of $t$ lie in $Q$, and $s$ is covered
-if and only if $\sigma = \sM$ or $N_Q$ covers $s$, which gives the state of $t$. Column $\sU$ is the definition of
-$x(Q, t)$ and column $\sM$ that of $x(Q - s, t)$. For the edge, the three columns are $e_\sU$, $e_\sM + e_\sF$ and
-$e_\sM$, which is $A$. A path is a sequence of edges, so its matrix is a power of $A$.
-\end{proof}
+\subsection{A pocket against its boundary path}
 
 \begin{lemma}\label{lem:pres}
 $\Theta_Q \K \subseteq \K$ for every pocket $Q$.
@@ -609,7 +647,7 @@ For every pocket $Q$ with $m \ge 1$, $\mm(Q) + e_t(Q) \ge p_{m+2} + p_{m-1}$, wh
 matchings of $Q$ leaving $t$ uncovered. (The right side is the same quantity for the path $y_0 \cdots y_{m+1}$.)
 \end{lemma}
 \begin{proof}
-For $m \le 4$ this is a finite check over the $22$ pockets \comp{A3}. Let $m \ge 5$ and $Y = N_Q(t)$, so
+For $m \le 4$ this is a finite check over the $22$ pockets \cp. Let $m \ge 5$ and $Y = N_Q(t)$, so
 $y_0, y_m \in Y$. Let $G_0$ be the cycle $y_0y_1 \cdots y_m t y_0$ plus the chords $ty$, $y \in Y$. The other chords
 of $Q$ avoid $t$; by Lemma~\ref{lem:add} adding them decreases neither $\mm$ nor $e_t$. In $G_0$,
 Lemma~\ref{lem:apex} at $t$ gives $\mm(G_0) = \sum_{y_i \in Y} p_ip_{m-i} + U$ and $e_t(G_0) = U$, where $U$ is the
@@ -627,13 +665,17 @@ For every pocket $Q$ with $m$ triangles, every column of $\Xi_Q := \Theta_Q - A^
 \begin{proof}
 Induction on $m$; for $m = 0$, $\Xi_Q = 0$. Let $m \ge 1$, let $skt$ be the triangle on the base, $Q_1$ the pocket
 on $sk$ (distinguished end $s$, $m_1$ triangles), $Q_2$ the pocket on $kt$ (distinguished end $k$, $m_2$
-triangles), $m = m_1 + m_2 + 1$, and $Q' = Q - st$ (the edge $st$ deleted). By Lemma~\ref{lem:transfer} applied
-twice, $\Theta_{Q'} = \Theta_{Q_2}\Theta_{Q_1}$, and
+triangles), $m = m_1 + m_2 + 1$, and $Q' = Q - st$ (the edge $st$ deleted). The statement and the proof of
+Lemma~\ref{lem:transfer} use only that $s, t$ are two vertices of $Q$ and that $G$ meets $Q$ in $s$ alone, so they
+also apply to $Q'$, with $\Theta_{Q'}$ defined by the same three columns. Applying the lemma to $Q_1$ and then to
+$Q_2$ gives $x(G \cup Q', t) = \Theta_{Q_2}\Theta_{Q_1}\, x(G, s)$ for every $G$; since the vectors $x(G, s)$ for
+$G$ a path on $1$, $2$, $3$ vertices ending at $s$, namely $(0,1,0)$, $(1,0,1)$, $(1,1,0)$
+(Lemma~\ref{lem:path}), span $\mathbb{R}^3$, $\Theta_{Q'} = \Theta_{Q_2}\Theta_{Q_1}$. Hence
 \[
   \Theta_{Q'} - A^{m+1} = \Theta_{Q_2}\,\Xi_{Q_1} + \Xi_{Q_2}\,A^{m_1+1} .
 \]
 The first term maps each $e_\sigma$ into $\K$ by induction and Lemma~\ref{lem:pres}; so does the second, because
-$A^{m_1+1}e_\sigma \ge 0$ and the columns of $\Xi_{Q_2}$ lie in the convex cone $\K$. Now add the base $st$. Let
+$A^{m_1+1}e_\sigma \ge 0$ and the columns of $\Xi_{Q_2}$ lie in the cone $\K$. Now add the base $st$. Let
 $g = \mm(Q' - s - t)$ and let $\nu$ be the number of maximal matchings of $Q'$ leaving $s$ and $t$ uncovered. Column
 $\sM$ does not change ($s$ is not usable). Column $\sF$ gains $(g, 0, 0)$ (the matchings using $st$; for the
 others, $s$ is covered and the state of $t$ does not change). Column $\sU$ gains the matchings using $st$, i.e.\
@@ -675,8 +717,8 @@ Consequently $I_v \ge 0$ at every vertex $v$ of every triangulation.
 \begin{proof}
 Let $u = z_r$ and list the pockets $Q_1, \dots, Q_k$ of $v$ in the order of their positions on $\pi$. For a set
 $\cP$ of pockets let $\Lambda(\cP) = \mm(\pi - u + \bigcup_{Q \in \cP} E_Q)$ (diagonals at $u$ removed). Then
-$\Lambda(\{Q_1, \dots, Q_k\}) = \mm(T - v - u)$ and $\Lambda(\{Q\}) - \Lambda(\emptyset) = g_Q(u)$. By telescoping it suffices to
-show, for every $j$ and every $\cP \subseteq \{Q_1, \dots, Q_{j-1}\}$,
+$\Lambda(\{Q_1, \dots, Q_k\}) = \mm(T - v - u)$ and $\Lambda(\{Q\}) - \Lambda(\emptyset) = g_Q(u)$. By telescoping it
+suffices to show, for every $j$ and every $\cP \subseteq \{Q_1, \dots, Q_{j-1}\}$,
 \begin{equation}\label{eq:supmod}
   \Lambda(\cP \cup \{Q_j\}) - \Lambda(\cP) \ \ge\ \Lambda(\{Q_j\}) - \Lambda(\emptyset).
 \end{equation}
@@ -684,53 +726,42 @@ The graph $\pi - u$ has the components $\pi_1 = z_1 \cdots z_{r-1}$ and $\pi_2 =
 empty). No pocket contains $u$ as an interior vertex, so each pocket lies in one component; a pocket with base
 endpoint $u$ appears there as a truncated pocket, at the end of the component next to $u$. Read away from $u$, each
 component with some of its pockets added is a chain (the pockets of $\pi_1$ are then attached by the end of their
-base with the larger position, i.e.\ as mirror pockets). $\Lambda = \Lambda_1\Lambda_2$, the product of the values on the two
-components.
+base with the larger position, i.e.\ as mirror pockets). $\Lambda = \Lambda_1\Lambda_2$, the product of the values
+on the two components.
 
 \emph{Reduction to one component.} Let $Q_j$ lie in component $i$, let $\cP_i$ be the pockets of $\cP$ in
 component $i$ and $\cP_{i'}$ those in the other component. Then
 \[
-  \Lambda(\cP \cup \{Q_j\}) - \Lambda(\cP) = \Lambda_{i'}(\cP_{i'})\,\bigl[\Lambda_i(\cP_i \cup \{Q_j\}) - \Lambda_i(\cP_i)\bigr].
+  \Lambda(\cP \cup \{Q_j\}) - \Lambda(\cP) = \Lambda_{i'}(\cP_{i'})\,\bigl[\Lambda_i(\cP_i \cup \{Q_j\}) -
+  \Lambda_i(\cP_i)\bigr].
 \]
-By Lemma~\ref{lem:add}, $\Lambda_{i'}(\cP_{i'}) \ge \Lambda_{i'}(\emptyset)$, and by the one-component case below the bracket
-is at least $\Lambda_i(\{Q_j\}) - \Lambda_i(\emptyset) \ge 0$. The product is therefore at least
-$\Lambda_{i'}(\emptyset)\,[\Lambda_i(\{Q_j\}) - \Lambda_i(\emptyset)] = \Lambda(\{Q_j\}) - \Lambda(\emptyset)$, which is~\eqref{eq:supmod}.
+By Lemma~\ref{lem:add}, $\Lambda_{i'}(\cP_{i'}) \ge \Lambda_{i'}(\emptyset)$, and by the one-component case below the
+bracket is at least $\Lambda_i(\{Q_j\}) - \Lambda_i(\emptyset) \ge 0$. The product is therefore at least
+$\Lambda_{i'}(\emptyset)\,[\Lambda_i(\{Q_j\}) - \Lambda_i(\emptyset)] = \Lambda(\{Q_j\}) - \Lambda(\emptyset)$, which
+is~\eqref{eq:supmod}.
 
-\emph{One component.} We show $\Lambda_i(\cP_i \cup \{Q_j\}) - \Lambda_i(\cP_i) \ge \Lambda_i(\{Q_j\}) - \Lambda_i(\emptyset)$; there is
-nothing to prove if $\cP_i = \emptyset$. Otherwise some pocket of component $i$ precedes $Q_j$ on $\pi$, so the
-first vertex $c = z_{a_j}$ of the segment of $Q_j$ is not $u$, and $c$ is a cut vertex of the component (with any
-set of its pockets added): it splits it into $X$ (positions $\le a_j$, containing the pockets of $\cP_i$, which
-precede $Q_j$) and $Y$ (positions $\ge a_j$, containing $Q_j$), with $V(X) \cap V(Y) = \{c\}$. Both $X$ and $Y$,
-read from their far ends towards $c$, are chains with terminal $c$ (the part whose far end is next to $u$ may begin
-with a truncated pocket), and without their pockets they are their underlying paths. Let $x_\cP, x_0$ be the states
-at $c$ of $X$ with and without the pockets of $\cP_i$, and $y_1, y_0$ those of $Y$ with and without $Q_j$. By
-Lemma~\ref{lem:glue} the left side minus the right side is
+\emph{One component.} We show $\Lambda_i(\cP_i \cup \{Q_j\}) - \Lambda_i(\cP_i) \ge \Lambda_i(\{Q_j\}) -
+\Lambda_i(\emptyset)$; there is nothing to prove if $\cP_i = \emptyset$. Otherwise some pocket of component $i$
+precedes $Q_j$ on $\pi$, so the first vertex $c = z_{a_j}$ of the segment of $Q_j$ is not $u$, and $c$ is a cut
+vertex of the component (with any set of its pockets added): it splits it into $X$ (positions $\le a_j$, containing
+the pockets of $\cP_i$, which precede $Q_j$) and $Y$ (positions $\ge a_j$, containing $Q_j$), with $V(X) \cap V(Y) =
+\{c\}$. Both $X$ and $Y$, read from their far ends towards $c$, are chains with terminal $c$ (the part whose far end
+is next to $u$ may begin with a truncated pocket), and without their pockets they are their underlying paths. Let
+$x_\cP, x_0$ be the states at $c$ of $X$ with and without the pockets of $\cP_i$, and $y_1, y_0$ those of $Y$ with and
+without $Q_j$. By Lemma~\ref{lem:glue} the left side minus the right side is
 \[
   \Phi(x_\cP, y_1) - \Phi(x_\cP, y_0) - \Phi(x_0, y_1) + \Phi(x_0, y_0) = \Phi(x_\cP - x_0,\ y_1 - y_0) \ \ge\ 0,
 \]
 by Theorem~\ref{thm:chain} and Lemma~\ref{lem:cone}.
 \end{proof}
-\comp{A3} checks the lemmas of this section on all pockets with $m \le 7$ and on random chains, and the inequality of
-Theorem~\ref{thm:S}, with every telescoping step, at every vertex of every triangulation with $n \le 10$
-(cross-checks).
 
-\section{Gain matrices}\label{sec:gain}
+\section{The minimum, step 2: a vertex of degree at least nine}\label{sec:high}
 
-\subsection{Path states and the gain formula}
-Let $x_k = A^ke_\sM$ for $k \ge 0$.
+By Lemma~\ref{lem:split} and Theorem~\ref{thm:S}, $\mm(T) - f_n \ge C_v = \sum_Q D_Q + U_v - [n \text{ odd}]$. In
+this section we show that every pocket of a vertex of degree at least $9$ has a positive surplus $D_Q$. We first
+write the gains with $3 \times 3$ matrices.
 
-\begin{lemma}[path states]\label{lem:path}
-$x_k = x(P_k, c)$ for an end $c$ of the path $P_k$ ($k \ge 1$). Explicitly $x_0 = e_\sM$, $x_1 = e_\sU$,
-$x_2 = (1,0,1)$, $x_3 = (1,1,0)$, and $x_k = (p_{k-2}, p_{k-3}, p_{k-4})$ for $k \ge 4$. Hence, for all $k \ge 0$:
-$x_k \ge 0$, $(x_k)_\sM + (x_k)_\sU = p_k$, $(x_k)_\sU + (x_k)_\sF = p_{k-1}$, $(x_k)_\sF \le (x_k)_\sM$, and
-$x_{k+3} = x_{k+1} + x_k$.
-\end{lemma}
-\begin{proof}
-$x(P_1, c) = e_\sU = Ae_\sM$, and appending an edge multiplies the state by $A$ (Lemma~\ref{lem:transfer}). The
-characteristic polynomial of $A$ is $\lambda^3 - \lambda - 1$, so $A^3 = A + \Id$ by the Cayley--Hamilton theorem,
-and $x_{k+3} = x_{k+1} + x_k$. The closed form follows by induction from $x_4 = (1,1,1)$, $x_5 = (2, 1, 1)$,
-$x_6 = (2, 2, 1)$.
-\end{proof}
+\subsection{Gain matrices}
 
 \begin{definition}
 For a pocket $Q$ (base $st$, $m \ge 1$ triangles) the \emph{gain matrix} is the $3 \times 3$ matrix
@@ -749,8 +780,8 @@ $r \notin (a, b)$,
 \end{align*}
 \end{lemma}
 \begin{proof}
-(a) $\Xi_Qe_\sigma \in \K$ (Lemma~\ref{lem:diff}) and $e_\tau \in \K$, so Lemma~\ref{lem:cone} applies. Column $\sU$ of
-$\Theta_Q$ is $x(Q, t)$ and $\Phi(y, e_\sU) = y_\sM + y_\sU$, which is $\mm(Q)$ for $y = x(Q,t)$ and $p_{m+2}$ for
+(a) $\Xi_Qe_\sigma \in \K$ (Lemma~\ref{lem:diff}) and $e_\tau \in \K$, so Lemma~\ref{lem:cone} applies. Column $\sU$
+of $\Theta_Q$ is $x(Q, t)$ and $\Phi(y, e_\sU) = y_\sM + y_\sU$, which is $\mm(Q)$ for $y = x(Q,t)$ and $p_{m+2}$ for
 $y = x(P_{m+2}, t)$.
 
 (b) Let $r \le a$. The graph $\pi - z_r + E_Q$ is the disjoint union of the path $z_1 \cdots z_{r-1}$ ($p_{r-1}$
@@ -764,10 +795,6 @@ z_{r-1}$ ($r - b$ vertices); it has $\Phi(\Theta_Qx_a, x_{r-b})$ maximal matchin
 $x_0 = e_\sM$ gives $\Phi(y, e_\sM) = y_\sU + y_\sF$, the number of maximal matchings of the chain with $t$ deleted,
 as it should.
 \end{proof}
-\comp{A4} checks (a) for all $82\,499$ pockets with $m \le 11$ and the gain formula on all pairs (pocket, $u$) in
-all triangulations with $n \le 10$ (cross-checks).
-
-\subsection{Scalar bounds for gain matrices}
 
 \begin{lemma}[sum inequalities]\label{lem:sums}
 For every pocket $Q$ with $m \ge 1$:
@@ -800,7 +827,7 @@ The \emph{scalar gain} $\gamma_Q$ of $Q$ is the smallest of the four numbers
 \begin{enumerate}
 \item $\gamma_Q \ge \mm(Q) - p_{m+3}$ for every pocket $Q$ with $m \ge 1$.
 \item The minimum $\mu_m$ of $\gamma_Q$ over the pockets with $m$ triangles is $1, 1, 4, 5, 10, 15, 24, 36, 55$ for
-  $m = 1, \dots, 9$ \comp{A5, A7}.
+  $m = 1, \dots, 9$ \cp.
 \item For $m \ge 10$ put $\mu_m = \Sigma_{m+1} - p_{m+3}$. Then $\mu_m > 0$, and every pocket $Q$ with $m \ge 10$
   triangles and $\mm(Q) \ge f_{m+2}$ has $\gamma_Q \ge \mu_m$.
 \end{enumerate}
@@ -809,8 +836,8 @@ The \emph{scalar gain} $\gamma_Q$ of $Q$ is the smallest of the four numbers
 (1) By Lemmas~\ref{lem:gain}(a) and~\ref{lem:sums} it suffices to note $p_{m+2} \le p_{m+3}$ and
 $p_{m+4} - p_m - p_{m+3} = p_{m+2} - 2p_m = p_{m-1} - p_m \le 0$.
 (2) The $6917$ pockets with $m \le 9$ are enumerated, and $\Theta_Q$ is computed in two ways: from its definition
-(Lemma~\ref{lem:transfer}), by listing all matchings of $Q$ \comp{A5}, and from the $9$-state vector of $Q$
-(Section~\ref{sec:rooted}) \comp{A7}; the two agree, and give the values $\mu_m$.
+(Lemma~\ref{lem:transfer}), by listing all matchings of $Q$, and from the $9$-state vector of $Q$
+(Section~\ref{sec:rooted}); the two agree, and give the values $\mu_m$.
 (3) $\mu_{10}, \mu_{11}, \mu_{12} = 73, 109, 159$, and for $m \ge 13$, by Lemma~\ref{lem:conv} and $p_{m+3} =
 p_{m+1} + p_m$, $\mu_m = \mu_{m-2} + \mu_{m-3} + p_{m+2}$; so $\mu_m > 0$. If $\mm(Q) \ge f_{m+2} = \Sigma_{m+1} +
 [m \text{ odd}]$ (Proposition~\ref{prop:fan}), then (1) gives $\gamma_Q \ge \Sigma_{m+1} - p_{m+3}$.
@@ -830,17 +857,18 @@ Write $u_k = (x_k)_\sU$ and $\eta_k = (x_k)_\sF$. By Lemma~\ref{lem:path}, $x_k 
 entrywise, and $u_k + \eta_k = p_{k-1}$. Since $\Gamma_Q \ge 0$,
 \begin{align*}
   x_k^\T\Gamma_Qx_l \ \ge\ {}& u_ku_l\,\Gamma_Q[\sU,\sU] + u_k\eta_l\,(\Gamma_Q[\sU,\sM] + \Gamma_Q[\sU,\sF])\\
-  &+ \eta_ku_l\,(\Gamma_Q[\sM,\sU] + \Gamma_Q[\sF,\sU]) + \eta_k\eta_l \sum_{\sigma,\tau \in \{\sM,\sF\}}\Gamma_Q[\sigma,\tau]\\
+  &+ \eta_ku_l\,(\Gamma_Q[\sM,\sU] + \Gamma_Q[\sF,\sU]) + \eta_k\eta_l \sum_{\sigma,\tau \in
+  \{\sM,\sF\}}\Gamma_Q[\sigma,\tau]\\
   \ge\ {}& \gamma_Q\,(u_k + \eta_k)(u_l + \eta_l) = \gamma_Q\,p_{k-1}p_{l-1}.
 \end{align*}
 Insert this into Lemma~\ref{lem:gain}(b): for $r < a$, $g_Q(z_r) \ge \gamma_Q\,p_{r-1}\,p_{a-r-1}\,p_\beta$ and
 $a - r - 1 = \alpha - r$; similarly for $r > b$.
 \end{proof}
 
-\section{Vertices of degree at least nine}\label{sec:high}
-
-Throughout this section $Q$ is a pocket of $v$ on positions $a < b$ (distinguished end $s = z_a$), and $S'$ is a set
-of positions with $\{1, a, b, n-1\} \subseteq S' \subseteq [1, n-1] \setminus (a, b)$ (for instance $S' = S$). Put
+\subsection{The statement and the idea}
+Throughout the rest of this section $Q$ is a pocket of $v$ on positions $a < b$ (distinguished end $s = z_a$), and
+$S'$ is a set of positions with $\{1, a, b, n-1\} \subseteq S' \subseteq [1, n-1] \setminus (a, b)$ (for instance
+$S' = S$). Put
 \[
   S'_L = S' \cap [1, \alpha], \qquad S'_R = \{n - r : r \in S',\ r > b\} \subseteq [1, \beta],
 \]
@@ -856,7 +884,635 @@ put $\bsmin(\ell, 0) = 0$. Substituting $i = n - r$ on the right,
 A pair $(k_L, k_R)$ is an \emph{admissible split} at $(\alpha, \beta)$ if $k_L \le \alpha$, $k_R \le \beta$,
 $k_L = 0 \iff \alpha = 0$, and $k_R = 0 \iff \beta = 0$; the split of every set $S'$ as above is admissible.
 
-\subsection{Block bounds}
+\begin{theorem}[pockets at a vertex of degree at least nine]\label{thm:highdeg}
+Let $v$ be a vertex of degree $d \ge 9$ and $Q$ a pocket of $v$ with $m$ triangles. If $m \ge 10$, assume
+$\mm(Q) \ge f_{m+2}$. Then $D_Q \ge 1$.
+\end{theorem}
+
+\emph{The idea.} The surplus $D_Q$ is the total gain of $Q$ at the neighbours of $v$ minus the loss
+$L_m(a, \beta + 1)$, the fan terms of the interior vertices of $Q$. By Lemma~\ref{lem:collapse}, the gain at the
+neighbours of $v$ other than $a, b$ is at least $\gamma_Q\,\Omega(S)$: the scalar gain of the pocket times a sum of
+products of Padovan numbers over the positions of the neighbours. A vertex of degree at least $9$ has at least $7$
+neighbours outside $Q$, and, apart from a few exceptional pockets treated separately, seven such terms outweigh the loss. Since every term is a product of Padovan numbers in
+which the positions enter through the indices, the inequality $D_Q \ge 1$ reduces, through the recurrence
+$p_{k+3} = p_{k+1} + p_k$, to finitely many cases. Single ears ($m = 1$) can be treated directly, as we now show;
+pockets with $m = 2$, and pockets with $m \ge 3$, need a finer bookkeeping, done in Appendices~\ref{app:high} and~\ref{app:three}.
+
+\subsection{One case: single ears}
+
+\begin{proposition}[single ears]\label{prop:ear}
+Let $n \ge 9$ and $\deg v \ge 8$. Every single ear $Q$ of $v$ has $D_Q = \Omega(S) - p_{\alpha+1}p_{\beta+1} \ge 1$.
+\end{proposition}
+\begin{proof}
+Let $Q$ have base $z_az_b$, $b = a + 2$, and interior vertex $w = z_{a+1}$. For $u = z_a, z_b$ the only diagonal of
+$Q$ is removed and $g_Q(u) = 0$. For any other $u = z_r \in N(v)$ let $H = \pi - u$; in $H$ the only neighbours of
+$w$ are $z_a, z_b$, so every maximal matching of $H$ covers $z_a$ or $z_b$, i.e.\ $\nu_H(z_a, z_b) = 0$, and
+Lemma~\ref{lem:add} gives $g_Q(u) = \mm(H - z_a - z_b)$. For $r < a$ this graph consists of paths on $r - 1$,
+$\alpha - r$, $1$ and $\beta$ vertices, so $g_Q(z_r) = p_{r-1}p_{\alpha - r}p_\beta$; symmetrically for $r > b$. With
+$\mm(\pi - w) = p_ap_{n-2-a} = p_{\alpha+1}p_{\beta+1}$ this gives the formula.
+
+Let $\xi_\ell = p_\ell/p_{\ell+1}$, so $\xi_\ell \ge \frac12$, $\xi_\ell \ge \frac23$ for $\ell \ne 2$, and
+$\xi_0 = 1$ (Lemma~\ref{lem:pad}(a),(d)). By Lemma~\ref{lem:Fk} (and $\bs = 0$ for an empty block),
+$D_Q \ge (\xi_\beta\varphi(k_L) + \xi_\alpha\varphi(k_R) - 1)\,p_{\alpha+1}p_{\beta+1}$, with $k_L + k_R =
+d - 2 \ge 6$. Since $\varphi$ is nondecreasing, we may decrease $k_L$ or $k_R$ (keeping them $\ge 1$ if they were)
+until $k_L + k_R = 6$. If $\alpha = 0$, then $k_L = 0$, $\xi_\alpha = 1$ and the bracket is $\ge \varphi(6) - 1 =
+1$; symmetrically if $\beta = 0$. If $\alpha, \beta \ge 1$, then $k_L, k_R \ge 1$, and since $\alpha + \beta = n - 4
+\ge 5$, at most one of $\alpha, \beta$ equals $2$: one of $\xi_\alpha, \xi_\beta$ is $\ge \frac23$ and the other
+$\ge \frac12$. Over the splits $(1,5), (2,4), (3,3), (4,2), (5,1)$ and both assignments of the weights $\frac12,
+\frac23$, the smallest value of $\xi_\beta\varphi(k_L) + \xi_\alpha\varphi(k_R)$ is $\frac76$ (e.g.\
+$\frac12\cdot\frac53 + \frac23\cdot\frac12$). So $D_Q > 0$, and $D_Q$ is an integer.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:highdeg}}
+For $m = 1$ and $m = 2$ this is Propositions~\ref{prop:ear} and~\ref{prop:m2} ($n \ge d + 2 \ge 11$). Let
+$m \ge 3$. Choose $S' \subseteq S$ with $|S'| = 9$ and $\{1, a, b, n-1\} \subseteq S'$; its split is admissible with
+$k_L + k_R = 7$, and by Lemma~\ref{lem:pos}(i) it suffices to show $D_Q(S') \ge 1$. If $m = 4$, $\alpha = 2$ and
+$S'_L = \{1\}$, this is Lemma~\ref{lem:m4}; if $m = 4$, $\beta = 2$ and $S'_R = \{1\}$, the same after reflection
+(Lemma~\ref{lem:pos}(ii); the reflection maps pockets with $m = 4$ to pockets with $m = 4$). Otherwise, the terms
+$r = a, b$ being $\ge 0$, Lemma~\ref{lem:collapse} gives $D_Q(S') \ge \gamma_Q\,\Omega(S') - L_m(a, \beta + 1)$. Here
+$\gamma_Q \ge \mu_m > 0$ (Lemma~\ref{lem:Mmin}(2) for $m \le 9$; (3) and the hypothesis for $m \ge 10$) and
+$\Omega(S') \ge \Omega_9(\alpha, \beta) \ge 0$ (Appendix~\ref{app:blocks}), so $D_Q(S') \ge F_m(\alpha, \beta) \ge 1$
+by Proposition~\ref{prop:core}. \qed
+
+\begin{corollary}\label{cor:highdeg}
+Let $T$ be a triangulation of a convex $n$-gon and $v$ a vertex of degree $\ge 9$ that is not adjacent to all other
+vertices. Assume $\mm(R) \ge f_k$ for every triangulation $R$ of a convex $k$-gon with $12 \le k \le n - 1$. Then
+$C_v \ge 1$, and $\mm(T) \ge f_n + 1$.
+\end{corollary}
+\begin{proof}
+$v$ has a non-neighbour, which is an interior vertex of some pocket; so $v$ has at least one pocket. A pocket with
+$m \ge 10$ triangles is a triangulated $(m+2)$-gon with $12 \le m + 2 \le n - 1$ (it does not contain $v$), so it
+satisfies the hypothesis of Theorem~\ref{thm:highdeg}. Hence $\sum_Q D_Q \ge 1$, $U_v \ge 1$ (Lemma~\ref{lem:U})
+and $C_v \ge 1 + 1 - 1$. By Lemma~\ref{lem:split} and Theorem~\ref{thm:S}, $\mm(T) - f_n = I_v + C_v \ge 1$.
+\end{proof}
+
+\section{The minimum, step 3: maximum degree at most eight}\label{sec:bdeg}
+
+In this section we prove that triangulations in which every vertex has degree at most $8$ have more maximal
+matchings than the fan when $n \ge 10$, and we complete the proof of Theorem~\ref{thm:min}.
+
+\begin{theorem}[bounded degree]\label{thm:bdeg}
+Every triangulation $T$ of a convex $n$-gon with $n \ge 10$ and $\Delta(T) \le 8$ has $\mm(T) > f_n$.
+\end{theorem}
+
+The idea is to bound $\bv(T)/\lambda^{n-1}$ from below, for some $\lambda$ larger than the growth rate of $f_n$, by a
+finite set of vectors that gluing cannot leave.
+
+\subsection{Sets of lower bounds closed under gluing}
+Fix $\Delta_0$ and a rational $\lambda > 1$, and put $z(T) = \bv(T)/\lambda^{n-1}$ for a rooted triangulation on $n$
+vertices; since $(n_1 - 1) + (n_2 - 1) = n - 1$, $z(T) = \cG(z(T_1), z(T_2))$. A \emph{labelled vector} is a pair
+$(\ell, g)$ with $\ell \in \mathbb{Z}^2$ and $g \in \mathbb{R}^9_{\ge 0}$; $(\ell, g)$ \emph{covers} $(\ell', x)$ if
+$\ell \le \ell'$ and $g \le x$ componentwise. Two labels $(a_1, b_1)$, $(a_2, b_2)$ are \emph{compatible} if
+$a_1 + 1 \le \Delta_0$, $b_2 + 1 \le \Delta_0$ and $b_1 + a_2 \le \Delta_0$, and the \emph{product} of two labelled
+vectors with compatible labels is $((a_1 + 1, b_2 + 1), \cG(g_1, g_2))$. By Lemma~\ref{lem:GL} and the degree rule
+that follows it, a rooted triangulation $T$ with $\Delta(T) \le \Delta_0$ and $n \ge 3$ is the product of $T_1$ and
+$T_2$, which have compatible labels and $\Delta(T_i) \le \Delta_0$.
+
+\begin{lemma}\label{lem:monoL}
+If $(\ell_i, g_i)$ covers $(\ell_i^*, x_i)$ for $i = 1, 2$ and $\ell_1^*, \ell_2^*$ are compatible, then $\ell_1,
+\ell_2$ are compatible and the product of $(\ell_1, g_1)$ and $(\ell_2, g_2)$ covers that of $(\ell_1^*, x_1)$ and
+$(\ell_2^*, x_2)$.
+\end{lemma}
+\begin{proof}
+The three compatibility inequalities are preserved when labels decrease, the product labels are monotone in the
+labels, and $\cG(g_1, g_2) \le \cG(x_1, x_2)$ by Lemma~\ref{lem:mono}.
+\end{proof}
+
+For $2 \le i \le N_0$ let $\mathcal{Z}_i$ be the list of labelled vectors $(\lab(T), \bv(T))$ over the rooted triangulations
+$T$ on $i$ vertices with $\Delta(T) \le \Delta_0$, from which every element covered by another element of the list
+is removed. These lists are computed exactly by dynamic programming (products of the lists of smaller sizes, with
+the covered elements removed, which is correct by Lemma~\ref{lem:monoL}). Then every vector is divided by
+$\lambda^{i-1}$ and rounded \emph{down} to a multiple of $2^{-20}$; the list is not reduced again after this
+rounding. Every rooted triangulation $T$ on $i \le N_0$ vertices with $\Delta(T) \le \Delta_0$ is covered by an
+element of $\mathcal{Z}_i$.
+
+\begin{lemma}[closure]\label{lem:tail}
+Let $\cW$ be a finite set of labelled vectors such that every product of elements with compatible labels
+\textup{(a)} of $\mathcal{Z}_i \times \mathcal{Z}_j$ with $i, j \le N_0 < i + j - 1$, \textup{(b)} of $\mathcal{Z}_i \times \cW$ and of
+$\cW \times \mathcal{Z}_i$ with $i \le N_0$, and \textup{(c)} of $\cW \times \cW$, is covered by an element of $\cW$. Then
+every rooted triangulation $T$ on $n > N_0$ vertices with $\Delta(T) \le \Delta_0$ has $(\lab(T), z(T))$ covered by
+an element of $\cW$.
+\end{lemma}
+\begin{proof}
+Induction on $n$. Write $T$ as the product of $T_1$ and $T_2$ (Lemma~\ref{lem:GL}). Each $T_k$ is covered by an
+element of $\mathcal{Z}_{n_k}$ if $n_k \le N_0$, and by an element of $\cW$ otherwise (induction, as $n_k < n$). If both
+$n_k \le N_0$, then $n = n_1 + n_2 - 1 > N_0$ and (a) applies; otherwise (b) or (c) applies. Conclude with
+Lemma~\ref{lem:monoL} and the transitivity of covering.
+\end{proof}
+
+The \emph{dual tree} of a triangulation has one node for each triangle, two nodes being joined when the triangles
+share a side.
+
+\begin{lemma}[balanced cut]\label{lem:centroid}
+Every triangulation of a convex $n$-gon, $n \ge 4$, has a diagonal that cuts off a triangulated polygon with $k$
+triangles, $\lceil (n-3)/3 \rceil \le k \le \lfloor (n-2)/2 \rfloor$.
+\end{lemma}
+\begin{proof}
+The dual tree has $n - 2$ nodes and maximum degree $3$. It has a node $\tau$ (a centroid) whose removal leaves
+components of at most $(n-2)/2$ nodes; they are the parts cut off by the sides of $\tau$ that are diagonals, at
+most three of them, with $n - 3$ triangles in total, so the largest has at least $(n-3)/3$ triangles.
+\end{proof}
+
+Let $\cL_s = \mathcal{Z}_s$ for $s \le N_0$ and $\cL_s = \cW$ for $s > N_0$. With $T'$ as in Lemma~\ref{lem:centroid} ($k + 2$
+vertices) and $T''$ the rest ($n - k$ vertices), Lemma~\ref{lem:CL} gives $\mm(T) = \lambda^n\cC(z(T'), z(T''))$.
+Covering $T'$ and $T''$ by elements of $\cL_{k+2}$ and $\cL_{n-k}$ and using Lemma~\ref{lem:mono} (the degree
+conditions of Lemma~\ref{lem:CL} pass to smaller labels), we get
+\begin{equation}\label{eq:bound}
+  \mm(T) \ \ge\ \lambda^n \min_{\lceil (n-3)/3\rceil \le k \le \lfloor (n-2)/2 \rfloor}\
+  \min_{\substack{((a', b'), g') \in \cL_{k+2},\ ((a'', b''), g'') \in \cL_{n-k}\\ a' + b'' - 1 \le \Delta_0,\
+  b' + a'' - 1 \le \Delta_0}} \cC(g', g'').
+\end{equation}
+For $n \ge 3N_0$ both lists are $\cW$, and the right side is $\kappa_1\lambda^n$ with $\kappa_1 = \min \cC(g', g'')$
+over the pairs of elements of $\cW$ satisfying the two degree conditions.
+
+\begin{lemma}[the fan count]\label{lem:fancount}
+With $\psi' = 1.325$, $f_n \le (n-1)\,\psi'^{\,n-2} + 1$ for all $n \ge 3$.
+\end{lemma}
+\begin{proof}
+$\psi'^3 \ge \psi' + 1$, so $p_k \le \psi'^{\,k}$ for all $k \ge 0$ by induction ($p_k = p_{k-2} + p_{k-3} \le
+\psi'^{\,k-3}(\psi' + 1)$). Each of the $n - 1$ terms of Proposition~\ref{prop:fan} is at most $\psi'^{\,n-2}$.
+\end{proof}
+Hence, if $\kappa_1\lambda^{n_1} > (n_1 - 1)\psi'^{\,n_1-2} + 1$ and $\lambda(n_1 - 1) \ge \psi' n_1$ for some
+$n_1 \ge 3N_0$, then $\kappa_1\lambda^n > (n-1)\psi'^{\,n-2} + 1 \ge f_n$ for all $n \ge n_1$, by induction on $n$:
+multiply by $\lambda$, and use $\lambda(n-1)\psi'^{\,n-2} \ge n\psi'^{\,n-1}$ (the condition $\lambda(n-1) \ge \psi'
+n$ persists since $\lambda > \psi'$) and $\lambda \ge 1$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:bdeg}]
+Take $\Delta_0 = 8$, $N_0 = 8$, $\lambda = 7/5$. The certificate is a set $\cW$ of $4466$ labelled vectors, stored
+in a data file (Appendix~\ref{app:ver}), with integer entries in units of $2^{-20}$, between $0$ and $2^{25}$; the
+entries of the lists $\mathcal{Z}_2, \dots, \mathcal{Z}_8$ lie in the same range (the largest is $1\,591\,562$), so that every product
+is computed exactly in $64$-bit integers (the checking program asserts this bound for $\cW$ and caps the entries of the lists at $2^{25}$, which never takes effect). The checking program recomputes
+$\mathcal{Z}_2, \dots, \mathcal{Z}_8$ from scratch, forms every product in (a), (b), (c) of Lemma~\ref{lem:tail} for every compatible
+pair of labels ($10\,344\,356$ products), rounds it down to a multiple of $2^{-20}$, and checks that it is covered
+by an element of $\cW$. It then evaluates the right side of~\eqref{eq:bound} exactly for $17 \le n \le 32$; it
+exceeds $f_n$ in each case (it is at least $760 > 591 = f_{17}$ at $n = 17$, at least $1064 > 829 = f_{18}$ at
+$n = 18$, \dots). At $n_1 = 32$ the right side equals $\kappa_1\lambda^{32}$ with $\kappa_1 \approx 3.0579$, and
+the program verifies $\kappa_1\lambda^{32} > 31\,\psi'^{\,30} + 1$ and $31\lambda \ge 32\psi'$ exactly; the paragraph
+after Lemma~\ref{lem:fancount} covers $n \ge 32$. For $10 \le n \le 16$, a second program evaluates the right side
+of~\eqref{eq:bound} exactly with the same lists (the range of $k$ in Lemma~\ref{lem:centroid} gives the pairs of
+sizes $(k + 2, n - k)$, for instance $(5, 7)$ and $(6, 6)$ for $n = 10$, and $(7, 11)$, $(8, 10)$, $(9, 9)$ for
+$n = 16$). As $\mm(T)$ is an integer, rounding the right side up gives the lower bounds
+\[
+  \begin{array}{l|rrrrrrr}
+    n & 10 & 11 & 12 & 13 & 14 & 15 & 16\\ \hline
+    \text{lower bound for } \mm(T) & 53 & 78 & 121 & 184 & 258 & 361 & 543\\
+    f_n & 48 & 71 & 101 & 147 & 208 & 297 & 419
+  \end{array}
+\]
+\cp.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:min}}\label{sec:proofmin}
+
+\begin{proposition}[base]\label{prop:base}
+For $3 \le n \le 9$ the minimum of $\mm$ over all triangulations of the convex $n$-gon is $f_n$, and the number of
+labelled triangulations attaining it equals the number of fans ($1, 2$ for $n = 3, 4$ and $n$ for $n \ge 5$).
+\end{proposition}
+\begin{proof}
+Exhaustive enumeration of all $625$ triangulations with $3 \le n \le 9$ ($429$ for $n = 9$), with $\mm$ computed
+by the $9$-state gluing of Section~\ref{sec:rooted}, which is compared with a direct enumeration of the maximal
+matchings of the same triangulations \cp.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:min}]
+Every fan has $\mm = f_n$ (Proposition~\ref{prop:fan}). We prove by induction on $n$ the statement
+$\mathrm{P}(n)$: \emph{$\mm(T) \ge f_n$ for every triangulation $T$ of the convex $n$-gon, with equality only if
+$T$ is a fan.} For $n \le 9$, $\mathrm{P}(n)$ is Proposition~\ref{prop:base} (the minimizers are exactly the fans,
+since there are as many minimizers as fans and every fan is a minimizer). Let $n \ge 10$, assume $\mathrm{P}(k)$ for
+all $k < n$, and let $T$ be a triangulation of the convex $n$-gon that is not a fan.
+
+\emph{Case $\Delta(T) \ge 9$.} Let $v$ be a vertex of degree $d \ge 9$. If $v$ were adjacent to all other vertices,
+the $n - 3$ diagonals at $v$ would be all the diagonals of $T$, and $T$ would be the fan with apex $v$. So $v$ has a
+non-neighbour, and $n \ge d + 2 \ge 11$ (for $n = 10$ this case does not occur: a vertex of degree $9$ of a
+triangulation of the $10$-gon is the apex of a fan). Corollary~\ref{cor:highdeg} applies, its hypothesis being
+$\mathrm{P}(k)$ for $12 \le k \le n - 1$, which holds by the induction hypothesis: $\mm(T) \ge f_n + 1$. Nothing in
+Section~\ref{sec:high} assumes more on $n$: Proposition~\ref{prop:ear} needs $n \ge 9$, and the finite checks
+behind Propositions~\ref{prop:m2} and~\ref{prop:core} and Lemma~\ref{lem:m4} start at $\alpha = \beta = 0$.
+
+\emph{Case $\Delta(T) \le 8$.} Theorem~\ref{thm:bdeg} gives $\mm(T) > f_n$, as $n \ge 10$.
+
+So $\mm(T) > f_n$ for every non-fan, and $\mathrm{P}(n)$ holds.
+\end{proof}
+
+The induction hypothesis enters at one place only: in Lemma~\ref{lem:Mmin}(3), through $\mm(Q) \ge f_{m+2}$ for a
+pocket $Q$ with $m \ge 10$ triangles at a vertex of degree at least $9$ (the inequality, not the equality case). Such
+a pocket has $m \le n - 1 - d \le n - 10$, so the hypothesis is not needed for $n \le 19$. The proof of
+Theorem~\ref{thm:min} uses computation in four places: the base case $n \le 9$ (Proposition~\ref{prop:base}),
+Lemma~\ref{lem:L3} for $m \le 4$, the values $\mu_m$ for $m \le 9$ and the matrix $\Gamma_A$ with finitely many
+base cases of inequalities between Padovan numbers (Appendix~\ref{app:A}), and the certificate of Theorem~\ref{thm:bdeg}. Apart from Lemma~\ref{lem:L3} for $m \le 4$, the interaction term
+(Section~\ref{sec:S}) is handled by hand.
+
+\section{The maximum}\label{sec:max}
+
+\subsection{A finite set that gluing does not leave}
+By Lemma~\ref{lem:CL}, $\mm(T) = \langle \chi, \bv(T)\rangle$ for $T$ rooted at any side, and by
+Lemma~\ref{lem:GL} the vectors $\bv(T)$ are generated from $e_{\sU\sU}$ by the bilinear map $\cG$. For a finite set
+$\cV \subset \mathbb{R}^9_{\ge 0}$ let
+\[
+  \cH(\cV) = \Bigl\{ x \in \mathbb{R}^9 : 0 \le x \le \textstyle\sum_{q \in \cV} \nu_q\, q \text{ for some }
+  \nu_q \ge 0 \text{ with } \sum_q \nu_q \le 1 \Bigr\},
+\]
+the set of nonnegative vectors that lie, entry by entry, below a combination of elements of $\cV$ with nonnegative
+weights of total at most $1$.
+
+\begin{lemma}[invariant set]\label{lem:inv}
+Let $\lambda > 0$ and let $\cV \subset \mathbb{R}^9_{\ge 0}$ be finite with \textup{(i)} $\lambda^{-1} e_{\sU\sU} \in
+\cH(\cV)$ and \textup{(ii)} $\cG(q, q') \in \cH(\cV)$ for all $q, q' \in \cV$. Then $\lambda^{-(n-1)}\bv(T) \in
+\cH(\cV)$ for every rooted triangulation $T$ on $n$ vertices, and $\mm(T) \le \bigl(\max_{q \in \cV}
+\langle\chi, q\rangle\bigr)\, \lambda^{\,n-1}$ for every triangulation $T$ of a convex $n$-gon.
+\end{lemma}
+\begin{proof}
+First, $\cG(\cH(\cV), \cH(\cV)) \subseteq \cH(\cV)$: if $0 \le x \le \sum \nu_q q$ and $0 \le y \le \sum \nu'_{q'}
+q'$, then, by Lemma~\ref{lem:mono} and bilinearity, $0 \le \cG(x, y) \le \sum_{q,q'} \nu_q \nu'_{q'}\, \cG(q,
+q')$; by (ii) each $\cG(q,q')$ is at most $\sum_{p} \nu^{qq'}_p p$ with $\sum_p \nu^{qq'}_p \le 1$, and the total
+weight is at most $(\sum_q \nu_q)(\sum_{q'} \nu'_{q'}) \le 1$. Now induct on $n$: for $n = 2$ use (i); for $n \ge 3$,
+with $T_1, T_2$ as in Lemma~\ref{lem:GL}, $(n_1 - 1) + (n_2 - 1) = n - 1$, so $\lambda^{-(n-1)}\bv(T) =
+\cG(\lambda^{-(n_1-1)}\bv(T_1), \lambda^{-(n_2-1)}\bv(T_2)) \in \cH(\cV)$. Finally $\chi \ge 0$, so $\langle \chi, x
+\rangle \le \max_q \langle \chi, q \rangle$ on $\cH(\cV)$.
+\end{proof}
+
+To obtain the exact rate we take $\lambda = \rho$, and the vectors of $\cV$ have entries in the field $\Q(\rho)$.
+
+\subsection{Strips and the zigzag}
+Define $9 \times 9$ matrices by $Lx = \cG(e_{\sU\sU}, x)$ and $Rx = \cG(x, e_{\sU\sU})$; gluing a single triangle on
+the left or on the right of a rooted triangulation multiplies its vector by $L$ or $R$. The rule of
+Lemma~\ref{lem:GL} is unchanged when $(\sigma_1, \tau_1, \sigma_2, \tau_2)$ is replaced by $(\tau_2, \sigma_2,
+\tau_1, \sigma_1)$ and the output state $(\sigma, \tau)$ by $(\tau, \sigma)$ (the first two items are exchanged,
+the last two are invariant); that is, $J\cG(x, y) = \cG(Jy, Jx)$. As $Je_{\sU\sU} = e_{\sU\sU}$, this gives
+$Rx = \cG(x, e_{\sU\sU}) = J\cG(e_{\sU\sU}, Jx) = JLJx$, so $R = JLJ$. Put $\bA = JL$ (a $9 \times 9$ matrix, not
+to be confused with the $3 \times 3$ matrix $A$ of Section~\ref{sec:prelim}). Triangulations whose dual tree is a
+path (\emph{strips}) have $\bv(T) = W e_{\sU\sU}$ for a word $W$ in $L, R$ of length $n - 2$. The zigzag $Z_n$
+corresponds to an alternating word; since $\chi$ and $e_{\sU\sU}$ are invariant under $J$, $RL = \bA^2$ and
+$LR = J\bA^2J$, this gives $\mm(Z_n) = \langle \chi, \bA^{n-2}e_{\sU\sU}\rangle$.
+
+The characteristic polynomial of $\bA$ is $x\,\Prho(x)$ \cp. Let $w_L, r \in \Q(\rho)^9$ be the left and right
+eigenvectors of $\bA$ for the eigenvalue $\rho$ ($w_L^\T\bA = \rho\,w_L^\T$, $\bA r = \rho\,r$), normalised by
+$(w_L)_{\sU\sU} = 1$ and $\langle w_L, r \rangle = 1$; the checking program of Theorem~\ref{thm:cert} verifies
+$Lr = \rho\,Jr$ and $\langle w_L, r \rangle = 1$ exactly.
+
+\begin{lemma}\label{lem:spec}
+The row $\sU\sF$ of $\bA$ is zero, and the $8 \times 8$ matrix $\bA'$ obtained from $\bA$ by deleting the row and
+the column $\sU\sF$ is \emph{primitive}: $\bA'^{\,8}$ has positive entries \cp. Consequently $\rho$ is a simple
+eigenvalue of $\bA$, every other eigenvalue of $\bA$ has modulus smaller than $\rho$, and $\rho^{-k}\bA^k x \to
+\langle w_L, x \rangle\, r$ for every $x \in \mathbb{R}^9$. Moreover $w_L > 0$, and $r \ge 0$ with $r_{\sU\sF} = 0$.
+\end{lemma}
+\begin{proof}
+Expanding $\det(x\Id - \bA)$ along the zero row gives $x\det(x\Id - \bA')$, and the characteristic polynomial of
+$\bA$ is $x\Prho(x)$; so the eigenvalues of $\bA'$ are the roots of $\Prho$, and those of $\bA$ are these and $0$.
+As $\bA'$ is nonnegative and primitive, by the Perron--Frobenius theorem \cite[Ch.~8]{HornJohnson2013} its spectral
+radius is a simple eigenvalue of $\bA'$, of strictly larger modulus than all other eigenvalues; it is a positive real
+root of $\Prho$ and at least as large as every real root, so it equals $\rho$. Hence $\rho$ is a simple eigenvalue
+of $\bA$ and strictly larger in modulus than the others, and $\rho^{-k}\bA^k$ converges to the matrix $r\,w_L^\T$
+(recall $\langle w_L, r \rangle = 1$). The signs of $w_L$ and $r$ are checked exactly \cp; $r_{\sU\sF} = 0$ because
+$\rho\, r_{\sU\sF} = (\bA r)_{\sU\sF} = 0$.
+\end{proof}
+
+\begin{proposition}[the zigzag; Do\v{s}li\'c--Zubac {\cite[Prop.~5.1]{DoslicZubac2016}}]\label{prop:zigzag}
+The numbers $\mm(Z_n)$ have the generating function
+\[
+  \sum_{k \ge 0} \mm(Z_{k+2})\,x^k = \frac{1 + 3x + 2x^2 + 2x^3 - x^5 - x^6 - x^7}{1 - x^2 - 2x^3 - x^4 - x^5 + x^6 +
+  x^8},
+\]
+and $\mm(Z_n)/\rho^n \to c_0 := \rho^{-2}\langle \chi, r\rangle = 0.5500337886\ldots$
+\end{proposition}
+\begin{proof}
+The generating function is that of~\cite{DoslicZubac2016}, where the graph is the strip of triangles $R_k$, indexed
+by its number $k = n - 2$ of triangles; the denominator is $x^8\Prho(1/x)$, and our transfer computation reproduces
+its coefficients for $n \le 15$ \cp. By Lemma~\ref{lem:spec}, $\rho^{-(n-2)}\bA^{n-2}e_{\sU\sU} \to
+\langle w_L, e_{\sU\sU}\rangle\, r = r$, so $\mm(Z_n)/\rho^n = \rho^{-2}\langle \chi, \rho^{-(n-2)}\bA^{n-2}e_{\sU\sU}
+\rangle \to \rho^{-2}\langle \chi, r\rangle$. This number is computed exactly in $\Q(\rho)$ and enclosed \cp; it
+agrees with the constant $1.454145\cdot\rho^{-2}$ of~\cite{DoslicZubac2016}.
+\end{proof}
+
+\subsection{The certificate}
+
+\begin{theorem}\label{thm:cert}
+There is a set $\cV$ of $760$ vectors in $\Q(\rho)^9_{\ge 0}$ satisfying \textup{(i)} and \textup{(ii)} of
+Lemma~\ref{lem:inv} with $\lambda = \rho$, and $\max_{q \in \cV}\langle \chi, q \rangle = 3\rho^{-2}$.
+\end{theorem}
+
+\begin{proof}[Description of the certificate and of its verification]
+The certificate, a data file (Appendix~\ref{app:ver}), describes each $q \in \cV$ by a recipe:
+$q = \rho^{-1}e_{\sU\sU}$; or $q = t\,r$ with $t = 127/200$ and $r$ the right eigenvector of $\bA$ above; or
+$q = Jq'$; or $q = \cG(q', q'')$, for earlier elements $q', q''$ of $\cV$ ($757$ vectors are of this last kind). The
+checking program computes every $q$ exactly in $\Q(\rho)^9$, using the arithmetic of $\Q[x]/(\Prho)$; signs of
+elements of $\Q(\rho)$ are decided with a rational enclosure of $\rho$ of width below $10^{-48}$. (By Descartes' rule
+of signs $\Prho$ has at most two positive roots; since $\Prho(0) = 1 > 0 > \Prho(1) = -2$ and $\Prho(x) \to \infty$,
+exactly one lies in $(1, \infty)$, so the enclosure obtained by bisection on $[8/5, 17/10]$, where $\Prho(8/5) < 0 <
+\Prho(17/10)$, is an enclosure of $\rho$; the arithmetic is sound because $x \mapsto \rho$ defines a ring
+homomorphism $\Q[x]/(\Prho) \to \mathbb{R}$.) It then checks:
+\begin{enumerate}
+\item every $q \in \cV$ is $\ge 0$, and $\rho^{-1}e_{\sU\sU} \le q$ for some $q \in \cV$ (condition (i));
+\item for each of the $760^2 = 577\,600$ ordered pairs $(q, q')$, the certificate gives either an element $p$ of
+  $\cV$ with $\cG(q, q') \le p$ ($327\,609$ pairs), or weights $\nu_p \in 2^{-40}\mathbb{Z}_{\ge 0}$ with
+  $\sum_p \nu_p \le 1$ and $\cG(q, q') \le \sum_p \nu_p\, p$ (the other pairs); this is condition (ii). Each
+  inequality is first tested with integer enclosures of all entries at scale $2^{160}$; the $1067$ pairs where the
+  enclosures are inconclusive (they contain exact equalities, such as $\cG(\rho^{-1}e_{\sU\sU}, t\,r) = t\,Jr$) are
+  decided exactly in $\Q(\rho)$;
+\item $\langle \chi, q\rangle \le 3\rho^{-2}$ exactly for every $q \in \cV$, with equality for one $q$.
+\end{enumerate}
+Appendix~\ref{app:ver} describes this program and two further programs, written separately, that repeat these
+checks.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:max}}
+By Lemma~\ref{lem:inv} and Theorem~\ref{thm:cert}, $\mm(T) \le 3\rho^{-2}\rho^{\,n-1} = 3\rho^{\,n-3}$; the
+triangle has $3$ maximal matchings. The limit for the zigzag is Proposition~\ref{prop:zigzag}. Finally
+$\mm(Z_n) \le \mm_{\max}(n) \le 3\rho^{\,n-3}$, and $\mm(Z_n)^{1/n} \to \rho$ because $c_0 > 0$; so
+$\mm_{\max}(n)^{1/n} \to \rho$. \qed
+
+\section{The constant}\label{sec:const}
+
+\subsection{A sharper upper bound}\label{sec:sharp}
+The certificate gives more than the constant $3\rho^{-2}$ of Theorem~\ref{thm:cert}. Let $q_0 = \rho^{-1}e_{\sU\sU}$,
+the element of $\cV$ given by the first recipe, and write $z(T) = \rho^{-(n-1)}\bv(T)$ for a rooted triangulation $T$
+on $n$ vertices (as in Section~\ref{sec:bdeg}, now with $\lambda = \rho$), so that $z(T) = q_0$ for the single edge.
+For each ordered pair $(q, q')$ of elements of $\cV$, the certificate stores either an element $p$ or weights
+$\nu_p$; in the first case we take $\nu_p = 1$ and all other weights $0$. Let $\bar\lambda_0$ be the largest weight
+on $q_0$ among these $577\,600$ stored combinations:
+\[
+  \bar\lambda_0 = 242\,062\,656\,025 \cdot 2^{-40} < 0.2201548 \qquad \cp.
+\]
+This is a property of the stored weights, not of the set $\cV$ alone (other admissible weights could give another
+value): no product $\cG(q, q')$ is covered with much weight on the vector $q_0$.
+
+\begin{lemma}\label{lem:lam0}
+For every rooted triangulation $T$ on $n \ge 3$ vertices there are weights $\nu_q \ge 0$ \textup{(}$q \in
+\cV$\textup{)} with $\sum_q \nu_q \le 1$, $\nu_{q_0} \le \bar\lambda_0$ and $z(T) \le \sum_q \nu_q q$.
+\end{lemma}
+\begin{proof}
+Let $T$ be the product of $T_1$ and $T_2$ (Lemma~\ref{lem:GL}). By Lemma~\ref{lem:inv} and Theorem~\ref{thm:cert},
+$z(T_i) \le \sum_q \nu^{(i)}_q q$ with $\nu^{(i)}_q \ge 0$ and $\sum_q \nu^{(i)}_q \le 1$. As in the proof of
+Lemma~\ref{lem:inv}, $z(T) = \cG(z(T_1), z(T_2)) \le \sum_{q, q'} \nu^{(1)}_q\nu^{(2)}_{q'}\,\cG(q, q') \le
+\sum_{q, q'} \nu^{(1)}_q\nu^{(2)}_{q'} \sum_p \nu^{qq'}_p\, p$, where $\nu^{qq'}_p$ are the stored weights of the
+pair $(q, q')$. The total weight is at most $1$, and the weight on $q_0$ is at most
+$\bar\lambda_0\sum_{q,q'}\nu^{(1)}_q\nu^{(2)}_{q'} \le \bar\lambda_0$.
+\end{proof}
+
+Let $q_3 = \cG(q_0, q_0)$, the vector $z(T)$ of the triangle; it belongs to $\cV$, and $Jq_3 = q_3$. Consider the
+bilinear forms
+\[
+  \Upsilon_1(x, x') = \cC\bigl(q_3, \cG(x, x')\bigr), \qquad \Upsilon_2(x, x') = \cC\bigl(q_3, \cG(q_0, \cG(x,
+  x'))\bigr),
+\]
+which have nonnegative coefficients (Lemma~\ref{lem:mono}). They are evaluated on all $577\,600$ ordered pairs of
+elements of $\cV$, with rigorous integer enclosures of all entries at scale $2^{160}$ and, for the two pairs where
+the enclosures do not decide, exactly in $\Q(\rho)$ \cp. This gives:
+\begin{enumerate}
+\item[(i)] $\Upsilon_1(q, q') \le 7\rho^{-5}$ for all $q, q' \in \cV$, with equality only for $(q_0, q_3)$ and
+  $(q_3, q_0)$;
+\item[(ii)] $\Upsilon_1(q_0, q_0) < 0.429226$; $\Upsilon_1(q, q') < 0.615960$ if exactly one of $q, q'$ is $q_0$;
+  and $\Upsilon_1(q, q') < 0.595304$ if neither is $q_0$;
+\item[(iii)] $\Upsilon_2(q_0, q_0) = 7\rho^{-5} < 0.615960$, and $\Upsilon_2(q, q') < 0.593643$ for $(q, q') \ne
+  (q_0, q_0)$.
+\end{enumerate}
+(The equality cases correspond to the pentagon: $\Upsilon_1(q_0, q_3) = \Upsilon_2(q_0, q_0) = \rho^{-5}\mm(F_5)$.)
+
+\begin{theorem}\label{thm:sharp}
+Every triangulation $T$ of a convex $n$-gon with $n \ge 6$ has $\mm(T) \le 0.5998516\,\rho^n$.
+\end{theorem}
+\begin{proof}
+As $n \ge 4$, $T$ has an ear; let $st$ be its third side. By Lemma~\ref{lem:CL}, with $T'$ the ear rooted at
+$(s, t)$ and $T''$ the rest of $T$, rooted at $(t, s)$, with $n - 1 \ge 3$ vertices,
+\[
+  \mm(T) = \cC(\bv(T'), \bv(T'')) = \rho^n\,\cC\bigl(q_3, z(T'')\bigr) = \rho^n\,\Upsilon_1\bigl(z(T_a),
+  z(T_b)\bigr),
+\]
+where $T_a$ and $T_b$, with $n_a + n_b = n$ vertices, are the two parts of $T''$ at its root triangle
+(Lemma~\ref{lem:GL}). Since $Jq_3 = q_3$, the same holds with the orientation of $st$ reversed, and this exchanges
+$T_a$ and $T_b$ (reflected); so we may assume $n_a \le n_b$.
+
+\emph{A first bound, $7\rho^{n-5}$ for $n \ge 4$.} Write $z(T_a) \le \sum_q \nu_q q$ and $z(T_b) \le \sum_q \nu'_q q$
+with total weights at most $1$ (Lemma~\ref{lem:inv}). By (i), $\Upsilon_1(z(T_a), z(T_b)) \le \sum_{q, q'}
+\nu_q\nu'_{q'} \Upsilon_1(q, q') \le 7\rho^{-5}$. (For $n = 5$, every triangulation is a fan and has $f_5 = 7$
+maximal matchings, so this bound is attained.) We now improve it for $n \ge 6$.
+
+\emph{The case $n_a = 2$.} Then $z(T_a) = q_0$ and $T_b$, with $n - 2 \ge 4$ vertices, is the product of $T_u$ and
+$T_w$ with $n_u + n_w = n - 1 \ge 5$, so one of them has at least $3$ vertices. Write $z(T_u) \le \sum_q \nu_q q$ and
+$z(T_w) \le \sum_q \nu'_q q$ with total weights at most $1$, where by Lemma~\ref{lem:lam0} (for the part with at
+least $3$ vertices) $\varpi := \nu_{q_0}\nu'_{q_0} \le \bar\lambda_0$. By (iii), and as $\Upsilon_2 \ge 0$,
+\begin{align*}
+  \frac{\mm(T)}{\rho^n} = \Upsilon_2\bigl(z(T_u), z(T_w)\bigr) &\le \varpi \cdot 7\rho^{-5} + (1 - \varpi) \cdot
+  0.593643 \\
+  &\le \bar\lambda_0 \cdot 0.615960 + (1 - \bar\lambda_0) \cdot 0.593643 < 0.598557.
+\end{align*}
+
+\emph{The case $n_a \ge 3$.} Then $n_b \ge 3$, and by Lemma~\ref{lem:lam0}, $z(T_a) \le \sum_q \nu_q q$ and
+$z(T_b) \le \sum_q \nu'_q q$ with total weights at most $1$ and $\theta := \nu_{q_0} \le \bar\lambda_0$,
+$\theta' := \nu'_{q_0} \le \bar\lambda_0$. Splitting $\sum_{q, q'} \nu_q\nu'_{q'}\Upsilon_1(q, q')$ according to
+whether $q$ and $q'$ equal $q_0$, and using (ii) and $\sum_{q \ne q_0} \nu_q \le 1 - \theta$,
+$\sum_{q \ne q_0} \nu'_q \le 1 - \theta'$, we get
+\[
+  \frac{\mm(T)}{\rho^n} \le \Pi(\theta, \theta') := 0.429226\,\theta\theta' + 0.615960\,\bigl(\theta(1 - \theta') +
+  (1 - \theta)\theta'\bigr) + 0.595304\,(1 - \theta)(1 - \theta').
+\]
+The function $\Pi$ is linear in each variable, so its maximum on $[0, \bar\lambda_0]^2$ is attained at a corner; the
+largest corner value is $\Pi(0, \bar\lambda_0) = \Pi(\bar\lambda_0, 0) = 0.595304 + 0.020656\,\bar\lambda_0 <
+0.5998516$. These rational inequalities are checked exactly \cp.
+\end{proof}
+
+\subsection{A lower bound: the doubly capped zigzag}\label{sec:zstar}
+
+For $m \ge 6$ the zigzag $Z_m$ has vertices $w_1, \dots, w_m$, two of them adjacent when their indices differ by
+$1$ or $2$; its triangles are $w_iw_{i+1}w_{i+2}$, $1 \le i \le m - 2$. For $n \ge 10$ the \emph{doubly capped
+zigzag} $Z_n^{**}$ is the triangulation of the convex $n$-gon obtained from $Z_{n-4}$ by gluing an ear (a triangle
+with one new vertex) on each of the four sides $w_1w_2$, $w_1w_3$, $w_{m-2}w_m$ and $w_{m-1}w_m$, where $m = n - 4$:
+these are the two boundary sides of each of the two end triangles $w_1w_2w_3$ and $w_{m-2}w_{m-1}w_m$
+(Figure~\ref{fig:zstar}). Its dual tree is a path of $n - 6$ triangles with two leaves attached at each end.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.05]
+  \foreach \i in {1,3,5,7,9} { \coordinate (w\i) at ({\i-1},0); }
+  \foreach \i in {2,4,6,8,10} { \coordinate (w\i) at ({\i-1},1.2); }
+  \coordinate (e1) at (-0.45,1.05); \coordinate (e2) at (1,-0.85);
+  \coordinate (e3) at (8,2.05); \coordinate (e4) at (9.45,0.15);
+  \fill[orange!15] (w1) -- (w2) -- (e1) -- cycle; \fill[orange!15] (w1) -- (w3) -- (e2) -- cycle;
+  \fill[orange!15] (w8) -- (w10) -- (e3) -- cycle; \fill[orange!15] (w9) -- (w10) -- (e4) -- cycle;
+  \foreach \i/\j in {1/2,2/3,3/4,4/5,5/6,6/7,7/8,8/9,9/10,1/3,2/4,3/5,4/6,5/7,6/8,7/9,8/10} { \draw (w\i) -- (w\j); }
+  \draw (w1) -- (e1) -- (w2); \draw (w1) -- (e2) -- (w3); \draw (w8) -- (e3) -- (w10); \draw (w9) -- (e4) -- (w10);
+  \draw[blue!70!black, very thick] (w3) -- (w5);
+  \foreach \i in {1,...,10} { \fill (w\i) circle (0.04); }
+  \foreach \i in {1,...,4} { \fill (e\i) circle (0.04); }
+  \foreach \i in {5,7,9} { \node[below] at (w\i) {\small $w_{\i}$}; }
+  \foreach \i in {2,4,6} { \node[above] at (w\i) {\small $w_{\i}$}; }
+  \node[below left] at (w1) {\small $w_1$}; \node[below right] at (w3) {\small $w_3$};
+  \node[above left] at (w8) {\small $w_8$}; \node[right] at (w10) {\small $w_{10}$};
+\end{tikzpicture}
+\caption{The doubly capped zigzag $Z_{14}^{**}$, drawn as a strip: the zigzag $Z_{10}$ with four ears (shaded) on
+the sides $w_1w_2$, $w_1w_3$, $w_8w_{10}$ and $w_9w_{10}$. Rooted at the side $(w_3, w_5)$ (thick), its vector is
+$\cG(R\eta, J\bA^4\eta)$.}
+\label{fig:zstar}
+\end{figure}
+
+Let $\eta = \cG(\cG(e_{\sU\sU}, e_{\sU\sU}), \cG(e_{\sU\sU}, e_{\sU\sU}))$ be the vector of the pentagon rooted at a
+side whose root triangle has two ears; $J\eta = \eta$. Root $Z_n^{**}$ at the side $(w_3, w_5)$. The root triangle
+$w_3w_4w_5$ splits it into two parts (Lemma~\ref{lem:GL}). The part on $(w_3, w_4)$ is the hexagon formed by
+$w_1w_2w_3$, $w_2w_3w_4$ and the two first ears; at its root triangle $w_3w_2w_4$ it splits into the pentagon on
+$(w_3, w_2)$, with vector $\eta$, and the single edge $w_2w_4$, so its vector is $R\eta$. The part on $(w_4, w_5)$
+consists of the triangles $w_iw_{i+1}w_{i+2}$, $4 \le i \le m - 3$, and of the pentagon formed by
+$w_{m-2}w_{m-1}w_m$ and the two last ears. Removing the triangles $w_4w_5w_6, w_5w_6w_7, \dots$ one at a time, as
+for the zigzag in Section~\ref{sec:max}, each step removes a triangle with a side on the boundary, alternately on
+the left and on the right of the current root; so this part has the vector $LRLR\cdots\eta$, with $n - 10$ factors,
+which equals $J\bA^{n-10}\eta$ since $L = J\bA$, $R = \bA J$ and $J\eta = \eta$. Hence
+\begin{equation}\label{eq:zstar}
+  \bv(Z_n^{**}) = \cG\bigl(R\eta,\ J\bA^{\,n-10}\eta\bigr), \qquad \mm(Z_n^{**}) = \bigl\langle \chi,
+  \cG(R\eta, J\bA^{\,n-10}\eta) \bigr\rangle \qquad (n \ge 10).
+\end{equation}
+
+\begin{theorem}\label{thm:zstar}
+For $n \ge 10$, $\mm(Z_n^{**})$ is given by~\eqref{eq:zstar}, and
+\[
+  \lim_{n \to \infty} \frac{\mm(Z_n^{**})}{\rho^n} = c_* := \rho^{-10}\,\langle w_L, \eta\rangle\,\bigl\langle
+  \chi, \cG(R\eta, Jr) \bigr\rangle \ \in \Q(\rho), \qquad c_* = 0.5792198975\ldots
+\]
+In particular $\liminf_n \mm_{\max}(n)/\rho^n \ge c_* > c_0 = 0.5500337886\ldots$
+\end{theorem}
+\begin{proof}
+By~\eqref{eq:zstar},
+\[
+  \frac{\mm(Z_n^{**})}{\rho^n} = \rho^{-10}\bigl\langle \chi, \cG\bigl(R\eta, J \zeta_n\bigr)\bigr\rangle, \qquad
+  \zeta_n = \rho^{-(n-10)}\bA^{n-10}\eta,
+\]
+and $\zeta_n \to \langle w_L, \eta \rangle r$ by Lemma~\ref{lem:spec}; the right side is linear in $\zeta_n$. The
+number $c_*$ is computed exactly in $\Q(\rho)$ and enclosed \cp.
+\end{proof}
+
+\subsection{Proof of Corollary~\ref{cor:rate}}
+By Theorems~\ref{thm:zstar} and~\ref{thm:sharp}, $\mm(Z_n^{**}) \le \mm_{\max}(n) \le 0.5998516\,\rho^n$ for
+$n \ge 10$; divide by $\rho^n$ and let $n \to \infty$. \qed
+
+\section{Two open questions}\label{sec:open}
+
+\emph{Which triangulations have the most maximal matchings?} The zigzag does not, for $n = 6$ and $8 \le n \le 15$
+(Table~\ref{tab:data}). The largest value $\mm_{\max}(n)$ can be computed exactly for small $n$ by dynamic programming
+over the $9$-state vectors, keeping at each size a set of vectors that contains every vector not lying below
+another one, entry by entry; this suffices for the maximum because $\cG$ and $\chi$ have nonnegative coefficients
+(Lemma~\ref{lem:mono}). This exact computation, compared with~\eqref{eq:zstar}, gives $\mm(Z_n^{**}) = \mm_{\max}(n)$
+for $11 \le n \le 17$, while $\mm(Z_{10}^{**}) = 75 < 76 = \mm_{\max}(10)$ (Appendix~\ref{app:ver}).
+
+\begin{conjecture}\label{conj:zstar}
+$\mm_{\max}(n) = \mm(Z_n^{**})$ for every $n \ge 11$.
+\end{conjecture}
+
+By Theorem~\ref{thm:zstar}, the conjecture would imply that $\mm_{\max}(n)/\rho^n$ converges to $c_*$. Without it, we
+do not know whether $\mm_{\max}(n)/\rho^n$ converges; by Corollary~\ref{cor:rate}, all its limit points lie in
+$[c_*, 0.599852)$.
+
+\begin{question}\label{q:nocomputer}
+Is there a proof of Theorem~\ref{thm:min} without computer? The computations are used for the base of the induction
+($n \le 9$), for finitely many cases of the pocket estimates, and for the triangulations of maximum degree at most
+$8$.
+\end{question}
+
+\raggedbottom
+\section*{Reproducibility}
+All programs and data files needed to verify the paper are in the folder \texttt{scripts}, available at
+\url{https://github.com/sinaayyy/maximal-matchings-triangulations}. They need Python~3 (version $3.8$ or later) and
+the package \texttt{numpy}. The command \texttt{python verify\_all.py}, run in that folder, runs all of them (about
+$20$ minutes in total, less than $1$~GB of memory, at most $2$ worker processes) and ends with \texttt{ALL OK}.
+Appendix~\ref{app:ver} lists the steps.
+
+\section*{Use of AI tools}
+The research, the proofs and the verification code were developed with the assistance of AI systems (Claude by
+Anthropic, Antigravity, ChatGPT), which were also used for literature search and drafting. All proofs were re-read
+in separate reviews, some of them AI-assisted; the two certificates (Theorems~\ref{thm:bdeg} and~\ref{thm:cert}) and the
+gluing rules of Lemmas~\ref{lem:GL} and~\ref{lem:CL} were re-checked by separately written programs
+(Appendix~\ref{app:ver}). The references
+were checked against the publisher's record or the arXiv version. The author takes full responsibility for the
+content.
+
+\appendix
+
+\section{Padovan inequalities and the finite cases of Section~\ref{sec:high}}\label{app:A}
+
+\subsection{Padovan inequalities}\label{app:pad}
+Many inequalities are reduced to finitely many cases by the following principle.
+
+\begin{lemma}[base points]\label{lem:base}
+\textup{(a)} Let $M$ be an integer and $h$ a real function defined (at least) on the integers $t \ge M$, with
+$h(t+3) = h(t+1) + h(t)$ for $t \ge M$. If $\theta \ge 0$ and $h(M), h(M+1), h(M+2) \ge \theta$, then $h(t) \ge
+\theta$ for all $t \ge M$.
+
+\textup{(b)} For $i = 1, \dots, k$ let $D_i = E_i \cup \{M_i, M_i + 1, \dots\}$, where $M_i$ is an integer or
+$M_i = \infty$ (then $D_i = E_i$) and $E_i$ is a finite set of integers smaller than $M_i$, and let $h$ be a real
+function on $D = D_1 \times \dots \times D_k$ that satisfies the recurrence of \textup{(a)} in each variable
+$t_i \ge M_i$, the other variables being fixed. Let $B_i = E_i \cup \{M_i, M_i+1, M_i+2\}$ if $M_i < \infty$ and
+$B_i = E_i$ if $M_i = \infty$. If $h \ge \theta \ge 0$ on the finite set $B_1 \times \dots \times B_k$, then
+$h \ge \theta$ on $D$.
+\end{lemma}
+\begin{proof}
+(a) By induction on $t$: $h(t + 3) = h(t+1) + h(t) \ge 2\theta \ge \theta$. (b) By induction on $j$, $h \ge \theta$
+on $D_1 \times \dots \times D_j \times B_{j+1} \times \dots \times B_k$: for $j \ge 1$, fix all variables except
+$t_j$ (those before $j$ in $D_i$, those after in $B_i$); for $t_j \in E_j$ the claim is the induction hypothesis,
+and for $t_j \ge M_j$ (only if $M_j < \infty$) it follows from (a), whose three base values are covered by the
+induction hypothesis. A variable with $M_i = \infty$ thus ranges over the finite set $E_i$ only, and (a) is applied
+in the other variables.
+\end{proof}
+
+A function $t \mapsto K\,p_{t + e}$ ($K$ independent of $t$) satisfies the recurrence of
+Lemma~\ref{lem:base}(a) for $t + e \ge -1$, and so does every linear combination of such functions in which each
+product of Padovan numbers contains the variable $t$ in exactly one factor. We use this remark without further
+mention.
+
+\begin{lemma}\label{lem:pad}
+\begin{enumerate}
+\item[(a)] $p$ is nondecreasing; $p_{k+1} \le 2p_k$ for $k \ge 0$; $p_{k+1} - p_k = p_{k-4}$ for $k \ge 3$.
+\item[(b)] $p_i p_j \ge p_{i+j-2}$ for $i, j \ge 1$.
+\item[(c)] $p_{a+b+2} \le 4p_ap_b$ for $a, b \ge 0$, and $p_{a+b+2} \le 3p_ap_b$ if moreover $a, b \ne 2$.
+\item[(d)] $3p_\ell \ge 2p_{\ell+1}$ for $\ell \ge 0$, $\ell \ne 2$; and $2p_{\ell-1} \ge p_{\ell+1}$ for $\ell \ge 1$.
+\item[(e)] $p_xp_y \ge 2p_{x+y-4}$ for $x, y \ge 1$ with $x, y \ne 2$.
+\item[(f)] $3p_xp_y \ge 2p_{x+y}$ for $x \ge 1$, $y \ge 0$ with $x, y \notin \{2, 4\}$.
+\item[(g)] $p_{\ell-1} \ge 3p_{\ell-5}$ and $p_{\ell-3} \le 2p_{\ell-5}$ for $\ell \ge 12$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) For $k \ge 3$, $p_{k+1} - p_k = (p_{k-1} + p_{k-2}) - (p_{k-2} + p_{k-3}) = p_{k-1} - p_{k-3}$, and this equals
+$p_{k-4}$ by the recurrence at $k - 4 \ge -1$. As $p_0, \dots, p_3 = 1, 1, 1, 2$, $p$ is nondecreasing. For
+$k \ge 2$, $p_{k+1} = p_{k-1} + p_{k-2} \le 2p_k$; for $k = 0, 1$, $p_{k+1} = 1 \le 2$.
+
+(b) Induction on $i$: $i = 1$ is monotonicity, $i = 2$ is trivial, $i = 3$ is $2p_j \ge p_{j+1}$, which is (a). For
+$i \ge 4$, $p_ip_j = p_{i-2}p_j + p_{i-3}p_j \ge p_{i+j-4} + p_{i+j-5} = p_{i+j-2}$, as $i + j - 5 \ge 0$.
+
+(c) The function $4p_ap_b - p_{a+b+2}$ satisfies the recurrence in $a \ge 0$ and in $b \ge 0$; on $[0,2]^2$ it is
+$\ge 4 - p_6 = 0$. Lemma~\ref{lem:base}(b) gives the first claim. For the second, use Lemma~\ref{lem:base}(b) with
+$E_1 = E_2 = \{0, 1\}$ and $M_1 = M_2 = 3$. If $a = 0$: $p_{b+2} = p_b + p_{b-1} \le 2p_b \le 3p_b$ for $b \ge 1$ by
+(a), and $p_2 = 1 \le 3$. If $a = 1$: $p_{b+3} = p_{b+1} + p_b \le 3p_b$ by (a). The cases $b \in \{0, 1\}$ are
+symmetric. On $[3,5]^2$, where $p_3, p_4, p_5 = 2, 2, 3$, the values $3p_ap_b$ are $12, 12, 18, 12, 18, 27$ for
+$(a, b) = (3,3), (3,4), (3,5), (4,4), (4,5), (5,5)$, against $p_{a+b+2} = 7, 9, 12, 12, 16, 21$.
+
+(d) For the first claim use Lemma~\ref{lem:base}(b) with $E = \{0, 1\}$, $M = 3$: at $\ell = 0, 1, 3, 4, 5$ the
+values of $(3p_\ell, 2p_{\ell+1})$ are $(3, 2), (3, 2), (6, 4), (6, 6), (9, 8)$. For the second, $p_2 = 1 \le
+2p_0$, and for $\ell \ge 2$, $p_{\ell+1} = p_{\ell-1} + p_{\ell-2} \le 2p_{\ell-1}$.
+
+(e) By symmetry we may induct on $x$. For $x = 1$: $p_y \ge 2p_{y-3}$, since $p_y = p_{y-2} + p_{y-3}$ for
+$y \ge 3$ and $p_{y-3} = 0$ for $y = 1$. For $x = 3$: $2p_y \ge 2p_{y-1}$. For $x = 4$: $2p_y = 2p_y$. For $x = 5$:
+$3p_y \ge 2p_{y+1}$, which is (d). For $x \ge 6$, $x - 2$ and $x - 3$ are $\ge 3$, and $p_xp_y = p_{x-2}p_y +
+p_{x-3}p_y \ge 2p_{x+y-6} + 2p_{x+y-7} = 2p_{x+y-4}$.
+
+(f) $\delta(x, y) = 3p_xp_y - 2p_{x+y}$ satisfies the recurrence in $x \ge 5$ and in $y \ge 5$. Apply
+Lemma~\ref{lem:base}(b) with $E_1 = \{1, 3\}$, $E_2 = \{0, 1, 3\}$, $M_1 = M_2 = 5$: the $30$ values of $\delta$ on
+$\{1, 3, 5, 6, 7\} \times \{0, 1, 3, 5, 6, 7\}$ are nonnegative \cp.
+
+(g) $p_{11} = 16 \ge 3p_7 = 15$, $p_{12} = 21 \ge 3p_8 = 21$, $p_{13} = 28 \ge 3p_9 = 27$, then
+Lemma~\ref{lem:base}(a). And $p_{\ell-3} = p_{\ell-5} + p_{\ell-6} \le 2p_{\ell-5}$.
+\end{proof}
+
+\begin{lemma}[convolutions]\label{lem:conv}
+For integers $a, c, m \ge 0$ let $L_m(a, c) = \sum_{j=1}^{m} p_{a+j-1}\,p_{c+m-j}$. Then for $m \ge 3$
+\[
+  L_m(a,c) - L_{m-2}(a,c) - L_{m-3}(a,c) = p_{c-1}\,p_{a+m-3} + p_{c+1}\,p_{a+m-2} + p_c\,p_{a+m-1},
+\]
+and $\Sigma_{m+1} - \Sigma_{m-1} - \Sigma_{m-2} = p_{m+2}$ for $m \ge 2$.
+\end{lemma}
+\begin{proof}
+For $j \le m - 3$ the terms cancel by $p_{c+m-j} = p_{c+m-j-2} + p_{c+m-j-3}$. What remains is
+$p_{a+m-3}(p_{c+2} - p_c) + p_{a+m-2}p_{c+1} + p_{a+m-1}p_c$, and $p_{c+2} - p_c = p_{c-1}$. The second identity is
+the case $a = c = 0$ with $m + 1$ in place of $m$ (as $\Sigma_m = L_m(0,0)$, $p_{-1} = 0$, $p_0 = p_1 = 1$).
+\end{proof}
+
+\subsection{Block bounds}\label{app:blocks}
+We use the notation of Section~\ref{sec:high} ($\bs$, $\bsmin$, admissible splits).
 
 \begin{lemma}\label{lem:Fk}
 Let $\ell \ge 1$ and $R \subseteq [1, \ell]$ with $1 \in R$, $|R| = k$. Then $\bs(\ell, R) \ge \varphi(k)\,
@@ -910,36 +1566,12 @@ $k \ge 1$), and for an admissible split with $k_L + k_R = 7$
   \Omega_9(\alpha, \beta) = p_\beta\,\bhat(\alpha, k_L) + p_\alpha\,\bhat(\beta, k_R),
 \]
 so that $\Omega(S') \ge \Omega_9(\alpha, \beta) \ge 0$ whenever $|S'| = 9$ (by Lemma~\ref{lem:Bstar},
-$\bhat \le \bsmin$). The values $\bsmin(\ell, k)$, $\ell \le 13$, are computed by brute force \comp{A6, A7}.
+$\bhat \le \bsmin$). The values $\bsmin(\ell, k)$, $\ell \le 13$, are computed by listing all sets $R$ \cp.
 
-\subsection{Single ears and pockets with two triangles}
-
-\begin{proposition}[single ears]\label{prop:ear}
-Let $n \ge 9$ and $\deg v \ge 8$. Every single ear $Q$ of $v$ has $D_Q = \Omega(S) - p_{\alpha+1}p_{\beta+1} \ge 1$.
-\end{proposition}
-\begin{proof}
-Let $Q$ have base $z_az_b$, $b = a + 2$, and interior vertex $w = z_{a+1}$. For $u = z_a, z_b$ the only diagonal of
-$Q$ is removed and $g_Q(u) = 0$. For any other $u = z_r \in N(v)$ let $H = \pi - u$; in $H$ the only neighbours of
-$w$ are $z_a, z_b$, so every maximal matching of $H$ covers $z_a$ or $z_b$, i.e.\ $\nu_H(z_a, z_b) = 0$, and
-Lemma~\ref{lem:add} gives $g_Q(u) = \mm(H - z_a - z_b)$. For $r < a$ this graph consists of paths on $r - 1$,
-$\alpha - r$, $1$ and $\beta$ vertices, so $g_Q(z_r) = p_{r-1}p_{\alpha - r}p_\beta$; symmetrically for $r > b$. With
-$\mm(\pi - w) = p_ap_{n-2-a} = p_{\alpha+1}p_{\beta+1}$ this gives the formula.
-
-Let $\xi_\ell = p_\ell/p_{\ell+1}$, so $\xi_\ell \ge \frac12$, $\xi_\ell \ge \frac23$ for $\ell \ne 2$, and
-$\xi_0 = 1$ (Lemma~\ref{lem:pad}(a),(d)). By Lemma~\ref{lem:Fk} (and $\bs = 0$ for an empty block),
-$D_Q \ge (\xi_\beta\varphi(k_L) + \xi_\alpha\varphi(k_R) - 1)\,p_{\alpha+1}p_{\beta+1}$, with $k_L + k_R =
-d - 2 \ge 6$. Since $\varphi$ is nondecreasing, we may decrease $k_L$ or $k_R$ (keeping them $\ge 1$ if they were)
-until $k_L + k_R = 6$. If $\alpha = 0$, then $k_L = 0$, $\xi_\alpha = 1$ and the bracket is $\ge \varphi(6) - 1 =
-1$; symmetrically if $\beta = 0$. If $\alpha, \beta \ge 1$, then $k_L, k_R \ge 1$, and since $\alpha + \beta = n - 4
-\ge 5$, at most one of $\alpha, \beta$ equals $2$: one of $\xi_\alpha, \xi_\beta$ is $\ge \frac23$ and the other
-$\ge \frac12$. Over the splits $(1,5), (2,4), (3,3), (4,2), (5,1)$ and both assignments of the weights $\frac12,
-\frac23$, the smallest value of $\xi_\beta\varphi(k_L) + \xi_\alpha\varphi(k_R)$ is $\frac76$ (e.g.\
-$\frac12\cdot\frac53 + \frac23\cdot\frac12$). So $D_Q > 0$, and $D_Q$ is an integer.
-\end{proof}
-
+\subsection{Pockets with two triangles}\label{app:high}
 A pocket with $m = 2$ has vertices $s = z_a, w_1, w_2, t = z_b$ and either the diagonal $w_1t$ (\emph{shape~A}) or
 $sw_2$ (\emph{shape~B}). The reflection of Lemma~\ref{lem:pos}(ii) exchanges the two shapes, and $\Gamma_B =
-\Gamma_A^\T$, where a direct computation from the definitions \comp{A6} gives
+\Gamma_A^\T$, where a direct computation from the definitions \cp\ gives
 \[
   \Gamma_A = \begin{pmatrix} 0&1&1\\ 0&1&2\\ 0&1&1 \end{pmatrix} \qquad (\text{rows and columns } \sM, \sU, \sF).
 \]
@@ -962,7 +1594,6 @@ $r \in S'_L \cup \{a\}$, $a = \alpha + 1$, give the first term. For $r \ge b$, w
 $g_Q(z_r) = p_{i-1}(p_{\alpha+2}\,p_{\beta - i} + (x_a)_\sU(x_{r-b})_\sF)$, and $r = b$ gives $0$. The loss is
 $L_2(a, \beta + 1) = p_ap_{\beta+2} + p_{a+1}p_{\beta+1}$.
 \end{proof}
-\comp{A6} checks this formula and the mirror symmetry on $21\,279$ contexts with $n \le 18$ (cross-check).
 
 \begin{proposition}[$m = 2$]\label{prop:m2}
 If $\deg v \ge 9$, every pocket of $v$ with $m = 2$ has $D_Q \ge 1$.
@@ -976,7 +1607,7 @@ Lemma~\ref{lem:m2}. The set $S'_L \cup \{\alpha+1\}$ contains $1$ and has $k_L +
   D_Q(S') \ge G_2(\alpha, \beta) := p_\beta\, \bs'(\alpha + 2, k_L + 1) + p_{\alpha+2}\,\bs'(\beta, k_R) -
   p_{\alpha+1}p_{\beta+2} - p_{\alpha+2}p_{\beta+1}.
 \]
-For each split, $G_2 \ge 1$ at every admissible point with $\alpha \le 13$, $\beta \le 15$ \comp{A7}. For
+For each split, $G_2 \ge 1$ at every admissible point with $\alpha \le 13$, $\beta \le 15$ \cp. For
 $\alpha \ge 11$ and for $\beta \ge 13$, $G_2$ satisfies the recurrence in that variable (every term contains that
 variable in exactly one factor $p_{\alpha + e}$, resp.\ $p_{\beta + e}$, with index $\ge 6$), and admissibility does
 not depend on $\alpha$ for $\alpha \ge 11$, nor on $\beta$ for $\beta \ge 13$. Lemma~\ref{lem:base}(b), with
@@ -985,7 +1616,7 @@ $k_L = 0$ (resp.\ $k_R = 0$) the only admissible value is $\alpha = 0$ (resp.\ $
 $M_1 = \infty$ (resp.\ $M_2 = \infty$).
 \end{proof}
 
-\subsection{Pockets with at least three triangles}
+\subsection{Pockets with at least three triangles}\label{app:three}
 
 For $m \ge 3$ and an admissible split with $k_L + k_R = 7$ put
 \[
@@ -1000,8 +1631,8 @@ $F_m(\alpha, \beta) \ge 1$ for every $m \ge 3$ and every admissible $(\alpha, \b
 \end{proposition}
 \begin{proof}
 \emph{Step 1: $(\alpha, \beta) \in [0, 14]^2$, all $m$.} Fix the point and the split; then $\Omega = \Omega_9(\alpha,
-\beta)$ is a number, and with $a = \alpha + 1$, $c = \beta + 1$ let $G(m) = \mu_m\Omega - L_m(a, c)$. The computation
-\comp{A7} checks, for all $792$ pairs (point, split), that $G(m) \ge 1$ for $3 \le m \le 12$ (non-exceptional cases)
+\beta)$ is a number, and with $a = \alpha + 1$, $c = \beta + 1$ let $G(m) = \mu_m\Omega - L_m(a, c)$. A computation
+\cp\ checks, for all $792$ pairs (point, split), that $G(m) \ge 1$ for $3 \le m \le 12$ (non-exceptional cases)
 and that $H(13), H(14), H(15) \ge 0$, where
 \[
   H(m) = \Omega\,p_{m+2} - p_{c-1}p_{a+m-3} - p_{c+1}p_{a+m-2} - p_cp_{a+m-1}.
@@ -1018,8 +1649,7 @@ $L_m(\alpha+1, \beta+1)$; likewise in $\beta \ge 12$; and admissibility does not
 $E_2$ the admissible values below $12$, from which the exceptional values ($\alpha = 2$ if $m = 4$ and $k_L = 1$,
 resp.\ $\beta = 2$ if $m = 4$ and $k_R = 1$) are removed; if $k_L = 0$ (resp.\ $k_R = 0$), the only admissible
 value is $\alpha = 0$ (resp.\ $\beta = 0$), and we take $E_1 = \{0\}$, $M_1 = \infty$ (resp.\ $E_2 = \{0\}$,
-$M_2 = \infty$). The finite set required by the lemma lies in
-$[0,14]^2$, where Step~1 applies.
+$M_2 = \infty$). The finite set required by the lemma lies in $[0,14]^2$, where Step~1 applies.
 \end{proof}
 
 \begin{lemma}[the exceptional pockets]\label{lem:m4}
@@ -1035,739 +1665,94 @@ The terms $r = 1, 3, 8$ of $\sum_{r \in S'} g_Q(z_r)$ are $p_0x_2^\T\Gamma_Qx_{\
 x_{\beta+1}$ and $p_\beta x_3^\T\Gamma_Qx_0$ (Lemma~\ref{lem:gain}(b)). For $r > b$, Lemma~\ref{lem:collapse} and
 $\gamma_Q \ge \mu_4 = 5$ give $p_{n-1-r}x_3^\T\Gamma_Qx_{r-b} \ge 5p_2p_{n-1-r}p_{r-b-1}$, and these terms sum to at
 least $5\,\bs(\beta, S'_R) \ge 5\,\bhat(\beta, 6)$. This is the first inequality. For each of the $14$ matrices
-$\Gamma_Q$, the right-hand side satisfies the recurrence in $\beta \ge 12$ (as $x_{k+3} = x_{k+1} + x_k$), and the
-computation \comp{A7} checks that it is $\ge 1$ for $6 \le \beta \le 14$; Lemma~\ref{lem:base}(a) gives all
+$\Gamma_Q$, the right-hand side satisfies the recurrence in $\beta \ge 12$ (as $x_{k+3} = x_{k+1} + x_k$), and a
+computation \cp\ checks that it is $\ge 1$ for $6 \le \beta \le 14$; Lemma~\ref{lem:base}(a) gives all
 $\beta \ge 6$ (note $\beta \ge k_R = 6$).
 \end{proof}
-Without Lemma~\ref{lem:m4} the bound $\mu_4\Omega_9 - L_4$ would not suffice: it fails at the exceptional points for
-$9 \le \beta \le 14$ \comp{A7}.
 
-\begin{theorem}[pockets at a vertex of degree at least nine]\label{thm:highdeg}
-Let $v$ be a vertex of degree $d \ge 9$ and $Q$ a pocket of $v$ with $m$ triangles. If $m \ge 10$, assume
-$\mm(Q) \ge f_{m+2}$. Then $D_Q \ge 1$.
-\end{theorem}
-\begin{proof}
-For $m = 1$ and $m = 2$ this is Propositions~\ref{prop:ear} and~\ref{prop:m2} ($n \ge d + 2 \ge 11$). Let
-$m \ge 3$. Choose $S' \subseteq S$ with $|S'| = 9$ and $\{1, a, b, n-1\} \subseteq S'$; its split is admissible with
-$k_L + k_R = 7$, and by Lemma~\ref{lem:pos}(i) it suffices to show $D_Q(S') \ge 1$. If $m = 4$, $\alpha = 2$ and
-$S'_L = \{1\}$, this is Lemma~\ref{lem:m4}; if $m = 4$, $\beta = 2$ and $S'_R = \{1\}$, the same after reflection
-(Lemma~\ref{lem:pos}(ii); the reflection maps pockets with $m = 4$ to pockets with $m = 4$). Otherwise, the terms
-$r = a, b$ being $\ge 0$, Lemma~\ref{lem:collapse} gives $D_Q(S') \ge \gamma_Q\,\Omega(S') - L_m(a, \beta + 1)$. Here
-$\gamma_Q \ge \mu_m > 0$ (Lemma~\ref{lem:Mmin}(2) for $m \le 9$; (3) and the hypothesis for $m \ge 10$) and
-$\Omega(S') \ge \Omega_9(\alpha, \beta) \ge 0$, so $D_Q(S') \ge F_m(\alpha, \beta) \ge 1$ by
-Proposition~\ref{prop:core}.
-\end{proof}
-As a cross-check, \comp{A7} evaluates $D_Q(S')$ exactly, from the gain formula and the exact gain matrices, for
-every $13 \le n \le 18$, every position set $S'$ of size $9$ containing $1, a, b, n - 1$ and every triangulated
-pocket with $1 \le m \le 6$ on $(a, b)$ ($193\,245$ triples in total), and finds $D_Q(S') \ge 1$ in each case.
-
-\begin{corollary}\label{cor:highdeg}
-Let $T$ be a triangulation of a convex $n$-gon and $v$ a vertex of degree $\ge 9$ that is not adjacent to all other
-vertices. Assume $\mm(R) \ge f_k$ for every triangulation $R$ of a convex $k$-gon with $12 \le k \le n - 1$. Then
-$C_v \ge 1$, and $\mm(T) \ge f_n + 1$.
-\end{corollary}
-\begin{proof}
-$v$ has a non-neighbour, which is an interior vertex of some pocket; so $v$ has at least one pocket. A pocket with
-$m \ge 10$ triangles is a triangulated $(m+2)$-gon with $12 \le m + 2 \le n - 1$ (it does not contain $v$), so it
-satisfies the hypothesis of Theorem~\ref{thm:highdeg}. Hence $\sum_Q D_Q \ge 1$, $U_v \ge 1$ (Lemma~\ref{lem:U})
-and $C_v \ge 1 + 1 - 1$. By Lemma~\ref{lem:split} and Theorem~\ref{thm:S}, $\mm(T) - f_n = I_v + C_v \ge 1$.
-\end{proof}
-
-\section{Rooted triangulations and the nine-state vector}\label{sec:rooted}
-
-This section is used both for triangulations of bounded degree (Section~\ref{sec:bdeg}) and for the growth rate
-(Section~\ref{sec:growth}).
-
-A \emph{rooted triangulation} on $n \ge 2$ vertices is a triangulation of a convex $n$-gon with a side $uv$, the
-\emph{root}, whose ends are ordered ($n = 2$: a single edge $uv$). Let $G^-$ be its graph without the root edge. A
-matching of $G^-$ is \emph{admissible} if it covers every edge of $G^-$ not incident to $u$ or $v$. Its
-\emph{state} is the pair $(s_u, s_v) \in \{\sM, \sU, \sF\}^2$ of the states of $u$ and $v$ defined in
-Section~\ref{sec:S}, computed in $G^-$: $\sM$ if covered, $\sU$ if uncovered with all neighbours in $G^-$ covered,
-$\sF$ if uncovered with an uncovered neighbour in $G^-$. The vector $\bv(T) \in \mathbb{Z}_{\ge0}^9$ counts the
-admissible matchings by state, in the order $\sM\sM, \sM\sU, \sM\sF, \sU\sM, \sU\sU, \sU\sF, \sF\sM, \sF\sU, \sF\sF$.
-For the single edge, $G^-$ has no edges and $\bv = e_{\sU\sU}$. The \emph{labels} of $T$ are $\lab(T) = (\deg_T u,
-\deg_T v)$, the root edge counted; the single edge has labels $(1, 1)$. The \emph{reflection} $J$ exchanges the
-coordinates $(\sigma, \tau)$ and $(\tau, \sigma)$; it corresponds to exchanging $u$ and $v$.
-
-\begin{lemma}[gluing]\label{lem:GL}
-Let $n \ge 3$ and let $uwv$ be the triangle on the root. It splits $T$ into $T_1$ (root $(u, w)$, $n_1$ vertices,
-labels $(a_1, b_1)$) and $T_2$ (root $(w, v)$, $n_2$ vertices, labels $(a_2, b_2)$), with $n_1 + n_2 = n + 1$. Then
-$\bv(T) = \cG(\bv(T_1), \bv(T_2))$ for the bilinear map $\cG : \mathbb{R}^9 \times \mathbb{R}^9 \to \mathbb{R}^9$
-defined on basis vectors as follows; moreover $\lab(T) = (a_1 + 1, b_2 + 1)$ and $\deg_T w = b_1 + a_2$.
-
-For a state $(\sigma_1, \tau_1)$ of $T_1$ and a state $(\sigma_2, \tau_2)$ of $T_2$ (so $\tau_1$ and $\sigma_2$ are
-two states of $w$), let $\omega = \sM$ if $\sM \in \{\tau_1, \sigma_2\}$, $\omega = \sF$ if $\sF \in \{\tau_1,
-\sigma_2\}$ and $\sM \notin \{\tau_1, \sigma_2\}$, and $\omega = \sU$ otherwise. If $\tau_1 = \sigma_2 = \sM$ then
-$\cG(e_{\sigma_1\tau_1}, e_{\sigma_2\tau_2}) = 0$. Otherwise $\cG(e_{\sigma_1\tau_1}, e_{\sigma_2\tau_2})$ is the sum
-of
-\begin{itemize}
-\item $e_{\sM\tau_2}$ if $\sigma_1 \ne \sM$ and $\omega \ne \sM$ (the edge $uw$ is added);
-\item $e_{\sigma_1\sM}$ if $\tau_2 \ne \sM$ and $\omega \ne \sM$ (the edge $wv$ is added);
-\item $e_{\sigma_1\tau_2}$ if $\omega = \sM$ (no edge added, $w$ already covered);
-\item $e_{\bar\sigma_1\bar\tau_2}$ if $\omega = \sU$ (no edge added, $w$ uncovered), where $\bar x = \sM$ if
-  $x = \sM$ and $\bar x = \sF$ otherwise.
-\end{itemize}
-\end{lemma}
-
-\begin{proof}
-The edges of $G^-(T)$ are those of $G^-(T_1)$, those of $G^-(T_2)$, and $uw$, $wv$; these sets are disjoint, and
-$V(T_1) \cap V(T_2) = \{w\}$. A matching $N$ of $G^-(T)$ is therefore a triple $(N_1, N_2, N_0)$ of matchings of
-$G^-(T_1)$, $G^-(T_2)$ and of the path $u\,w\,v$, such that no vertex is covered twice.
-
-\emph{Admissibility.} The edges of $G^-(T)$ not incident to $u$ or $v$ are the edges of $G^-(T_1)$ and $G^-(T_2)$
-other than those at $u$, resp.\ $v$. An edge $xy$ of $G^-(T_1)$ with $x, y \notin \{u, w\}$ is covered by $N$ if and
-only if it is covered by $N_1$, because $N_2$ and $N_0$ do not touch $x, y$. An edge $wx$ of $G^-(T_1)$ ($x \ne u$,
-as $uw$ is the root of $T_1$) is covered if and only if $w$ is covered by $N$ or $x$ is covered by $N_1$. Hence $N$
-is admissible if and only if $N_1$ and $N_2$ are admissible and, in case $w$ is not covered by $N$, all neighbours
-of $w$ in $G^-(T_1)$ and in $G^-(T_2)$ are covered, i.e.\ $w$ has state $\sU$ both in $(T_1, N_1)$ and in $(T_2,
-N_2)$.
-
-\emph{States of $u$ and $v$.} The neighbours of $u$ in $G^-(T)$ are its neighbours in $G^-(T_1)$, whose coverage is
-decided by $N_1$, and the new neighbour $w$. So if $u$ is uncovered by $N$, its state in $T$ is its state $\sigma_1$
-in $T_1$ when $w$ is covered by $N$, and it is $\sF$ when $w$ is uncovered ($w$ is then an uncovered neighbour). The
-same holds for $v$ with $\tau_2$. This is the point where the new adjacency of $u$ and $v$ to $w$ enters.
-
-\emph{Enumeration.} Let $N_1, N_2$ be admissible with states $(\sigma_1, \tau_1)$, $(\sigma_2, \tau_2)$. If $\tau_1 =
-\sigma_2 = \sM$, $w$ is covered twice: no contribution. If exactly one of them is $\sM$ ($\omega = \sM$), $w$ is
-covered, $N_0 = \emptyset$ is forced, and the state is $(\sigma_1, \tau_2)$. If neither is $\sM$, $w$ is uncovered by
-$N_1, N_2$ and $N_0$ is one of $\{uw\}$ (allowed iff $\sigma_1 \ne \sM$; state $(\sM, \tau_2)$), $\{wv\}$ (allowed
-iff $\tau_2 \ne \sM$; state $(\sigma_1, \sM)$), or $\emptyset$; in the last case $w$ stays uncovered, which is
-admissible iff $\tau_1 = \sigma_2 = \sU$ ($\omega = \sU$), and then the state is $(\bar\sigma_1, \bar\tau_2)$ by the
-previous paragraph. This is the definition of $\cG$; since $N \mapsto (N_1, N_2, N_0)$ is a bijection, summing over
-all pairs $(N_1, N_2)$ gives $\bv(T) = \cG(\bv(T_1), \bv(T_2))$.
-
-\emph{Labels.} $u$ has its edges in $T_1$ (including $uw$) and the root $uv$; similarly $v$; and the edges of $T$ at
-$w$ are those of $T_1$ (including $uw$) and of $T_2$ (including $wv$).
-\end{proof}
-
-Every vertex of $T$ other than $u, v$ is the middle vertex $w$ of exactly one gluing in the recursive decomposition
-of $T$ (by induction: $w$ itself, and the vertices of $T_1$, resp.\ $T_2$, other than their roots), and its degree in
-$T$ is the value $b_1 + a_2$ at that gluing, since a sub-triangulation meets the rest of $T$ only at its root.
-Consequently $\Delta(T) \le \Delta_0$ if and only if $\lab(T) \le (\Delta_0, \Delta_0)$ and every gluing in the
-recursive decomposition satisfies $b_1 + a_2 \le \Delta_0$.
-
-\begin{lemma}[closing along an edge]\label{lem:CL}
-Let $st$ be an edge of $T$, splitting $T$ into $T'$, rooted at $(s, t)$ with labels $(a', b')$, and $T''$, rooted at
-$(t, s)$ with labels $(a'', b'')$ (if $st$ is a side of the polygon, $T''$ is the single edge). Then
-$\mm(T) = \cC(\bv(T'), \bv(T''))$, where $\cC$ is the bilinear form such that $\cC(e_{\sigma\tau}, e_{\tau'\sigma'})$
-(states $\sigma, \tau$ of $s, t$ in $T'$ and $\tau', \sigma'$ of $t, s$ in $T''$) is the number of $\varepsilon \in
-\{0, 1\}$ such that: $\sigma, \sigma'$ are not both $\sM$, and $\tau, \tau'$ are not both $\sM$; if $\varepsilon =
-1$, none of $\sigma, \sigma', \tau, \tau'$ is $\sM$; and, calling $s$ covered iff $\sM \in \{\sigma, \sigma'\}$ or
-$\varepsilon = 1$ (similarly $t$), an uncovered $s$ has $\sigma, \sigma' \ne \sF$, an uncovered $t$ has $\tau, \tau'
-\ne \sF$, and $s, t$ are not both uncovered. Moreover $\deg_T s = a' + b'' - 1$ and $\deg_T t = b' + a'' -
-1$. In particular, rooting $T$ at any side,
-\[
-  \mm(T) = \cC(\bv(T), e_{\sU\sU}) = \langle \chi, \bv(T) \rangle, \qquad \chi = (1, 1, 0, 1, 1, 1, 0, 1, 1).
-\]
-\end{lemma}
-\begin{proof}
-The edges of $T$ are those of $G^-(T')$, those of $G^-(T'')$, and $st$, disjointly, and $V(T') \cap V(T'') = \{s, t\}$.
-A matching $N$ of $T$ is a triple $(N', N'', \varepsilon)$, $\varepsilon = [st \in N]$, in which $s$ and $t$ are
-covered at most once. As in the previous proof, the edges not incident to $s$ or $t$ are covered iff $N'$ and
-$N''$ are admissible. If $s$ is covered, its edges are covered. If $s$ is uncovered, its edges in $G^-(T')$ are
-covered iff $\sigma \ne \sF$, those in $G^-(T'')$ iff $\sigma' \ne \sF$, and the edge $st$ iff $t$ is covered. The same
-holds for $t$. These are the listed conditions, so $N$ is a maximal matching iff they hold. The degrees: $st$ is
-counted in both labels. For the last formula, evaluate $\cC(e_{\sigma\tau}, e_{\sU\sU})$: it is $1$ for
-$\sigma\tau \in \{\sM\sM, \sM\sU, \sU\sM\}$ ($\varepsilon = 0$) and for $\sigma, \tau \in \{\sU, \sF\}$
-($\varepsilon = 1$), and $0$ for $\sM\sF$ and $\sF\sM$.
-\end{proof}
-The script \comp{B1} compares $\langle \chi, \bv(T)\rangle$ computed with $\cG$ against a direct count for all rooted
-triangulations with $n \le 9$, and \comp{A8} (step~0) compares $\cG$, $\cC$, the labels and the degree rule with brute
-force for all rooted triangulations with at most $9$, resp.\ $10$, vertices (cross-checks). The same $9$-state
-gluing is used to compute $\mm$ in the base case $n \le 9$ \comp{A1}, where it is also compared with brute force.
-
-\begin{lemma}[monotonicity]\label{lem:mono}
-$\cG$ and $\cC$ have nonnegative integer coefficients. Hence, if $0 \le g_i \le x_i$ componentwise ($i = 1, 2$),
-then $\cG(g_1, g_2) \le \cG(x_1, x_2)$ and $\cC(g_1, g_2) \le \cC(x_1, x_2)$.
-\end{lemma}
-\begin{proof}
-The coefficients are numbers of configurations. By bilinearity, $\cG(x_1, x_2) - \cG(g_1, g_2) = \cG(x_1 - g_1,
-x_2) + \cG(g_1, x_2 - g_2)$, and both terms are $\ge 0$ because all arguments are $\ge 0$. The same holds for $\cC$.
-\end{proof}
-
-\section{Bounded maximum degree}\label{sec:bdeg}
-
-In this section we prove that triangulations of maximum degree at most $8$ have many more maximal matchings than
-the fan.
-
-\begin{theorem}[bounded degree]\label{thm:bdeg}
-Every triangulation $T$ of a convex $n$-gon with $n \ge 10$ and $\Delta(T) \le 8$ has $\mm(T) > f_n$.
-\end{theorem}
-
-The idea is to bound $\bv(T)/\lambda^{n-1}$ from below, for some $\lambda > \psi$, by a finite set of vectors that
-is stable under gluing.
-
-\subsection{Invariant up-sets}
-Fix $\Delta_0$ and a rational $\lambda > 1$, and put $z(T) = \bv(T)/\lambda^{n-1}$ for a rooted triangulation on $n$
-vertices; since $(n_1 - 1) + (n_2 - 1) = n - 1$, $z(T) = \cG(z(T_1), z(T_2))$. A \emph{labelled vector} is a pair
-$(\ell, g)$ with $\ell \in \mathbb{Z}^2$ and $g \in \mathbb{R}^9_{\ge 0}$; $(\ell, g)$ \emph{covers} $(\ell', x)$ if $\ell \le \ell'$
-and $g \le x$ componentwise. Two labels $(a_1, b_1)$, $(a_2, b_2)$ are \emph{compatible} if $a_1 + 1 \le \Delta_0$,
-$b_2 + 1 \le \Delta_0$ and $b_1 + a_2 \le \Delta_0$, and the \emph{product} of two labelled vectors with compatible
-labels is $((a_1 + 1, b_2 + 1), \cG(g_1, g_2))$. By Lemma~\ref{lem:GL} and the remark after it, a rooted
-triangulation $T$ with $\Delta(T) \le \Delta_0$ and $n \ge 3$ is the product of $T_1$ and $T_2$, which have
-compatible labels and $\Delta(T_i) \le \Delta_0$.
-
-\begin{lemma}\label{lem:monoL}
-If $(\ell_i, g_i)$ covers $(\ell_i^*, x_i)$ for $i = 1, 2$ and $\ell_1^*, \ell_2^*$ are compatible, then $\ell_1, \ell_2$ are
-compatible and the product of $(L_1, g_1)$ and $(L_2, g_2)$ covers that of $(L_1^*, x_1)$ and $(L_2^*, x_2)$.
-\end{lemma}
-\begin{proof}
-The three compatibility inequalities are preserved when labels decrease, the product labels are monotone in the
-labels, and $\cG(g_1, g_2) \le \cG(x_1, x_2)$ by Lemma~\ref{lem:mono}.
-\end{proof}
-
-For $2 \le i \le N_0$ let $Z_i$ be the list of Pareto-minimal labelled vectors $(\lab(T), \bv(T))$, for the covering
-order, over the rooted triangulations $T$ on $i$ vertices with $\Delta(T) \le \Delta_0$, computed exactly by dynamic
-programming (Pareto-minimal products of Pareto-minimal lists, which is correct by Lemma~\ref{lem:monoL}), then
-divided by $\lambda^{i-1}$ and rounded \emph{down} to multiples of $2^{-20}$. Every such $T$ on $i \le N_0$ vertices
-is covered by an element of $Z_i$.
-
-\begin{lemma}[tail invariance]\label{lem:tail}
-Let $\cW$ be a finite set of labelled vectors such that every product of elements with compatible labels
-\textup{(a)} of $Z_i \times Z_j$ with $i, j \le N_0 < i + j - 1$, \textup{(b)} of $Z_i \times \cW$ or $\cW \times Z_i$
-with $i \le N_0$, and \textup{(c)} of $\cW \times \cW$, is covered by an element of $\cW$. Then every rooted
-triangulation $T$ on $n > N_0$ vertices with $\Delta(T) \le \Delta_0$ has $(\lab(T), z(T))$ covered by an element
-of $\cW$.
-\end{lemma}
-\begin{proof}
-Induction on $n$. Write $T$ as the product of $T_1$ and $T_2$ (Lemma~\ref{lem:GL}). Each $T_k$ is covered by an
-element of $Z_{n_k}$ if $n_k \le N_0$, and by an element of $\cW$ otherwise (induction, as $n_k < n$). If both
-$n_k \le N_0$, then $n = n_1 + n_2 - 1 > N_0$ and (a) applies; otherwise (b) or (c) applies. Conclude with
-Lemma~\ref{lem:monoL} and the transitivity of covering.
-\end{proof}
-
-\begin{lemma}[centroid split]\label{lem:centroid}
-Every triangulation of a convex $n$-gon, $n \ge 4$, has a diagonal that cuts off a triangulated polygon with $k$
-triangles, $\lceil (n-3)/3 \rceil \le k \le \lfloor (n-2)/2 \rfloor$.
-\end{lemma}
-\begin{proof}
-The dual tree has $n - 2$ nodes and maximum degree $3$. A centroid triangle $\tau$ leaves components of at most
-$(n-2)/2$ nodes; they are the parts cut off by the sides of $\tau$ that are diagonals, at most three of them, with
-$n - 3$ triangles in total, so the largest has at least $(n-3)/3$ triangles.
-\end{proof}
-
-Let $\cL_s = Z_s$ for $s \le N_0$ and $\cL_s = \cW$ for $s > N_0$. With $T'$ as in Lemma~\ref{lem:centroid} ($k + 2$
-vertices) and $T''$ the rest ($n - k$ vertices), Lemma~\ref{lem:CL} gives $\mm(T) = \lambda^n\cC(z(T'), z(T''))$.
-Covering $T'$ and $T''$ by elements of $\cL_{k+2}$ and $\cL_{n-k}$ and using Lemma~\ref{lem:mono} (the degree
-conditions of Lemma~\ref{lem:CL} pass to smaller labels), we get
-\begin{equation}\label{eq:bound}
-  \mm(T) \ \ge\ \lambda^n \min_{\lceil (n-3)/3\rceil \le k \le \lfloor (n-2)/2 \rfloor}\
-  \min_{\substack{((a', b'), g') \in \cL_{k+2},\ ((a'', b''), g'') \in \cL_{n-k}\\ a' + b'' - 1 \le \Delta_0,\
-  b' + a'' - 1 \le \Delta_0}} \cC(g', g'').
-\end{equation}
-For $n \ge 3N_0$ both lists are $\cW$, and the right side is $\kappa_1\lambda^n$ with $\kappa_1 = \min \cC(g', g'')$
-over the pairs of elements of $\cW$ satisfying the two degree conditions.
-
-\begin{lemma}[the fan count]\label{lem:fancount}
-With $\psi' = 1.325$, $f_n \le (n-1)\,\psi'^{\,n-2} + 1$ for all $n \ge 3$.
-\end{lemma}
-\begin{proof}
-$\psi'^3 \ge \psi' + 1$, so $p_k \le \psi'^{\,k}$ for all $k \ge 0$ by induction ($p_k = p_{k-2} + p_{k-3} \le
-\psi'^{\,k-3}(\psi' + 1)$). Each of the $n - 1$ terms of Proposition~\ref{prop:fan} is at most $\psi'^{\,n-2}$.
-\end{proof}
-Hence, if $\kappa_1\lambda^{n_1} > (n_1 - 1)\psi'^{\,n_1-2} + 1$ and $\lambda(n_1 - 1) \ge \psi' n_1$ for some
-$n_1 \ge 3N_0$, then $\kappa_1\lambda^n > (n-1)\psi'^{\,n-2} + 1 \ge f_n$ for all $n \ge n_1$, by induction on $n$:
-multiply by $\lambda$, and use $\lambda(n-1)\psi'^{\,n-2} \ge n\psi'^{\,n-1}$ (the condition $\lambda(n-1) \ge \psi'
-n$ persists since $\lambda > \psi'$) and $\lambda \ge 1$.
-
-\begin{proof}[Proof of Theorem~\ref{thm:bdeg}]
-Take $\Delta_0 = 8$, $N_0 = 8$, $\lambda = 7/5$. The certificate (file \texttt{cert\_v7b\_\allowbreak D8\_N8\_7\_5.pkl}) contains a set
-$\cW$ of $4466$ labelled vectors with integer entries in units of $2^{-20}$, between $0$ and $2^{25}$, so that every
-product is computed exactly in $64$-bit integers (the checker asserts this bound). The checker \comp{A8} recomputes
-$Z_2, \dots, Z_8$ from scratch, forms every product in (a), (b), (c) of Lemma~\ref{lem:tail} for every compatible
-pair of labels ($10\,344\,356$ products), rounds it down to a multiple of $2^{-20}$, and checks that it is covered
-by an element of $\cW$. It then evaluates the right side of~\eqref{eq:bound} exactly for $17 \le n \le 32$; it
-exceeds $f_n$ in each case ($760 > 591$ at $n = 17$, $1064 > 829$ at $n = 18$, \dots). At $n_1 = 32$ the right side
-equals $\kappa_1\lambda^{32}$ with $\kappa_1 \approx 3.0579$, and the checker verifies $\kappa_1\lambda^{32} >
-31\,\psi'^{\,30} + 1$ and $31\lambda \ge 32\psi'$ exactly; the remark after Lemma~\ref{lem:fancount} covers
-$n \ge 32$. For $10 \le n \le 16$, the step \comp{A9} evaluates the right side of~\eqref{eq:bound} exactly with the
-same lists (the centroid range of $k$ gives the pairs of sizes $(k + 2, n - k)$, for instance $(5, 7)$ and $(6, 6)$
-for $n = 10$, and $(7, 11)$, $(8, 10)$, $(9, 9)$ for $n = 16$). As $\mm(T)$ is an integer, this gives the lower
-bounds
-\[
-  \begin{array}{l|rrrrrrr}
-    n & 10 & 11 & 12 & 13 & 14 & 15 & 16\\ \hline
-    \text{lower bound for } \mm(T) & 53 & 78 & 121 & 184 & 258 & 361 & 543\\
-    f_n & 48 & 71 & 101 & 147 & 208 & 297 & 419
-  \end{array}
-\]
-(For $10 \le n \le 13$ these bounds equal the exact minimum of $\mm$ over the
-triangulations with $\Delta(T) \le 8$, computed by dynamic programming \comp{A9, cross-check}.)
-\end{proof}
-
-\begin{remark}
-A bounded-degree statement can only hold together with a degree threshold and for $n$ large enough: the fan $F_n$
-has maximum degree $n - 1$. In particular $\Delta(F_9) = 8$ and $\mm(F_9) = f_9$, so Theorem~\ref{thm:bdeg} cannot
-hold for $n = 9$; and for $n = 17$ the fan has maximum degree $16$, so the analogue of Theorem~\ref{thm:bdeg} for
-$n \ge 17$ must fail for $\Delta_0 \ge 16$. The threshold $8$ is where the method of
-Section~\ref{sec:high} stops working: at a vertex of degree $8$ the bound of Lemma~\ref{lem:collapse} fails for some
-pockets \comp{A7, section~G, exploratory}. The certificate was found by iterating the closure conditions of
-Lemma~\ref{lem:tail} numerically; how it was found plays no role in the proof.
-\end{remark}
-
-\section{Proof of Theorem~\ref{thm:min}}\label{sec:proofmin}
-
-\begin{proposition}[base]\label{prop:base}
-For $3 \le n \le 9$ the minimum of $\mm$ over all triangulations of the convex $n$-gon is $f_n$, and the number of
-labelled triangulations attaining it equals the number of fans ($1, 2$ for $n = 3, 4$ and $n$ for $n \ge 5$).
-\end{proposition}
-\begin{proof}
-Exhaustive enumeration of all $625$ triangulations with $3 \le n \le 9$ ($429$ for $n = 9$), with $\mm$ computed
-by the $9$-state gluing of Section~\ref{sec:rooted}, which is compared with brute force on the same triangulations
-\comp{A1, sections A and D; less than a second}.
-\end{proof}
-The same enumeration for $3 \le n \le 16$ ($3\,707\,851$ triangulations, $2\,674\,440$ of them for $n = 16$) confirms
-the statement up to $n = 16$; this is an optional cross-check (\texttt{verify\_all.py -{}-full}, step~X1), not used
-in the proof.
-
-\begin{proof}[Proof of Theorem~\ref{thm:min}]
-Every fan has $\mm = f_n$ (Proposition~\ref{prop:fan}). We prove by induction on $n$ the statement
-$\mathrm{P}(n)$: \emph{$\mm(T) \ge f_n$ for every triangulation $T$ of the convex $n$-gon, with equality only if
-$T$ is a fan.} For $n \le 9$, $\mathrm{P}(n)$ is Proposition~\ref{prop:base} (the minimizers are exactly the fans,
-since there are as many minimizers as fans and every fan is a minimizer). Let $n \ge 10$, assume $\mathrm{P}(k)$ for
-all $k < n$, and let $T$ be a triangulation of the convex $n$-gon that is not a fan.
-
-\emph{Case $\Delta(T) \ge 9$.} Let $v$ be a vertex of degree $d \ge 9$. If $v$ were adjacent to all other vertices,
-the $n - 3$ diagonals at $v$ would be all the diagonals of $T$, and $T$ would be the fan with apex $v$. So $v$ has a
-non-neighbour, and $n \ge d + 2 \ge 11$ (for $n = 10$ this case does not occur: a vertex of degree $9$ of a
-triangulation of the $10$-gon is the apex of a fan). Corollary~\ref{cor:highdeg} applies, its hypothesis being
-$\mathrm{P}(k)$ for $12 \le k \le n - 1$, which holds by the induction hypothesis: $\mm(T) \ge f_n + 1$. Nothing in
-Section~\ref{sec:high} assumes more on $n$: Proposition~\ref{prop:ear} needs $n \ge 9$, and the finite checks
-behind Propositions~\ref{prop:m2} and~\ref{prop:core} and Lemma~\ref{lem:m4} \comp{A7} start at $\alpha = \beta =
-0$.
-
-\emph{Case $\Delta(T) \le 8$.} Theorem~\ref{thm:bdeg} gives $\mm(T) > f_n$, as $n \ge 10$.
-
-So $\mm(T) > f_n$ for every non-fan, and $\mathrm{P}(n)$ holds.
-\end{proof}
-
-\begin{remark}[where the induction hypothesis enters]
-The induction hypothesis is used at exactly one place: in Lemma~\ref{lem:Mmin}(3), to bound the scalar gain
-$\gamma_Q$ of a pocket $Q$ with $m \ge 10$ triangles at a vertex $v$ of degree $d \ge 9$, in the form $\mm(Q) \ge
-f_{m+2}$; only the inequality, not the equality case, is needed. The $m$ interior vertices of such a pocket are
-non-neighbours of $v$, so $m \le n - 1 - d \le n - 10$: the hypothesis is vacuous for $n \le 19$, and for $n \ge 20$
-it is supplied by the induction. Theorem~\ref{thm:S}, Lemma~\ref{lem:U} and Theorem~\ref{thm:bdeg} are
-unconditional.
-\end{remark}
-
-\begin{remark}[what is computed]\label{rem:computed}
-The proof of Theorem~\ref{thm:min} uses the following finite computations, all exact: the base case $n \le 9$
-(Proposition~\ref{prop:base}, \comp{A1}); Lemma~\ref{lem:L3} for $m \le 4$ (\comp{A3}); the values $\mu_m$ for
-$m \le 9$ (\comp{A5, A7}) and the matrix $\Gamma_A$ (\comp{A6}); finitely many base points of Padovan-linear
-inequalities (Lemma~\ref{lem:pad}(f), Propositions~\ref{prop:m2} and~\ref{prop:core}, Lemma~\ref{lem:m4};
-\comp{A2, A7}); and the certificate of Theorem~\ref{thm:bdeg} with the evaluation of~\eqref{eq:bound} for
-$n \ge 10$ (\comp{A8, A9}). Everything else is proved by hand; the remaining parts of the scripts are cross-checks.
-\end{remark}
-
-\section{The growth rate}\label{sec:growth}
-
-\subsection{Invariant sets for the gluing map}
-By Lemma~\ref{lem:CL}, $\mm(T) = \langle \chi, \bv(T)\rangle$ for $T$ rooted at any side, and by
-Lemma~\ref{lem:GL} the vectors $\bv(T)$ are generated from $e_{\sU\sU}$ by the bilinear map $\cG$. For a finite set
-$\cV \subset \mathbb{R}^9_{\ge 0}$ let
-\[
-  \cH(\cV) = \Bigl\{ x \in \mathbb{R}^9 : 0 \le x \le \textstyle\sum_{q \in \cV} \nu_q\, q \text{ for some }
-  \nu_q \ge 0 \text{ with } \sum_q \nu_q \le 1 \Bigr\},
-\]
-the down-closed convex hull of $\cV \cup \{0\}$ in the nonnegative orthant.
-
-\begin{lemma}[invariant set]\label{lem:inv}
-Let $\lambda > 0$ and let $\cV \subset \mathbb{R}^9_{\ge 0}$ be finite with \textup{(i)} $\lambda^{-1} e_{\sU\sU} \in
-\cH(\cV)$ and \textup{(ii)} $\cG(q, q') \in \cH(\cV)$ for all $q, q' \in \cV$. Then $\lambda^{-(n-1)}\bv(T) \in
-\cH(\cV)$ for every rooted triangulation $T$ on $n$ vertices, and $\mm(T) \le \bigl(\max_{q \in \cV}
-\langle\chi, q\rangle\bigr)\, \lambda^{\,n-1}$ for every triangulation $T$ of a convex $n$-gon.
-\end{lemma}
-\begin{proof}
-First, $\cG(\cH(\cV), \cH(\cV)) \subseteq \cH(\cV)$: if $0 \le x \le \sum \nu_q q$ and $0 \le y \le \sum \nu'_{q'}
-q'$, then, by Lemma~\ref{lem:mono} and bilinearity, $0 \le \cG(x, y) \le \sum_{q,q'} \nu_q \nu'_{q'}\, \cG(q,
-q')$; by (ii) each $\cG(q,q')$ is at most $\sum_{p} \nu^{qq'}_p p$ with $\sum_p \nu^{qq'}_p \le 1$, and the total
-weight is at most $(\sum_q \nu_q)(\sum_{q'} \nu'_{q'}) \le 1$. Now induct on $n$: for $n = 2$ use (i); for $n \ge 3$,
-with $T_1, T_2$ as in Lemma~\ref{lem:GL}, $(n_1 - 1) + (n_2 - 1) = n - 1$, so $\lambda^{-(n-1)}\bv(T) =
-\cG(\lambda^{-(n_1-1)}\bv(T_1), \lambda^{-(n_2-1)}\bv(T_2)) \in \cH(\cV)$. Finally $\chi \ge 0$, so $\langle \chi, x
-\rangle \le \max_q \langle \chi, q \rangle$ on $\cH(\cV)$.
-\end{proof}
-
-For $\lambda > \rho$ such sets can be found with rational entries by a simple closure procedure; this gives growth
-bounds $\lambda$ slightly above $\rho$. To obtain the exact rate we work at $\lambda = \rho$, in the field $\Q(\rho)$.
-
-\subsection{The strip matrices}
-Define $9 \times 9$ matrices by $Lx = \cG(e_{\sU\sU}, x)$ and $Rx = \cG(x, e_{\sU\sU})$; gluing a single triangle on
-the left or on the right of a rooted triangulation multiplies its vector by $L$ or $R$. The rule of
-Lemma~\ref{lem:GL} is unchanged when $(\sigma_1, \tau_1, \sigma_2, \tau_2)$ is replaced by $(\tau_2, \sigma_2,
-\tau_1, \sigma_1)$ and the output state $(\sigma, \tau)$ by $(\tau, \sigma)$ (the first two items are exchanged,
-the last two are invariant); that is, $J\cG(x, y) = \cG(Jy, Jx)$. As $Je_{\sU\sU} = e_{\sU\sU}$, this gives
-$Rx = \cG(x, e_{\sU\sU}) = J\cG(e_{\sU\sU}, Jx) = JLJx$, so $R = JLJ$ (step \comp{B1} checks both identities).
-Put $\bA = JL$ (a $9 \times 9$ matrix, not to be confused with the $3 \times 3$ matrix $A$ of
-Section~\ref{sec:S}). Triangulations whose dual tree is a path (\emph{strips}) have $\bv(T) = W e_{\sU\sU}$ for a
-word $W$ in $L, R$ of length $n - 2$. The zigzag $Z_n$ corresponds to an alternating word; since $\chi$ and
-$e_{\sU\sU}$ are invariant under $J$, $RL = \bA^2$ and $LR = J\bA^2J$, this gives $\mm(Z_n) = \langle \chi,
-\bA^{n-2}e_{\sU\sU}\rangle$.
-
-\begin{proposition}[Do\v{s}li\'c--Zubac {\cite[Prop.~5.1]{DoslicZubac2016}}]\label{prop:zigzag}
-The numbers $z_n = \mm(Z_n)$ have the generating function
-\[
-  \sum_{k \ge 0} z_{k+2}\,x^k = \frac{1 + 3x + 2x^2 + 2x^3 - x^5 - x^6 - x^7}{1 - x^2 - 2x^3 - x^4 - x^5 + x^6 +
-  x^8},
-\]
-and $z_n \sim c_0\,\rho^n$ with $c_0 = 1.454145\ldots\cdot\rho^{-2} \approx 0.550$.
-\end{proposition}
-The denominator is $x^8\Prho(1/x)$. In~\cite{DoslicZubac2016} the graph is the strip of triangles $R_k$, indexed by
-its number $k = n - 2$ of triangles (it is the square $P_{k+2}^2$ of a path); our transfer computation reproduces the
-coefficients for $n \le 15$, and the characteristic polynomial of $\bA$ is $x\,\Prho(x)$ \comp{B5}. We use the left
-and right eigenvectors $w_L, r \in \Q(\rho)^9$ of $\bA$ for the eigenvalue
-$\rho$, normalised by $(w_L)_{\sU\sU} = 1$ and $\langle w_L, r \rangle = 1$; $w_L$ has positive entries
-\comp{B4}, and the checker of Theorem~\ref{thm:cert} verifies $Lr = \rho\,Jr$ and $\langle w_L, r \rangle = 1$
-exactly.
-
-\subsection{The certificate}
-
-\begin{theorem}\label{thm:cert}
-There is a set $\cV$ of $760$ vectors in $\Q(\rho)^9_{\ge 0}$ satisfying \textup{(i)} and \textup{(ii)} of
-Lemma~\ref{lem:inv} with $\lambda = \rho$, and $\max_{q \in \cV}\langle \chi, q \rangle = 3\rho^{-2}$.
-\end{theorem}
-
-\begin{proof}[Description of the certificate and of its verification]
-The file \texttt{cert\_crit\_crit635.json.gz} describes each $q \in \cV$ by a recipe: $q = \rho^{-1}e_{\sU\sU}$; or
-$q = t\,r$ with $t = 127/200$ and $r$ the right Perron vector of $\bA$ above; or $q = Jq'$; or $q = \cG(q', q'')$, for
-earlier elements $q', q''$ of $\cV$ ($757$ vectors are of this last kind). The checker \comp{B2} computes every $q$
-exactly in $\Q(\rho)^9$, using the arithmetic of $\Q[x]/(\Prho)$; signs of elements of $\Q(\rho)$ are decided with a
-rational enclosure of $\rho$ of width below $10^{-48}$. (By Descartes' rule of signs $\Prho$ has at most two
-positive roots; since $\Prho(0) = 1 > 0 > \Prho(1) = -2$ and $\Prho(x) \to \infty$, exactly one lies in
-$(1, \infty)$, so the enclosure obtained by bisection on $[8/5, 17/10]$, where $\Prho(8/5) < 0 < \Prho(17/10)$, is
-an enclosure of $\rho$; the arithmetic is sound because $x \mapsto \rho$ defines a ring homomorphism $\Q[x]/(\Prho) \to \mathbb{R}$.) It
-then checks:
-\begin{enumerate}
-\item every $q \in \cV$ is $\ge 0$, and $\rho^{-1}e_{\sU\sU} \le q$ for some $q \in \cV$ (condition (i));
-\item for each of the $760^2 = 577\,600$ ordered pairs $(q, q')$, the certificate gives either a vertex $p$ with
-  $\cG(q, q') \le p$ ($327\,609$ pairs), or weights $\nu_p \in 2^{-40}\mathbb{Z}_{\ge 0}$ with $\sum_p \nu_p \le 1$
-  and $\cG(q, q') \le \sum_p \nu_p\, p$ (the other pairs); this is condition (ii). Each inequality is first tested
-  with integer enclosures of all entries at scale $2^{160}$; the $1067$ pairs where the enclosures are inconclusive
-  (they contain exact equalities, such as $\cG(\rho^{-1}e_{\sU\sU}, t\,r) = t\,Jr$) are decided exactly in
-  $\Q(\rho)$;
-\item $\langle \chi, q\rangle \le 3\rho^{-2}$ exactly for every $q \in \cV$, with equality for one $q$.
-\end{enumerate}
-The check takes about $30$ seconds. A second checker \comp{B3}, an earlier and separately written implementation of
-the pair checks (it shares the field arithmetic and the table of $\cG$ with the first), repeats (1) and (2) in
-about $35$ seconds. A third checker \comp{C2}, written independently during a referee audit, shares no code with
-the other two: it has its own arithmetic in $\Q(\rho)$ and its own enclosure of $\rho$, builds the table of $\cG$
-from the text of Lemma~\ref{lem:GL}, recomputes $L$, $\bA$, $r$ and $w_L$ from scratch, decides the pair
-inequalities with a floating-point filter with outward rounding and an explicit error margin and the inconclusive
-pairs exactly, and repeats (1), (2) and (3) in about $30$ seconds.
-\end{proof}
-
-\begin{remark}[how the certificate was found, and why the critical scale is delicate]\label{rem:critical}
-For strips, $\rho^{-1}L$ maps $r$ to $Jr$, and $\rho^{-1}R = \rho^{-1}JLJ$ maps $Jr$ back to $r$; so the strip
-operators $\rho^{-1}L$, $\rho^{-1}R$ have joint spectral radius exactly $1$ (Remark~\ref{rem:strips}). Heuristically,
-an invariant set at the scale $\lambda = \rho$ then has to contain a multiple of the irrational cycle $\{r, Jr\}$;
-this is the explanation (not a proof) for the certificate living in $\Q(\rho)^9$ and containing $t\,r$ and $t\,Jr$.
-The bilinear direction, on the other hand, appears to be subcritical: numerically,
-gluing two long strips decreases the potential $\max(\langle w_L, x\rangle, \langle Jw_L, x\rangle)$ by a factor of
-about $0.95$. The set $\cV$ was obtained by starting from $\{\rho^{-1}e_{\sU\sU}, t\,r, t\,Jr\}$ and repeatedly
-adding the products $\cG(q, q')$ not yet in $\cH(\cV)$ (tested by linear programming in floating point), keeping
-the extreme points; with $t = 127/200$, just above the largest value $0.6311$ of this potential observed on
-triangulations with $n \le 15$, the procedure closes after $15$ rounds. The weights of the certificate were then found by linear programming and rounded to
-multiples of $2^{-40}$. None of this is part of the proof, which is the exact check above. As expected from
-$J\cG(x, y) = \cG(Jy, Jx)$, the set $\cV$ is invariant under $J$ ($18$ of its vectors are fixed by $J$, the others
-form $371$ pairs; \comp{B6}, informational); this could halve the number of pair checks, but we do not use it.
-\end{remark}
-
-\begin{remark}[strips]\label{rem:strips}
-For strips alone, a much smaller certificate suffices: a set of $36$ vectors with entries in $\Q(\rho)$, built from
-the left Perron vector $w_L$ and closed under $J$ ($18$ vectors and their images under $J$), whose down-closed
-convex hull is invariant under $u \mapsto \rho^{-1}\bA^\T u$. It shows that the joint spectral radius of $\{L, R\}$ equals $\rho$, and gives $\mm(T) \le 1.0095\,\rho^n$
-for strips \comp{B4}. Theorem~\ref{thm:max} is stronger, $3\rho^{-3} \approx 0.698$, and $0.599852$ for $n \ge
-6$ (Theorem~\ref{thm:sharp} below); its point is that the branching of the dual tree does not increase the growth
-rate. For comparison, the ratio $\mm_{\max}(n)/\rho^{\,n-3}$ is at most $2.65$ for $4 \le n \le 17$
-(Table~\ref{tab:data} and Theorem~\ref{thm:zstar}), against the bound $3$, attained at $n = 3$.
-\end{remark}
-
-\subsection{Sharper constants}\label{sec:sharp}
-
-The certificate gives more than the constant $3\rho^{-2}$ of Theorem~\ref{thm:cert}. Let $q_0 = \rho^{-1}e_{\sU\sU}$,
-the element of $\cV$ given by the first recipe, and write $x(T) = \rho^{-(n-1)}\bv(T)$ for a rooted triangulation
-$T$ on $n$ vertices, so that $x(T) = q_0$ for the single edge. For each ordered pair $(q, q')$ of elements of $\cV$,
-the certificate stores either a vertex $p$ or weights $\nu_p$; in the first case we take $\nu_p = 1$ and all other
-weights $0$. Let $\bar\lambda_0$ be the largest weight on $q_0$ among these $577\,600$ stored combinations:
-\[
-  \bar\lambda_0 = 242\,062\,656\,025 \cdot 2^{-40} < 0.2201548 \qquad \comp{B6}.
-\]
-This is a property of the stored weights, not of the set $\cV$ alone (other admissible weights could give another
-value): no product $\cG(q, q')$ is covered with much weight on the vertex $q_0$.
-
-\begin{lemma}\label{lem:lam0}
-For every rooted triangulation $T$ on $n \ge 3$ vertices there are $\alpha_q \ge 0$ \textup{(}$q \in \cV$\textup{)}
-with $\sum_q \alpha_q \le 1$, $\alpha_{q_0} \le \bar\lambda_0$ and $x(T) \le \sum_q \alpha_q q$.
-\end{lemma}
-\begin{proof}
-Let $T$ be the product of $T_1$ and $T_2$ (Lemma~\ref{lem:GL}). By Lemma~\ref{lem:inv} and Theorem~\ref{thm:cert},
-$x(T_i) \le \sum_q \nu^{(i)}_q q$ with $\nu^{(i)}_q \ge 0$ and $\sum_q \nu^{(i)}_q \le 1$. As in the proof of
-Lemma~\ref{lem:inv}, $x(T) = \cG(x(T_1), x(T_2)) \le \sum_{q, q'} \nu^{(1)}_q\nu^{(2)}_{q'}\,\cG(q, q') \le
-\sum_{q, q'} \nu^{(1)}_q\nu^{(2)}_{q'} \sum_p \nu^{qq'}_p\, p$, where $\nu^{qq'}_p$ are the stored weights of the
-pair $(q, q')$. The total weight is at most $1$, and the weight on $q_0$ is at most
-$\bar\lambda_0\sum_{q,q'}\nu^{(1)}_q\nu^{(2)}_{q'} \le \bar\lambda_0$.
-\end{proof}
-
-Let $q_3 = \cG(q_0, q_0)$, the vector $x(T)$ of the triangle; it belongs to $\cV$, and $Jq_3 = q_3$. Consider the
-bilinear forms
-\[
-  \Phi(x, x') = \cC\bigl(q_3, \cG(x, x')\bigr), \qquad \Psi(x, x') = \cC\bigl(q_3, \cG(q_0, \cG(x, x'))\bigr),
-\]
-which have nonnegative coefficients (Lemma~\ref{lem:mono}). The step \comp{B6} evaluates them on all $577\,600$
-ordered pairs of elements of $\cV$, with rigorous integer enclosures of all entries at scale $2^{160}$ and, for the
-two pairs where the enclosures do not decide, exactly in $\Q(\rho)$. It finds:
-\begin{enumerate}
-\item[(i)] $\Phi(q, q') \le 7\rho^{-5}$ for all $q, q' \in \cV$, with equality only for $(q_0, q_3)$ and $(q_3, q_0)$;
-\item[(ii)] $\Phi(q_0, q_0) < 0.429226$; $\Phi(q, q') < 0.615960$ if exactly one of $q, q'$ is $q_0$; and
-  $\Phi(q, q') < 0.595304$ if neither is $q_0$;
-\item[(iii)] $\Psi(q_0, q_0) = 7\rho^{-5} < 0.615960$, and $\Psi(q, q') < 0.593643$ for $(q, q') \ne (q_0, q_0)$.
-\end{enumerate}
-(The equality cases correspond to the pentagon: $\Phi(q_0, q_3) = \Psi(q_0, q_0) = \rho^{-5}\mm(F_5)$.)
-
-\begin{theorem}\label{thm:sharp}
-Let $T$ be a triangulation of a convex $n$-gon. If $n \ge 4$, then $\mm(T) \le 7\rho^{\,n-5}$, with equality for
-$n = 5$. If $n \ge 6$, then $\mm(T) \le 0.5998516\,\rho^n$.
-\end{theorem}
-\begin{proof}
-As $n \ge 4$, $T$ has an \emph{ear}, a triangle with two sides on the boundary of the polygon; let $st$ be its third
-side. By Lemma~\ref{lem:CL}, with $T'$ the ear rooted at $(s, t)$ and $T''$ the rest of $T$, rooted at $(t, s)$, with
-$n - 1 \ge 3$ vertices,
-\[
-  \mm(T) = \cC(\bv(T'), \bv(T'')) = \rho^n\,\cC\bigl(q_3, x(T'')\bigr) = \rho^n\,\Phi\bigl(x(T_a), x(T_b)\bigr),
-\]
-where $T_a$ and $T_b$, with $n_a + n_b = n$ vertices, are the two parts of $T''$ at its root triangle
-(Lemma~\ref{lem:GL}). Since $Jq_3 = q_3$, the same holds with the orientation of $st$ reversed, and this exchanges
-$T_a$ and $T_b$ (reflected); so we may assume $n_a \le n_b$.
-
-\emph{The bound $7\rho^{n-5}$.} Write $x(T_a) \le \sum_q \nu_q q$ and $x(T_b) \le \sum_q \nu'_q q$ with total
-weights at most $1$ (Lemma~\ref{lem:inv}). By (i), $\Phi(x(T_a), x(T_b)) \le \sum_{q, q'} \nu_q\nu'_{q'}
-\Phi(q, q') \le 7\rho^{-5}$. For $n = 5$, every triangulation is a fan and has $f_5 = 7$ maximal matchings.
-
-\emph{The case $n \ge 6$ and $n_a = 2$.} Then $x(T_a) = q_0$ and $T_b$, with $n - 2 \ge 4$ vertices, is the product
-of $T_u$ and $T_w$ with $n_u + n_w = n - 1 \ge 5$, so one of them has at least $3$ vertices. Write $x(T_u) \le
-\sum_q \alpha_q q$ and $x(T_w) \le \sum_q \beta_q q$ with total weights at most $1$, where by
-Lemma~\ref{lem:lam0} (for the part with at least $3$ vertices) $\pi := \alpha_{q_0}\beta_{q_0} \le \bar\lambda_0$.
-By (iii), and as $\Psi \ge 0$,
-\begin{align*}
-  \frac{\mm(T)}{\rho^n} = \Psi\bigl(x(T_u), x(T_w)\bigr) &\le \pi \cdot 7\rho^{-5} + (1 - \pi) \cdot 0.593643 \\
-  &\le \bar\lambda_0 \cdot 0.615960 + (1 - \bar\lambda_0) \cdot 0.593643 < 0.598557.
-\end{align*}
-
-\emph{The case $n \ge 6$ and $n_a \ge 3$.} Then $n_b \ge 3$, and by Lemma~\ref{lem:lam0}, $x(T_a) \le \sum_q
-\alpha_q q$ and $x(T_b) \le \sum_q \beta_q q$ with total weights at most $1$ and $a := \alpha_{q_0} \le
-\bar\lambda_0$, $b := \beta_{q_0} \le \bar\lambda_0$. Splitting $\sum_{q, q'} \alpha_q\beta_{q'}\Phi(q, q')$
-according to whether $q$ and $q'$ equal $q_0$, and using (ii) and $\sum_{q \ne q_0} \alpha_q \le 1 - a$,
-$\sum_{q \ne q_0} \beta_q \le 1 - b$, we get
-\[
-  \frac{\mm(T)}{\rho^n} \le f(a, b) := 0.429226\,ab + 0.615960\,\bigl(a(1 - b) + (1 - a)b\bigr) +
-  0.595304\,(1 - a)(1 - b).
-\]
-The function $f$ is bilinear, so its maximum on $[0, \bar\lambda_0]^2$ is attained at a corner; the largest corner
-value is $f(0, \bar\lambda_0) = f(\bar\lambda_0, 0) = 0.595304 + 0.020656\,\bar\lambda_0 < 0.5998516$. These
-rational inequalities are checked exactly in \comp{B6}.
-\end{proof}
-
-\begin{proof}[Proof of Theorem~\ref{thm:max}]
-By Lemma~\ref{lem:inv} and Theorem~\ref{thm:cert}, $\mm(T) \le 3\rho^{-2}\rho^{\,n-1} = 3\rho^{\,n-3}$; the
-triangle has $3$ maximal matchings. The other two statements are Theorem~\ref{thm:sharp}.
-\end{proof}
-
-\subsection{A lower bound: the doubly capped zigzag}\label{sec:zstar}
-
-For $m \ge 6$ the zigzag $Z_m$ is the square of a path $w_1 w_2 \cdots w_m$; its triangles are $w_iw_{i+1}w_{i+2}$,
-$1 \le i \le m - 2$. For $n \ge 10$ the \emph{doubly capped zigzag} $Z_n^{**}$ is the triangulation of the convex
-$n$-gon obtained from $Z_{n-4}$ by gluing an ear (a triangle with one new vertex) on each of the four sides $w_1w_2$,
-$w_1w_3$, $w_{m-2}w_m$ and $w_{m-1}w_m$, where $m = n - 4$: these are the two boundary sides of each of the two end
-triangles $w_1w_2w_3$ and $w_{m-2}w_{m-1}w_m$ (Figure~\ref{fig:zstar}). Its dual tree is a path of $n - 6$ triangles
-with two leaves attached at each end.
-
-\begin{figure}[ht]
-\centering
-\begin{tikzpicture}[scale=1.05]
-  \foreach \i in {1,3,5,7,9} { \coordinate (w\i) at ({\i-1},0); }
-  \foreach \i in {2,4,6,8,10} { \coordinate (w\i) at ({\i-1},1.2); }
-  \coordinate (e1) at (-0.45,1.05); \coordinate (e2) at (1,-0.85);
-  \coordinate (e3) at (8,2.05); \coordinate (e4) at (9.45,0.15);
-  \fill[orange!15] (w1) -- (w2) -- (e1) -- cycle; \fill[orange!15] (w1) -- (w3) -- (e2) -- cycle;
-  \fill[orange!15] (w8) -- (w10) -- (e3) -- cycle; \fill[orange!15] (w9) -- (w10) -- (e4) -- cycle;
-  \foreach \i/\j in {1/2,2/3,3/4,4/5,5/6,6/7,7/8,8/9,9/10,1/3,2/4,3/5,4/6,5/7,6/8,7/9,8/10} { \draw (w\i) -- (w\j); }
-  \draw (w1) -- (e1) -- (w2); \draw (w1) -- (e2) -- (w3); \draw (w8) -- (e3) -- (w10); \draw (w9) -- (e4) -- (w10);
-  \draw[blue!70!black, very thick] (w3) -- (w5);
-  \foreach \i in {1,...,10} { \fill (w\i) circle (0.04); }
-  \foreach \i in {1,...,4} { \fill (e\i) circle (0.04); }
-  \foreach \i in {5,7,9} { \node[below] at (w\i) {\small $w_{\i}$}; }
-  \foreach \i in {2,4,6} { \node[above] at (w\i) {\small $w_{\i}$}; }
-  \node[below left] at (w1) {\small $w_1$}; \node[below right] at (w3) {\small $w_3$};
-  \node[above left] at (w8) {\small $w_8$}; \node[right] at (w10) {\small $w_{10}$};
-\end{tikzpicture}
-\caption{The doubly capped zigzag $Z_{14}^{**}$, drawn as a strip: the zigzag $Z_{10}$ (the square of the path
-$w_1 \cdots w_{10}$) with four ears (shaded) on the sides $w_1w_2$, $w_1w_3$, $w_8w_{10}$ and $w_9w_{10}$. Rooted at
-the side $(w_3, w_5)$ (thick), its vector is $\cG(R\eta, J\bA^4\eta)$.}
-\label{fig:zstar}
-\end{figure}
-
-Let $\eta = \cG(\cG(e_{\sU\sU}, e_{\sU\sU}), \cG(e_{\sU\sU}, e_{\sU\sU}))$ be the vector of the pentagon rooted at a
-side whose root triangle has two ears; $J\eta = \eta$. Root $Z_n^{**}$ at the side $(w_3, w_5)$. The root triangle
-$w_3w_4w_5$ splits it into two parts (Lemma~\ref{lem:GL}). The part on $(w_3, w_4)$ is the hexagon formed by
-$w_1w_2w_3$, $w_2w_3w_4$ and the two first ears; at its root triangle $w_3w_2w_4$ it splits into the pentagon on
-$(w_3, w_2)$, with vector $\eta$, and the single edge $w_2w_4$, so its vector is $R\eta$. The part on $(w_4, w_5)$
-consists of the triangles $w_iw_{i+1}w_{i+2}$, $4 \le i \le m - 3$, and of the pentagon formed by
-$w_{m-2}w_{m-1}w_m$ and the two last ears. Removing the triangles $w_4w_5w_6, w_5w_6w_7, \dots$ one at a time, as
-for the zigzag in Section~\ref{sec:growth}, each step removes a triangle with a side on the boundary, alternately on
-the left and on the right of the current root; so this part has the vector $LRLR\cdots\eta$, with $n - 10$ factors,
-which equals $J\bA^{n-10}\eta$ since $L = J\bA$, $R = \bA J$ and $J\eta = \eta$. Hence
-\begin{equation}\label{eq:zstar}
-  \bv(Z_n^{**}) = \cG\bigl(R\eta,\ J\bA^{\,n-10}\eta\bigr), \qquad \mm(Z_n^{**}) = \bigl\langle \chi,
-  \cG(R\eta, J\bA^{\,n-10}\eta) \bigr\rangle \qquad (n \ge 10).
-\end{equation}
-Step \comp{B7} confirms this description for $10 \le n \le 17$ (the triangulation built from the gluing formula
-has, up to a symmetry of the polygon, the diagonals described above), and compares $\mm(Z_n^{**})$ with brute force
-for $n \le 13$.
-
-\begin{lemma}\label{lem:spec}
-The row $\sU\sF$ of $\bA$ is zero, and the $8 \times 8$ matrix $\bA'$ obtained from $\bA$ by deleting the row and
-the column $\sU\sF$ is primitive: $\bA'^{\,8}$ has positive entries \comp{B7}. Consequently $\rho$ is a simple
-eigenvalue of $\bA$, every other eigenvalue of $\bA$ has modulus smaller than $\rho$, and $\rho^{-k}\bA^k x \to
-\langle w_L, x \rangle\, r$ for every $x \in \mathbb{R}^9$. Moreover $w_L > 0$, and $r \ge 0$ with $r_{\sU\sF} = 0$.
-\end{lemma}
-\begin{proof}
-Expanding $\det(x\Id - \bA)$ along the zero row gives $x\det(x\Id - \bA')$, and the characteristic polynomial of
-$\bA$ is $x\Prho(x)$ \comp{B5, B7}; so the eigenvalues of $\bA'$ are the roots of $\Prho$, and those of $\bA$ are
-these and $0$. As $\bA'$ is nonnegative and primitive, by the Perron--Frobenius theorem \cite[Ch.~8]{HornJohnson2013}
-its spectral radius is a simple eigenvalue of $\bA'$, of strictly larger modulus than all other eigenvalues; it is
-a positive real root of $\Prho$ and at least as large as every real root, so it equals $\rho$. Hence $\rho$ is a
-simple eigenvalue of $\bA$ and strictly dominant, and $\rho^{-k}\bA^k$ converges to the spectral projection $r\,w_L^\T$
-(recall $\langle w_L, r \rangle = 1$). The signs of $w_L$ and $r$ are checked exactly \comp{B4, B7}; $r_{\sU\sF} = 0$
-because $\rho\, r_{\sU\sF} = (\bA r)_{\sU\sF} = 0$.
-\end{proof}
-Quantitatively, an exact Schur--Cohn count \cite[Ch.~6]{Henrici1974} shows that $\Prho$ has exactly $7$ roots in
-the disc $|z| < 1.1723$ and $5$ in $|z| < 1.1722$ \comp{B7}: the other roots have modulus at most $1.1723$ (a
-complex pair has modulus $1.17220\ldots$). This is not used below.
-
-\begin{theorem}\label{thm:zstar}
-For $n \ge 10$, $\mm(Z_n^{**})$ is given by~\eqref{eq:zstar}, and
-\[
-  \lim_{n \to \infty} \frac{\mm(Z_n^{**})}{\rho^n} = c_* := \rho^{-10}\,\langle w_L, \eta\rangle\,\bigl\langle
-  \chi, \cG(R\eta, Jr) \bigr\rangle \ \in \Q(\rho), \qquad c_* = 0.5792198975\ldots
-\]
-In particular $\liminf_n \mm_{\max}(n)/\rho^n \ge c_* > c_0 = \rho^{-2}\langle \chi, r\rangle = 0.5500337886\ldots$
-Moreover $\mm(Z_n^{**}) = \mm_{\max}(n)$ for $11 \le n \le 17$, while $\mm(Z_{10}^{**}) = 75 < 76 =
-\mm_{\max}(10)$.
-\end{theorem}
-\begin{proof}
-By~\eqref{eq:zstar},
-\[
-  \frac{\mm(Z_n^{**})}{\rho^n} = \rho^{-10}\bigl\langle \chi, \cG\bigl(R\eta, J z_n\bigr)\bigr\rangle, \qquad z_n =
-  \rho^{-(n-10)}\bA^{n-10}\eta,
-\]
-and $z_n \to \langle w_L, \eta \rangle r$ by Lemma~\ref{lem:spec}; the right side is linear in $z_n$. In the same
-way, $\mm(Z_n) = \langle \chi, \bA^{n-2}e_{\sU\sU}\rangle$ gives the constant $c_0 = \rho^{-2}(w_L)_{\sU\sU}\langle
-\chi, r\rangle$ of Proposition~\ref{prop:zigzag}. The step \comp{B7} computes $c_*$ and $c_0$ exactly in $\Q(\rho)$
-and encloses them. For the last statement, \comp{B7} computes $\mm_{\max}(n)$ for $n \le 17$ by dynamic programming over
-the $9$-state vectors, keeping at each size a set of vectors that contains all Pareto-maximal ones; this is exact
-for the maximum because $\cG$ and $\chi$ have nonnegative coefficients (Lemma~\ref{lem:mono}). It finds the values
-of Table~\ref{tab:data}, $\mm_{\max}(16) = 1385$ and $\mm_{\max}(17) = 2243$, and compares them
-with~\eqref{eq:zstar}.
-\end{proof}
-
-\begin{proof}[Proof of Corollary~\ref{cor:rate}]
-By Theorems~\ref{thm:zstar} and~\ref{thm:sharp}, $\mm(Z_n^{**}) \le \mm_{\max}(n) \le 0.5998516\,\rho^n$ for $n \ge
-10$; divide by $\rho^n$ and let $n \to \infty$.
-\end{proof}
-
-\section{Open questions}\label{sec:open}
-
-\begin{enumerate}
-\item Does $\mm_{\max}(n)/\rho^n$ converge? By Corollary~\ref{cor:rate}, all its limit points lie in $[c_*,
-  0.599852)$, with $c_* = 0.5792198975\ldots$
-\item Which triangulations maximise $\mm$? The zigzag does not for $n = 6$ and $8 \le n \le 17$. We conjecture that
-  $\mm_{\max}(n) = \mm(Z_n^{**})$ for all $n \ge 11$; this holds for $11 \le n \le 17$ (Theorem~\ref{thm:zstar}),
-  and it would imply $\lim_{n\to\infty} \mm_{\max}(n)/\rho^n = c_*$.
-\item Is there a proof of Theorem~\ref{thm:min} without computer? The computations are needed for the base of the
-  induction ($n \le 9$), for finitely many cases of the pocket estimates, and for triangulations of maximum degree
-  at most $8$.
-\item Similar questions can be asked for other classes, for instance all outerplanar graphs, or planar
-  triangulations.
-\end{enumerate}
-
-\raggedbottom
-\section*{Reproducibility}
-All scripts and data files needed to verify the paper are in the folder \texttt{scripts}, available at
-\url{https://github.com/sinaayyy/maximal-matchings-triangulations}. They need Python~3 and \texttt{numpy}. The
-command \texttt{python verify\_all.py} runs all of them (about $17$ minutes on a laptop, less than $1$~GB of
-memory, at most $2$ worker processes) and ends with \texttt{ALL OK}; \texttt{python verify\_all.py -{}-full} adds
-the optional exhaustive cross-check for $n \le 16$. Appendix~\ref{app:ver} lists the steps.
-
-\section*{Use of AI tools}
-The research, the proofs and the verification code were developed with the assistance of AI systems (Claude by
-Anthropic, Antigravity, ChatGPT), which were also used for literature search and drafting. All proofs were checked
-by independent adversarial audits, including the parts added in the second version of this paper (the base case
-$n \le 9$, Theorem~\ref{thm:sharp} and the doubly capped zigzag), and the main computer-assisted step was re-checked
-by an independently written program (step~C2); the computer-assisted steps run in exact arithmetic with the
-companion scripts. The references
-were checked against the publisher's record or the arXiv version. The author takes full responsibility for the
-content.
-
-\appendix
 \section{The computer verifications}\label{app:ver}
 
-The script \texttt{verify\_all.py} runs the following scripts in this order, each in a subprocess, checks its exit
-code and the \texttt{OK} lines it must print, and ends with \texttt{ALL OK}. All arithmetic is exact, except for the
-floating-point filter of step C2, which rounds outwards with an explicit error margin and decides the inconclusive
-cases exactly. Runtimes were measured on a laptop (Python~3.14; the whole run took about $17$ minutes, with a peak
-memory below $1$~GB and at most two worker processes). Steps marked P are part of a proof; steps marked C are cross-checks of statements proved by
-hand or of other steps; C1 and C2 are independent checks (see below). Some scripts contain further sections labelled ``exploratory'' or ``informational'';
-they are not used in this paper.
+Apart from the Reproducibility section, this appendix is the only place of the paper where programs, data files and step names appear. The program
+\texttt{scripts/verify\_all.py} runs the following programs in this order, each in a separate process, checks its
+exit code and the \texttt{OK} lines it must print, and ends with \texttt{ALL OK}. It needs Python~3 (version $3.8$
+or later) with the package \texttt{numpy}; the whole run takes about $20$ minutes in total, with less than $1$~GB of
+memory and at most two worker processes. All arithmetic is exact (Python integers and fractions, exact arithmetic in
+$\Q(\rho) = \Q[x]/(\Prho)$ with rational enclosures of $\rho$, and \texttt{numpy} $64$-bit integers with an asserted
+bound), except for the floating-point filter of step C2, which rounds outwards with an explicit error margin and
+decides the inconclusive cases exactly. Steps marked P are part of a proof; steps marked C re-check by another
+route statements that are proved by hand or by other steps. Some programs contain further sections labelled
+``exploratory'' or ``informational''; they are not used in this paper. The messages printed by the programs, and the
+step descriptions in \texttt{verify\_all.py}, may refer to the numbering of statements of an earlier version of this
+paper; the table below uses the present numbering.
 
 \medskip
 {\small
-\noindent\begin{tabular}{@{}l l >{\raggedright\arraybackslash}p{0.31\textwidth} >{\raggedright\arraybackslash}p{0.5\textwidth}@{}}
+\noindent\begin{tabular}{@{}l l >{\raggedright\arraybackslash}p{0.3\textwidth} >{\raggedright\arraybackslash}p{0.51\textwidth}@{}}
 \toprule
-step & & script (runtime) & statements\\
+step & & program & what it checks\\
 \midrule
-A1 & P & \texttt{verify\_fan\_min.py} (30~s) & Prop.~\ref{prop:base} ($625$ triangulations, section D; $9$-state gluing = brute force for $n \le 9$, section A); C: Prop.~\ref{prop:fan}\\
-A2 & P & \texttt{padovan\_bases.py} (${<}1$~s) & the $30$ base values of Lemma~\ref{lem:pad}(f) (the other base values are listed in the proof); C: Lemma~\ref{lem:pad} on large ranges\\
-A3 & P & \texttt{verify\_super\allowbreak additivity\_v3.py} (1~min) & Lemma~\ref{lem:L3} for $m \le 4$ (section B$'$); C: Lemmas~\ref{lem:cone}--\ref{lem:diff}, Theorems~\ref{thm:chain} and~\ref{thm:S} ($n \le 10$)\\
-A4 & C & \texttt{verify\_fan\_v4.py} (1~min) & Lemma~\ref{lem:split} and Lemma~\ref{lem:gain} ($n \le 10$)\\
-A5 & P & \texttt{verify\_mq\_direct.py} (15~s) & Lemma~\ref{lem:Mmin}(2): $\Theta_Q$ from its definition for all $6917$ pockets with $m \le 9$, equal to $\Theta_Q$ from the $9$-state vector; $\mu_m$\\
-A6 & P & \texttt{verify\_fan\_v6.py} (3--5~min) & $\Gamma_A$ (section B); C: Lemma~\ref{lem:pad}(e), Lemma~\ref{lem:blo}, Lemma~\ref{lem:m2} ($21\,279$ contexts)\\
-A7 & P & \texttt{verify\_p3\_v7a.py} (10~s) & Lemma~\ref{lem:pad}(f), $\bsmin$, $\mu_m$ from the $9$-state vectors (A, B); Prop.~\ref{prop:core} (C); Lemma~\ref{lem:m4} (D); Prop.~\ref{prop:m2} (E); C: Prop.~\ref{prop:ear} (E), Theorem~\ref{thm:highdeg} for $m \le 6$, $n \le 18$ (F)\\
-A8 & P & \texttt{check\_v7b.py} (1~min) & Theorem~\ref{thm:bdeg} (certificate \texttt{cert\_v7b\_D8\_N8\_7\_5.pkl}: Lemma~\ref{lem:tail}, and $n \ge 17$); C: Lemmas~\ref{lem:GL}, \ref{lem:CL} (step 0)\\
-A9 & P & \texttt{centroid\_small\_n.py} (30~s) & Theorem~\ref{thm:bdeg} for $10 \le n \le 16$: \eqref{eq:bound} with the certificate of A8; C: exact minimum for $\Delta(T) \le 8$, $n \le 13$\\
-B1 & C & \texttt{check\_core.py} (${<}1$~s) & Lemmas~\ref{lem:GL} and~\ref{lem:CL} ($\chi$), $n \le 9$\\
-B2 & P & \texttt{check\_crit.py} (30~s) & Theorem~\ref{thm:cert} (certificate \texttt{cert\_crit\_crit635.\allowbreak json.gz})\\
-B3 & C & \texttt{crit\_exact.py check} (35~s) & Theorem~\ref{thm:cert}, second checker\\
-B4 & P & \texttt{verify\_strip\_\allowbreak certificate.py} (${<}1$~s) & Remark~\ref{rem:strips}\\
-B5 & P & \texttt{data\_table.py} (1~min) & Table~\ref{tab:data}; Proposition~\ref{prop:zigzag} (coefficients, $n \le 15$)\\
-B6 & P & \texttt{sharp\_bounds.py} (10--20~s) & $\bar\lambda_0$ (Lemma~\ref{lem:lam0}), (i)--(iii) and the rational inequalities of Theorem~\ref{thm:sharp}, from the certificate of B2\\
-B7 & P & \texttt{zstar.py} (1--2~min) & Lemma~\ref{lem:spec}, \eqref{eq:zstar}, Theorem~\ref{thm:zstar} ($c_*$, $c_0$, $\mm_{\max}(n)$ for $n \le 17$)\\
-C1 & C & \texttt{bf\_states.py} (${<}5$~s) & Lemmas~\ref{lem:GL} and~\ref{lem:CL}: $9$-state vectors from the definition against $\cG$, $J$, $\chi$, and $\cC$ against brute-force $\mm$ for every split along an edge ($n \le 9$)\\
-C2 & C & \texttt{indep\_crit.py} (30~s) & Theorem~\ref{thm:cert}, third checker, sharing no code with B2, B3\\
+A1 & P & \texttt{verify\_fan\_min.py} & Proposition~\ref{prop:base} ($625$ triangulations; the $9$-state count equals a direct count of maximal matchings for $n \le 9$); minima of Table~\ref{tab:data} for $n \le 9$. C: Proposition~\ref{prop:fan} for $n \le 80$ (direct count for $n \le 11$)\\
+A2 & P & \texttt{padovan\_bases.py} & the $30$ base values of Lemma~\ref{lem:pad}(f). C: Lemma~\ref{lem:pad} on large ranges\\
+A3 & P & \texttt{verify\_super\allowbreak additivity\_v3.py} & Lemma~\ref{lem:L3} for $m \le 4$. C: Lemmas~\ref{lem:cone}--\ref{lem:diff} on all pockets with $m \le 7$ and on random chains; Theorem~\ref{thm:S}, with every step of the telescoping, at every vertex of every triangulation with $n \le 10$\\
+A4 & C & \texttt{verify\_fan\_v4.py} & Lemma~\ref{lem:split} at every vertex for $n \le 10$; Lemma~\ref{lem:gain}(a) for all $82\,499$ pockets with $m \le 11$, and the gain formula for $n \le 10$\\
+A5 & P & \texttt{verify\_mq\_direct.py} & Lemma~\ref{lem:Mmin}(2): $\Theta_Q$ from its definition for all $6917$ pockets with $m \le 9$, equal to $\Theta_Q$ from the $9$-state vector; the values $\mu_m$\\
+A6 & P & \texttt{verify\_fan\_v6.py} & the matrix $\Gamma_A$ (Appendix~\ref{app:high}). C: Lemma~\ref{lem:pad}(e), Lemma~\ref{lem:blo}, Lemma~\ref{lem:m2} and the mirror symmetry on $21\,279$ cases with $n \le 18$\\
+A7 & P & \texttt{verify\_p3\_v7a.py} & Lemma~\ref{lem:pad}(f), the values $\bsmin(\ell, k)$ for $\ell \le 13$, $\mu_m$ from the $9$-state vectors; Proposition~\ref{prop:core}; Lemma~\ref{lem:m4}; Proposition~\ref{prop:m2}. C: Proposition~\ref{prop:ear}; $D_Q(S') \ge 1$ computed exactly for $13 \le n \le 18$, all $S'$ of size $9$ and all pockets with $m \le 6$ ($193\,245$ cases)\\
+A8 & P & \texttt{check\_v7b.py} with the data file \texttt{cert\_v7b\_D8\_N8\_7\_5.pkl} & Theorem~\ref{thm:bdeg}: the closure conditions of Lemma~\ref{lem:tail} and the bound~\eqref{eq:bound} for $17 \le n \le 32$, then $n \ge 32$. C: Lemmas~\ref{lem:GL}, \ref{lem:CL}, the labels and the degree rule against direct counts\\
+A9 & P & \texttt{centroid\_small\_n.py} & Theorem~\ref{thm:bdeg} for $10 \le n \le 16$: the bound~\eqref{eq:bound} with the certificate of A8. C: the exact minimum of $\mm$ over $\Delta(T) \le 8$ for $10 \le n \le 13$ equals the bound\\
+\bottomrule
+\end{tabular}
+
+\medskip
+\noindent\begin{tabular}{@{}l l >{\raggedright\arraybackslash}p{0.3\textwidth} >{\raggedright\arraybackslash}p{0.51\textwidth}@{}}
+\toprule
+step & & program & what it checks\\
 \midrule
-X1 & C & \texttt{verify\_fan\_min.py -{}-full} (1~min) & optional (\texttt{verify\_all.py -{}-full}): the statement of Prop.~\ref{prop:base} for $n \le 16$ ($3\,707\,851$ triangulations)\\
+B1 & C & \texttt{check\_core.py} & Lemmas~\ref{lem:GL} and~\ref{lem:CL} ($\chi$) for $n \le 9$; $R = JLJ$ and $J\cG(x, y) = \cG(Jy, Jx)$\\
+B2 & P & \texttt{check\_crit.py} with the data file \texttt{cert\_crit\_crit635.\allowbreak json.gz} & Theorem~\ref{thm:cert}; $Lr = \rho Jr$, $\langle w_L, r \rangle = 1$\\
+B3 & C & \texttt{crit\_exact.py check} & Theorem~\ref{thm:cert}, second checking program\\
+B4 & P & \texttt{verify\_strip\_\allowbreak certificate.py} & $w_L > 0$ (Lemma~\ref{lem:spec}); the program also checks a smaller certificate for strips alone, not used here\\
+B5 & P & \texttt{data\_table.py} & Table~\ref{tab:data} (all three rows, $n \le 15$); the coefficients in Proposition~\ref{prop:zigzag} for $n \le 15$; the characteristic polynomial of $\bA$\\
+B6 & P & \texttt{sharp\_bounds.py} & $\bar\lambda_0$ (Lemma~\ref{lem:lam0}), (i)--(iii) of Section~\ref{sec:sharp} and the rational inequalities in the proof of Theorem~\ref{thm:sharp}, from the certificate of B2\\
+B7 & P & \texttt{zstar.py} & Lemma~\ref{lem:spec} (primitivity, signs of $r$), \eqref{eq:zstar} for $10 \le n \le 17$ (and against a direct count for $n \le 13$), $c_*$ and $c_0$ exactly in $\Q(\rho)$ with enclosures; $\mm_{\max}(n)$ for $n \le 17$ (maximum row of Table~\ref{tab:data} again, and Section~\ref{sec:open})\\
+C1 & C & \texttt{bf\_states.py} & Lemmas~\ref{lem:GL} and~\ref{lem:CL}: $9$-state vectors from the definition against $\cG$, $J$, $\chi$, and $\cC$ against a direct count of $\mm$ for every split along an edge ($n \le 9$)\\
+C2 & C & \texttt{indep\_crit.py} & Theorem~\ref{thm:cert}, third checking program, sharing no code with B2 and B3\\
+\midrule
+X1 & C & \texttt{verify\_fan\_min.py -{}-full} & optional (\texttt{verify\_all.py -{}-full}): the statement of Proposition~\ref{prop:base} for $n \le 16$ ($3\,707\,851$ triangulations, $2\,674\,440$ of them for $n = 16$)\\
 \bottomrule
 \end{tabular}
 }
 
 \medskip
-The scripts of steps A1--A9 and X1 are in the folder \texttt{scripts/\allowbreak minimum}, those of steps B1--B7 in
-\texttt{scripts/\allowbreak growth}, and those of steps C1 and C2 in \texttt{scripts} itself. The
-$9$-state code is validated in three ways: the gluing $\cG$ against brute-force enumeration of maximal
-matchings (A1, A8, B1, C1), the closing form $\cC$ likewise (A8, C1), and the pocket matrices $\Theta_Q$ derived
-from it against their definition (A5).
+The programs of steps A1--A9 and X1 are in the folder \texttt{scripts/\allowbreak minimum}, those of steps B1--B7
+in \texttt{scripts/\allowbreak growth}, and those of steps C1 and C2 in \texttt{scripts} itself. The $9$-state code
+is validated in three ways: the gluing $\cG$ against a direct enumeration of maximal matchings (A1, A8, B1, C1), the
+closing form $\cC$ likewise (A8, C1), and the transfer matrices $\Theta_Q$ derived from it against their definition
+(A5).
 
-Steps C1 and C2 are independent checks, written during a referee audit of this paper from the text alone,
-separately from the other scripts. Step C1 computes the $9$-state vector of every rooted triangulation with at most
-$9$ vertices directly from its definition (Section~\ref{sec:rooted}), by listing all matchings, and compares it with
-$\cG$ applied to the two parts (Lemma~\ref{lem:GL}, implemented afresh from its statement, and also the tables of
-the other scripts), with $J$ (exchange of the root ends), and $\langle \chi, \bv(T) \rangle$ with the number of
-maximal matchings; it also compares the closing form $\cC$ (Lemma~\ref{lem:CL}, implemented afresh) with the
-brute-force count for all $2054$ splits along an edge of triangulations with at most $9$ vertices. Step C2 is a
-complete checker of the certificate of Theorem~\ref{thm:cert} that imports none of the other scripts (in particular
-neither \texttt{core.py} nor \texttt{qrho.py}): it implements $\Q(\rho)$, the enclosure of $\rho$, the table of $\cG$,
-the matrices $L$ and $\bA$ and the eigenvectors $r$, $w_L$ itself (the stored file \texttt{r\_exact.pkl} is only
-compared with its own $r$), and verifies conditions (i) and (ii) of Lemma~\ref{lem:inv} and $\max_q \langle \chi, q
-\rangle = 3\rho^{-2}$. The certificate is stored compressed; the three checkers read the \texttt{.gz} file
-directly.
+\emph{Separate checking programs.} Each of the two certificates is checked by programs written separately. For the
+certificate of Theorem~\ref{thm:bdeg}, besides step A8, the program \texttt{scripts/\allowbreak minimum/\allowbreak
+check\_deg8\_independent.py} was written separately, from the text of the paper alone, shares no code with A8, and
+repeats the checks of A8 in exact arithmetic, in pure Python (about $1.5$ minutes); it is not run by
+\texttt{verify\_all.py}. For the certificate of Theorem~\ref{thm:cert}, step B3 is an earlier and separately written
+implementation of the pair checks (it shares the field arithmetic and the table of $\cG$ with B2) and repeats (1)
+and (2) of the proof of Theorem~\ref{thm:cert}; step C2, written separately, from the text of the paper alone, shares
+no code with B2 and B3: it has its own arithmetic in $\Q(\rho)$ and its own enclosure of $\rho$, builds the table of
+$\cG$ from the text of Lemma~\ref{lem:GL}, recomputes $L$, $\bA$, $r$ and $w_L$ (the stored file
+\texttt{r\_exact.pkl} is only compared with its own $r$), decides the pair inequalities with a floating-point filter
+with outward rounding and an explicit error margin and the inconclusive pairs exactly, and repeats (1), (2) and (3).
+Step C1 was also written separately, from the text of the paper alone; it computes the $9$-state vector of every
+rooted triangulation with at most $9$ vertices directly from its definition, by listing all matchings, and compares
+it with $\cG$ applied to the two parts (implemented afresh from the statement of Lemma~\ref{lem:GL}, and also the
+tables of the other programs), with $J$, and $\langle \chi, \bv(T) \rangle$ with the number of maximal matchings;
+it also compares the closing form $\cC$ with the direct count for all $2054$ splits along an edge of triangulations
+with at most $9$ vertices. The certificate of Theorem~\ref{thm:cert} is stored compressed; the three checking
+programs read the \texttt{.gz} file directly.
+
+\emph{How the certificates were found.} Both certificates were found by a numerical search that starts from a few
+vectors, repeatedly adds the products that are not yet covered and keeps the extreme ones; the weights of the
+$760$-vector certificate were then chosen by linear programming and rounded to multiples of $2^{-40}$. How they were
+found plays no role in the proofs, which consist only of the exact checks described above.
 
 \begin{thebibliography}{99}
 
@@ -1783,23 +1768,11 @@ S.~Cambie, B.~McCoy, G.~Sharma, S.~Wagner and C.~Yap,
 Appl. Anal. Discrete Math. \textbf{19} (2025), no.~1, 104--129.
 \doi{10.2298/AADM230824006C}; arXiv version: \href{https://arxiv.org/abs/2209.03408}{arXiv:2209.03408}.
 
-\bibitem{DoslicShort2021}
-T.~Do\v{s}li\'c and T.~Short,
-\emph{Maximal matchings in polyspiro and benzenoid chains},
-Appl. Anal. Discrete Math. \textbf{15} (2021), no.~1, 179--200.
-\doi{10.2298/AADM161106003D}
-
 \bibitem{DoslicZubac2016}
 T.~Do\v{s}li\'c and I.~Zubac,
 \emph{Counting maximal matchings in linear polymers},
 Ars Math. Contemp. \textbf{11} (2016), no.~2, 255--276.
 \doi{10.26493/1855-3974.851.167}
-
-\bibitem{DrmotaEtAl2020}
-M.~Drmota, L.~Ramos, C.~Requil\'e and J.~Ru\'e,
-\emph{Maximal independent sets and maximal matchings in series-parallel and related graph classes},
-Electron. J. Combin. \textbf{27} (2020), no.~1, Paper No.~1.5.
-\doi{10.37236/8683}
 
 \bibitem{EstesStatonWei2013}
 J.~Estes, W.~Staton and B.~Wei,
@@ -1813,39 +1786,10 @@ J.~G\'orska and Z.~Skupie\'n,
 Discrete Math. \textbf{307} (2007), no.~11--12, 1367--1377.
 \doi{10.1016/j.disc.2005.11.074}
 
-\bibitem{GuglielmiProtasov2013}
-N.~Guglielmi and V.~Yu.~Protasov,
-\emph{Exact computation of joint spectral characteristics of linear operators},
-Found. Comput. Math. \textbf{13} (2013), no.~1, 37--97.
-\doi{10.1007/s10208-012-9121-0}
-
-\bibitem{Henrici1974}
-P.~Henrici,
-\emph{Applied and Computational Complex Analysis, Vol.~1},
-Wiley, New York, 1974.
-
-\bibitem{HeubergerWagner2011}
-C.~Heuberger and S.~Wagner,
-\emph{The number of maximum matchings in a tree},
-Discrete Math. \textbf{311} (2011), no.~21, 2512--2542.
-\doi{10.1016/j.disc.2011.07.028}
-
 \bibitem{HornJohnson2013}
 R.~A.~Horn and C.~R.~Johnson,
 \emph{Matrix Analysis}, 2nd ed.,
 Cambridge University Press, Cambridge, 2013.
-
-\bibitem{LiYinShi2026}
-C.~Li, J.~Yin and L.~Shi,
-\emph{The number of maximal matchings in polygon rings},
-Discrete Appl. Math. \textbf{380} (2026), 480--491.
-\doi{10.1016/j.dam.2025.10.054}
-
-\bibitem{MoonMoser1965}
-J.~W.~Moon and L.~Moser,
-\emph{On cliques in graphs},
-Israel J. Math. \textbf{3} (1965), 23--28.
-\doi{10.1007/BF02760024}
 
 \bibitem{Rosenfeld2021}
 M.~Rosenfeld,
@@ -1865,18 +1809,6 @@ pp.~1201--1214.
 L.~Shi, W.~Li and K.~Deng,
 \emph{On the maximal matchings of trees},
 preprint (2025), \href{https://arxiv.org/abs/2506.08557}{arXiv:2506.08557}.
-
-\bibitem{WagnerGutman2010}
-S.~Wagner and I.~Gutman,
-\emph{Maxima and minima of the Hosoya index and the Merrifield--Simmons index},
-Acta Appl. Math. \textbf{112} (2010), no.~3, 323--346.
-\doi{10.1007/s10440-010-9575-5}
-
-\bibitem{Wilf1986}
-H.~S.~Wilf,
-\emph{The number of maximal independent sets in a tree},
-SIAM J. Algebraic Discrete Methods \textbf{7} (1986), no.~1, 125--130.
-\doi{10.1137/0607015}
 
 \bibitem{XuWei2026}
 K.~Xu and L.~Wei,
